@@ -1,5 +1,5 @@
 id = "monto-crece"
-version = 1
+version = 2
 titulo = "Contrato que terminó costando mucho más"
 pregunta = "¿Qué justificó que el monto final superara tanto al contratado?"
 madurez = "experimental"
@@ -7,6 +7,7 @@ peso = 4
 norma = "Ley 32069, artículo 64: adicionales hasta 25 % (bienes y servicios) y 15 % (obras) sin autorizaciones superiores"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024); texto consolidado de la Ley 32069"
 explicaciones_inocentes = [
+  "Contrataciones complementarias, que se suman al adicional y tienen su propio límite.",
   "Adicionales aprobados dentro del procedimiento legal.",
   "Reajustes de precio previstos en el contrato.",
   "Error de digitación al registrar la liquidación.",
@@ -16,9 +17,11 @@ como_verificar = [
   "En obras por encima del 30 %, buscar la autorización previa de la Contraloría.",
 ]
 limites = [
+  "El monto final puede juntar adicionales y contrataciones complementarias: hay que separarlos antes de comparar con el 25 %.",
   "Pocos contratos tienen monto final registrado: la ausencia de alerta no dice nada sobre los demás.",
   "A los contratos anteriores al 22 de abril de 2025 se les aplica la ley previa; revisar sus topes.",
 ]
 [parametros]
-tope_general = 1.249
+# Llegar justo al 25 % es legal y muy común; solo se avisa si se supera (con margen por redondeo).
+tope_general = 1.2505
 tope_obras = 1.15

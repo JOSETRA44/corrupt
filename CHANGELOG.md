@@ -3,8 +3,9 @@
 ## [Sin publicar]
 ### Añadido
 - OCR local para páginas escaneadas (Windows, hasta 300 por documento), marcadas con `ocr`. Lo ya descargado se relee sin bajarlo.
-- Pruebas en GitHub Actions y comprobación de años completos en la nube, que solo publica totales.
+- Pruebas en GitHub Actions.
 ### Cambiado
+- `monto-crece` (v2) ya no avisa de contratos que llegan justo al tope legal del 25 %.
 - Los archivos masivos se borran tras cargarlos: la base conserva su URL, fecha y huella.
 - Las fuentes vigentes no se vuelven a bajar; las listas de sanciones y socios caducan a los 7 días.
 

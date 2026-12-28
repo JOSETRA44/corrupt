@@ -1,6 +1,6 @@
 # Validación de reglas
 
-Una regla pasa a `validada` cuando se mide su precisión sobre una muestra al azar revisada a mano. Ninguna lo está todavía.
+Una regla pasa a `validada` cuando se mide su precisión sobre una muestra al azar revisada a mano. Ninguna lo está todavía: hacen falta al menos 30 casos por regla.
 Cada fila dice qué afirmó la regla y qué dicen los documentos oficiales. No califica la conducta de nadie.
 
 | Fecha | Regla | Caso | ¿El dato era cierto? | Evidencia |
@@ -9,3 +9,16 @@ Cada fila dice qué afirmó la regla y qué dicen los documentos oficiales. No c
 | 2026-12-28 | socios-comunes | el mismo | No se sostiene | El proceso reúne dos convocatorias (LP-3-2026, desierta, y LP-ABR-6-2026). La regla ya no alerta cuando se mezclan. |
 
 Este caso se eligió por su puntaje, no al azar: sirve para corregir la regla, no para estimar su precisión.
+
+## Muestras al azar, 2026-12-28
+Ocho alertas por regla, ordenadas por `md5('muestra1' || id)` entre las de 2024 a 2026 y contrastadas con los documentos del SEACE.
+Se mide si **el dato** es cierto, no si hubo una irregularidad. Con ocho casos el margen es amplio: 8 de 8 solo permite afirmar una precisión de al menos 63 % (intervalo exacto del 95 %).
+
+| Regla | Dato confirmado | Qué se aprendió |
+|---|---|---|
+| postor-unico | 8 de 8 | Las actas muestran un solo postor. Hay explicaciones habituales: mantenimiento de una marca concreta, telefonía móvil, seguros y segundas convocatorias tras quedar desierta la primera. |
+| monto-crece (v1) | 6 de 8 completos, 2 en parte | En los 2 parciales se halló el adicional, pero no todas las contrataciones complementarias que completan la suma. 5 de 8 llegaban justo al 25 % permitido: por eso la v2 solo avisa si se supera. Falta repetir la muestra con la v2. |
+
+Casos de postor-unico: `2025-80751-1`, `2024-10502-93`, `2025-1303-2`, `1157638`, `1228787`, `1207355`, `2024-10247-616`, `1212716`.
+Casos de monto-crece: `1140268`, `1160861`, `1176784`, `2024-2000-325`, `1142024`, `2024-10199-71`; en parte, `1125175` y `2024-21-31`.
+Todos llevan el prefijo `ocds-dgv273-seacev3-`.

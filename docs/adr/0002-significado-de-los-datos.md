@@ -12,3 +12,6 @@
 - La huella SHA-256 oficial corresponde al JSON interior, no al ZIP.
 - CONOSCE publica solo las sanciones **vigentes** y la conformación societaria **vigente**.
 - SUNAT rechaza la consulta automática de RUC (HTTP 403). No se elude: la fecha de creación de la empresa queda como «no disponible».
+
+## Desde dónde se puede cargar
+Probado el 2026-12-28: el portal del OECE rechaza las conexiones desde los servidores de GitHub Actions, aunque CONOSCE las acepta. No se intenta esquivar ese bloqueo. La carga se hace desde un equipo propio y la nube solo ejecuta pruebas con datos inventados.

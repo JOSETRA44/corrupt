@@ -90,9 +90,9 @@ fn monto_crece() {
         "INSERT INTO proceso VALUES ('2026-01','{r}','T','D','m','{cat}','E1','E',NULL,NULL,1,'2026-01-01',3,3);{}
          INSERT INTO contrato VALUES ('2026-01','{r}','c','a-{r}','C1',100,'PEN',{fin},'2026-01-01',NULL,NULL);",
         gana(r, r, 100.0, "2026-01-01"));
-    let d = [caso("bien_ok", "goods", "120"), caso("bien_tope", "goods", "125"), caso("obra_ok", "works", "110"),
+    let d = [caso("bien_ok", "goods", "120"), caso("bien_tope", "goods", "125"), caso("bien_alto", "goods", "130"), caso("obra_ok", "works", "110"),
         caso("obra_alta", "works", "120"), caso("sin_dato", "works", "NULL")].concat();
-    assert_eq!(evaluar("monto-crece", &d), son(&["PE-RUC-bien_tope", "PE-RUC-obra_alta"]));
+    assert_eq!(evaluar("monto-crece", &d), son(&["PE-RUC-bien_alto", "PE-RUC-obra_alta"]));
 }
 
 #[test]

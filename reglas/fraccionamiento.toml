@@ -1,0 +1,28 @@
+id = "fraccionamiento"
+version = 1
+titulo = "Varias órdenes pequeñas que juntas exigían un concurso"
+pregunta = "¿Se dividió una compra para no convocar un procedimiento de selección?"
+madurez = "experimental"
+peso = 4
+norma = "Ley 32069, artículos 34 (contratos menores hasta 8 UIT) y 50 (prohibición de fraccionar)"
+referencia = "Texto consolidado de la Ley 32069; UIT 2026 de S/ 5 500 (DS 301-2025-EF)"
+explicaciones_inocentes = [
+  "Necesidades distintas atendidas por el mismo proveedor.",
+  "Una necesidad imprevisible adicional o falta de recursos para la compra completa (artículo 50.2).",
+  "Compras por catálogo electrónico mal clasificadas.",
+]
+como_verificar = [
+  "Leer las descripciones: ¿es el mismo bien o servicio?",
+  "Pedir los requerimientos del área usuaria y comparar sus fechas.",
+  "Revisar si el Plan Anual de Contrataciones ya preveía la necesidad total.",
+]
+limites = [
+  "Las entidades no siempre registran todas sus órdenes.",
+  "Excluye servicios de personas naturales, que suelen ser pagos mensuales de locación.",
+]
+[parametros]
+uit_2024 = 5150
+uit_2025 = 5350
+uit_2026 = 5500
+uit_por_contrato = 8
+minimo_ordenes = 3

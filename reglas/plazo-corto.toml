@@ -1,0 +1,22 @@
+id = "plazo-corto"
+version = 1
+titulo = "Adjudicación mucho más rápida que sus pares"
+pregunta = "¿Tuvieron los competidores tiempo suficiente para preparar una oferta?"
+madurez = "experimental"
+peso = 2
+norma = "Ley 32069, principios de publicidad y libre concurrencia"
+referencia = "Open Contracting Partnership, Red flags in public procurement (2024)"
+explicaciones_inocentes = [
+  "Bienes estandarizados que se evalúan con rapidez.",
+  "Fechas registradas con error en el SEACE.",
+]
+como_verificar = ["Comparar el cronograma de las bases con los plazos mínimos del reglamento."]
+limites = [
+  "Mide de la publicación a la buena pro, porque el OECE no publica bien el plazo de ofertas.",
+  "Compara con el 5 % más rápido de su grupo: siempre habrá procesos en ese extremo.",
+]
+[parametros]
+percentil = 0.05
+fraccion_mediana = 0.6
+minimo_pares = 50
+metodos = ["Licitación Pública", "Licitación Pública Abreviada", "Concurso Público", "Concurso Público Abreviado", "Concurso Público de Servicios", "Concurso Público para Consultoría", "Subasta Inversa Electrónica", "Adjudicación Simplificada"]

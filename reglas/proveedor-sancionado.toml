@@ -1,0 +1,17 @@
+id = "proveedor-sancionado"
+version = 1
+titulo = "Adjudicación a un proveedor con sanción vigente"
+pregunta = "¿Cómo pudo ganar una empresa que figuraba inhabilitada en esa fecha?"
+madurez = "experimental"
+peso = 5
+norma = "Ley 32069, artículo 30 (impedimentos) y régimen de inhabilitación"
+referencia = "Open Contracting Partnership, Red flags in public procurement (2024)"
+explicaciones_inocentes = [
+  "Una medida judicial suspendió la sanción.",
+  "La oferta se presentó antes de que la sanción entrara en vigor.",
+]
+como_verificar = [
+  "Leer la resolución del Tribunal citada y comprobar sus fechas.",
+  "Buscar medidas cautelares en la ficha del proveedor en el RNP.",
+]
+limites = ["El OECE solo publica sanciones vigentes hoy: las ya cumplidas no aparecen y no pueden detectarse."]

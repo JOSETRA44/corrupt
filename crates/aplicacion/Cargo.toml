@@ -1,0 +1,11 @@
+[package]
+name = "corrup-aplicacion"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+corrup-dominio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

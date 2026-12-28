@@ -1,0 +1,31 @@
+-- Sin índices ni claves: cada mes se reemplaza completo dentro de una transacción.
+CREATE TABLE IF NOT EXISTS archivo_fuente (nombre VARCHAR, url VARCHAR, sha256 VARCHAR, obtenido TIMESTAMP, filas BIGINT);
+CREATE TABLE IF NOT EXISTS proceso (
+  mes VARCHAR, ocid VARCHAR, titulo VARCHAR, descripcion VARCHAR, metodo VARCHAR, categoria VARCHAR,
+  entidad_id VARCHAR, entidad VARCHAR, entidad_ruc VARCHAR, departamento VARCHAR,
+  monto_pen DOUBLE, publicado DATE, ofertas INTEGER, inscritos INTEGER);
+CREATE TABLE IF NOT EXISTS item (
+  mes VARCHAR, ocid VARCHAR, descripcion VARCHAR, cubso VARCHAR, unspsc VARCHAR,
+  cantidad DOUBLE, unidad VARCHAR, monto DOUBLE, moneda VARCHAR, estado VARCHAR);
+-- Solo quienes ofertaron: el OECE anonimiza a los inscritos que no presentaron oferta.
+CREATE TABLE IF NOT EXISTS postor (mes VARCHAR, ocid VARCHAR, proveedor_id VARCHAR, proveedor VARCHAR);
+CREATE TABLE IF NOT EXISTS adjudicacion (
+  mes VARCHAR, ocid VARCHAR, adjudicacion_id VARCHAR, proveedor_id VARCHAR, proveedor VARCHAR,
+  monto DOUBLE, moneda VARCHAR, fecha DATE);
+CREATE TABLE IF NOT EXISTS contrato (
+  mes VARCHAR, ocid VARCHAR, contrato_id VARCHAR, adjudicacion_id VARCHAR, titulo VARCHAR,
+  monto DOUBLE, moneda VARCHAR, monto_final DOUBLE, firmado DATE, inicio DATE, fin DATE);
+CREATE TABLE IF NOT EXISTS documento (
+  mes VARCHAR, ocid VARCHAR, contrato_id VARCHAR, tipo VARCHAR, titulo VARCHAR, url VARCHAR,
+  formato VARCHAR, publicado DATE);
+CREATE TABLE IF NOT EXISTS orden (
+  mes VARCHAR, entidad_ruc VARCHAR, entidad VARCHAR, departamento VARCHAR, numero VARCHAR, descripcion VARCHAR,
+  objeto VARCHAR, estado VARCHAR, tipo VARCHAR, monto DOUBLE, moneda VARCHAR,
+  proveedor_ruc VARCHAR, proveedor VARCHAR, emision DATE);
+CREATE TABLE IF NOT EXISTS sancion (ruc VARCHAR, proveedor VARCHAR, inicio DATE, fin DATE, resolucion VARCHAR, motivo VARCHAR);
+-- persona_id es un seudónimo del documento de identidad (Constitución III.1).
+CREATE TABLE IF NOT EXISTS socio (ruc VARCHAR, persona_id VARCHAR, nombre VARCHAR, rol VARCHAR, desde DATE);
+CREATE TABLE IF NOT EXISTS alerta (
+  id VARCHAR, regla VARCHAR, version INTEGER, peso INTEGER, ocid VARCHAR, entidad_id VARCHAR, entidad VARCHAR,
+  sujeto_id VARCHAR, sujeto VARCHAR, valor DOUBLE, referencia DOUBLE, detalle VARCHAR, monto DOUBLE,
+  fecha DATE, evaluada TIMESTAMP);

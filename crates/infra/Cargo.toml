@@ -1,0 +1,22 @@
+[package]
+name = "corrup-infra"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+corrup-dominio.workspace = true
+corrup-aplicacion.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+calamine = "0.36"
+duckdb = "1.20001.0"
+include_dir = "0.7"
+pdfium-render = { version = "0.9.8", default-features = false, features = ["pdfium_latest", "thread_safe"] }
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "native-tls"] }
+sha2 = "0.11"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile = "3"

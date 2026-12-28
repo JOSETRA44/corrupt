@@ -1,0 +1,12 @@
+WITH ganador AS (
+  SELECT ocid, arg_max(proveedor_id, coalesce(monto, 0)) AS id, arg_max(proveedor, coalesce(monto, 0)) AS nombre,
+         sum(monto) FILTER (moneda = 'PEN') AS monto, min(fecha) AS fecha
+  FROM adjudicacion GROUP BY ocid
+), pares AS (
+  SELECT metodo, categoria, median(ofertas) AS tipico FROM proceso WHERE ofertas > 0 GROUP BY ALL
+)
+SELECT p.ocid, p.entidad_id, p.entidad, g.id AS sujeto_id, g.nombre AS sujeto, 1.0 AS valor, r.tipico AS referencia,
+       concat('1 oferta de ', p.inscritos, ' inscritos; en procesos comparables lo típico son ', round(r.tipico)::INT, ' ofertas.') AS detalle,
+       g.monto, g.fecha
+FROM proceso p JOIN ganador g USING (ocid) JOIN pares r USING (metodo, categoria)
+WHERE p.ofertas = 1 AND p.metodo IN {{metodos}}

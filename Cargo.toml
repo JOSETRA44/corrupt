@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = ["crates/dominio", "crates/aplicacion", "crates/infra"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+corrup-dominio = { path = "crates/dominio" }
+corrup-aplicacion = { path = "crates/aplicacion" }
+corrup-infra = { path = "crates/infra" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = "1"
+thiserror = "2"
+
+# Sin símbolos de depuración ni caché incremental: el disco de desarrollo es escaso.
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.release]
+lto = "thin"
+strip = true

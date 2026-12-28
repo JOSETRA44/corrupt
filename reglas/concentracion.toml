@@ -1,0 +1,19 @@
+id = "concentracion"
+version = 1
+titulo = "Una entidad que casi siempre le compra al mismo proveedor"
+pregunta = "¿Por qué un proveedor concentra las compras competitivas de esta entidad?"
+madurez = "experimental"
+peso = 2
+norma = "Ley 32069, principio de competencia"
+referencia = "Open Contracting Partnership, Red flags in public procurement (2024); índice de riesgo DIGIWHIST"
+explicaciones_inocentes = [
+  "Es el único proveedor de la zona o del producto.",
+  "Un solo contrato grande explica casi todo el monto.",
+]
+como_verificar = ["Revisar quién más ofertó en cada proceso y por qué fue descartado."]
+limites = ["Solo ve procesos de los meses cargados."]
+[parametros]
+minimo_procesos_entidad = 8
+minimo_ganados = 4
+cuota = 0.5
+metodos = ["Licitación Pública", "Licitación Pública Abreviada", "Concurso Público", "Concurso Público Abreviado", "Concurso Público de Servicios", "Concurso Público para Consultoría", "Subasta Inversa Electrónica", "Adjudicación Simplificada"]

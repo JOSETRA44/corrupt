@@ -1,0 +1,22 @@
+id = "socios-comunes"
+version = 1
+titulo = "Competidores con una persona en común"
+pregunta = "¿Compitieron de verdad dos empresas que comparten socio o representante?"
+madurez = "experimental"
+peso = 5
+norma = "Ley 32069, artículo 30 (impedimentos) y principio de competencia"
+referencia = "Open Contracting Partnership, Red flags in public procurement (2024) (indicadores de colusión)"
+explicaciones_inocentes = [
+  "Las empresas compitieron por ítems distintos del mismo proceso.",
+  "La persona dejó una de las empresas y el registro no estaba actualizado en esa fecha.",
+]
+como_verificar = [
+  "Confirmar la vigencia de cada cargo en la ficha del RNP y en Registros Públicos en la fecha del proceso.",
+  "Comparar las dos ofertas: precios, redacción, metadatos y errores idénticos.",
+]
+limites = [
+  "Usa la conformación vigente a la fecha de corte del OECE, no la histórica.",
+  "La coincidencia es por documento de identidad, no por nombre. No detecta a los integrantes de un consorcio.",
+]
+[parametros]
+metodos = ["Licitación Pública", "Licitación Pública Abreviada", "Concurso Público", "Concurso Público Abreviado", "Concurso Público de Servicios", "Concurso Público para Consultoría", "Subasta Inversa Electrónica", "Adjudicación Simplificada"]

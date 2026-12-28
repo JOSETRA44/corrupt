@@ -3,6 +3,7 @@ version = 1
 titulo = "Proveedor con registro societario muy reciente"
 pregunta = "¿Tenía experiencia suficiente una empresa registrada hace tan poco?"
 madurez = "experimental"
+requiere = ["socio"]
 peso = 2
 norma = "Ley 32069, requisitos de calificación del postor"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024); FUNES (Ojo Público)"

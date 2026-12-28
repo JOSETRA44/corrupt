@@ -3,6 +3,7 @@ version = 1
 titulo = "Adjudicación a un proveedor con sanción vigente"
 pregunta = "¿Cómo pudo ganar una empresa que figuraba inhabilitada en esa fecha?"
 madurez = "experimental"
+requiere = ["sancion"]
 peso = 5
 norma = "Ley 32069, artículo 30 (impedimentos) y régimen de inhabilitación"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024)"

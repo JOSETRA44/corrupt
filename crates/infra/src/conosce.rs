@@ -1,11 +1,10 @@
 //! Datos abiertos complementarios del OECE (CONOSCE): sanciones, socios y órdenes de compra.
-use crate::{hex, AlmacenDuck, Cliente, Rutas};
+use crate::{AlmacenDuck, Cliente, LectorHash, Rutas};
 use calamine::{open_workbook_auto, Data, Reader};
 use corrup_aplicacion::{Codigo, Falla, Resultado};
 use corrup_dominio::Mes;
 use duckdb::params;
-use sha2::{Digest, Sha256};
-use std::{fs, path::{Path, PathBuf}};
+use std::{fs, io::{Read, Write}, path::{Path, PathBuf}};
 
 // Ruta publicada por el portal de datos abiertos del OECE. Si cambia, se corrige con CORRUP_CONOSCE.
 const BASE: &str = "https://conosce.osce.gob.pe/buscador/assets/67ae6c4a/reportes";
@@ -49,21 +48,24 @@ impl Conosce<'_> {
 
     fn csv(&self, a: &AlmacenDuck, nombre: &str, ruta: &str, columnas: &str, filtro: &str) -> Resultado<u64> {
         let (url, archivo) = self.bajar(ruta)?;
-        let huella = huella(&archivo)?;
-        a.atomico(|| {
+        let utf8 = archivo.with_extension("utf8.tmp");
+        let huella = a_utf8(&archivo, &utf8)?;
+        let r = a.atomico(|| {
             let e = |e: duckdb::Error| Falla::new(Codigo::Api, format!("{nombre}: no pude leer el CSV: {e}"),
                 "El OECE pudo cambiar las columnas; revisa el diccionario de datos.");
             a.con.execute(&format!("DELETE FROM {nombre}"), []).map_err(e)?;
             let n = a.con.execute(&format!(
                 "INSERT INTO {nombre} SELECT {columnas} FROM read_csv('{}', delim='|', header=true,
-                 all_varchar=true, quote='', escape='', encoding='latin-1', strict_mode=false, null_padding=true) WHERE {filtro}",
-                archivo.display().to_string().replace('\'', "''")), []).map_err(e)?;
+                 all_varchar=true, quote='', escape='', strict_mode=false, null_padding=true) WHERE {filtro}",
+                utf8.display().to_string().replace('\'', "''")), []).map_err(e)?;
             if n == 0 {
                 return Err(Falla::new(Codigo::Api, format!("{nombre}: el archivo llegó vacío"), "Repite más tarde con --refresh."));
             }
             a.anotar_fuente(nombre, &url, &huella, n as u64)?;
             Ok(n as u64)
-        })
+        });
+        let _ = fs::remove_file(&utf8);
+        r
     }
 
     fn sanciones(&self, a: &AlmacenDuck) -> Resultado<u64> {
@@ -118,7 +120,10 @@ impl Conosce<'_> {
 
 fn texto(c: &Data) -> Option<String> {
     let t = match c {
-        Data::DateTime(d) => d.as_datetime()?.format("%Y-%m-%d").to_string(),
+        Data::DateTime(d) => {
+            let (a, m, d, ..) = d.to_ymd_hms_milli();
+            format!("{a:04}-{m:02}-{d:02}")
+        }
         otro => otro.to_string(),
     };
     let t = t.trim();
@@ -133,8 +138,40 @@ fn numero(c: &Data) -> Option<f64> {
     }
 }
 
+/// Windows-1252 difiere de latin-1 solo en 0x80..=0x9F (comillas, rayas, €).
+const CP1252: [char; 32] = ['€', '\u{81}', '‚', 'ƒ', '„', '…', '†', '‡', 'ˆ', '‰', 'Š', '‹', 'Œ', '\u{8d}', 'Ž', '\u{8f}',
+    '\u{90}', '‘', '’', '“', '”', '•', '–', '—', '˜', '™', 'š', '›', 'œ', '\u{9d}', 'ž', 'Ÿ'];
+
+/// Convierte en flujo de Windows-1252 a UTF-8 y devuelve la huella del original.
+fn a_utf8(origen: &Path, destino: &Path) -> Resultado<String> {
+    let mut e = LectorHash::new(fs::File::open(origen).map_err(Falla::interna)?);
+    let mut s = std::io::BufWriter::new(fs::File::create(destino).map_err(Falla::interna)?);
+    let (mut buf, mut texto) = (vec![0u8; 1 << 18], String::new());
+    loop {
+        let n = e.read(&mut buf).map_err(Falla::interna)?;
+        if n == 0 { break; }
+        texto.clear();
+        texto.extend(buf[..n].iter().map(|&b| if (0x80..0xA0).contains(&b) { CP1252[usize::from(b - 0x80)] } else { char::from(b) }));
+        s.write_all(texto.as_bytes()).map_err(Falla::interna)?;
+    }
+    s.flush().map_err(Falla::interna)?;
+    e.terminar().map_err(Falla::interna)
+}
+
 fn huella(p: &Path) -> Resultado<String> {
-    let mut h = Sha256::new();
-    std::io::copy(&mut fs::File::open(p).map_err(Falla::interna)?, &mut h).map_err(Falla::interna)?;
-    Ok(hex(&h.finalize()))
+    LectorHash::new(fs::File::open(p).map_err(Falla::interna)?).terminar().map_err(Falla::interna)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn convierte_enies_y_comillas_de_windows() {
+        let d = tempfile::tempdir().unwrap();
+        let (a, b) = (d.path().join("a"), d.path().join("b"));
+        fs::write(&a, b"\xd1A\xd1A \x93X\x94 \x96").unwrap();
+        assert_eq!(a_utf8(&a, &b).unwrap(), huella(&a).unwrap());
+        assert_eq!(fs::read_to_string(&b).unwrap(), "ÑAÑA “X” –");
+    }
 }

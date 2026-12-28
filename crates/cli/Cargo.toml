@@ -1,0 +1,16 @@
+[package]
+name = "corrup"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Vigila las compras del Estado peruano: datos abiertos convertidos en alertas verificables."
+
+[dependencies]
+corrup-dominio.workspace = true
+corrup-aplicacion.workspace = true
+corrup-infra.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap = { version = "4.6", features = ["derive", "env"] }
+rmcp = { version = "3.17", default-features = false, features = ["base64", "macros", "server", "transport-io", "schemars"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

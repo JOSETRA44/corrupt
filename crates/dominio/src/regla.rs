@@ -51,6 +51,9 @@ pub struct Regla {
     pub referencia: String,
     pub explicaciones_inocentes: Vec<String>,
     pub como_verificar: Vec<String>,
+    /// Fuentes sin las cuales la regla no puede opinar, además de los procesos del OECE.
+    #[serde(default)]
+    pub requiere: Vec<String>,
     #[serde(default)]
     pub limites: Vec<String>,
     #[serde(default)]
@@ -102,7 +105,7 @@ mod tests {
             id: "x".into(), version: 1, titulo: "t".into(), pregunta: "¿p?".into(),
             madurez: Madurez::Experimental, peso: 1, norma: "n".into(), referencia: "r".into(),
             explicaciones_inocentes: vec!["e".into()], como_verificar: vec!["v".into()],
-            limites: vec![], sql: sql.into(),
+            requiere: vec![], limites: vec![], sql: sql.into(),
             parametros: parametros.iter().map(|(k, v)| ((*k).to_owned(), v.clone())).collect(),
         }
     }

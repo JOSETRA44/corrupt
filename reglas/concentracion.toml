@@ -16,4 +16,4 @@ limites = ["Solo ve procesos de los meses cargados."]
 minimo_procesos_entidad = 8
 minimo_ganados = 4
 cuota = 0.5
-metodos = ["Licitación Pública", "Licitación Pública Abreviada", "Concurso Público", "Concurso Público Abreviado", "Concurso Público de Servicios", "Concurso Público para Consultoría", "Subasta Inversa Electrónica", "Adjudicación Simplificada"]
+metodos = "^(Licitación|Concurso|Subasta|Adjudicación Simplificada)"

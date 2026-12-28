@@ -1,18 +1,31 @@
-WITH vinculo AS (
-  SELECT a.ocid, a.proveedor_id AS id1, a.proveedor AS n1, b.proveedor_id AS id2, b.proveedor AS n2,
-         min(sa.rol || ' / ' || sb.rol) AS roles, count(DISTINCT sa.persona_id) AS personas
-  FROM postor a
-  JOIN postor b ON a.ocid = b.ocid AND a.proveedor_id < b.proveedor_id
-  JOIN socio sa ON sa.ruc = substr(a.proveedor_id, 8)
-  JOIN socio sb ON sb.ruc = substr(b.proveedor_id, 8) AND sb.persona_id = sa.persona_id
-  JOIN proceso p ON p.ocid = a.ocid AND p.metodo IN {{metodos}}
-    AND sa.desde <= p.publicado AND sb.desde <= p.publicado
+-- Primero se cruzan empresas (pocas) y después procesos: al revés, la memoria se agota.
+WITH participa AS (
+  SELECT DISTINCT t.ocid, substr(t.proveedor_id, 8) AS ruc, t.proveedor
+  FROM postor t JOIN proceso p USING (ocid) WHERE regexp_matches(p.metodo, {{metodos}})
+), persona AS (
+  SELECT ruc, persona_id, min(rol) AS rol, min(desde) AS desde
+  FROM socio WHERE ruc IN (SELECT ruc FROM participa) GROUP BY ruc, persona_id
+), par AS MATERIALIZED (
+  SELECT a.ruc AS r1, b.ruc AS r2, a.persona_id, a.rol || ' / ' || b.rol AS roles, greatest(a.desde, b.desde) AS desde
+  FROM persona a JOIN persona b ON a.persona_id = b.persona_id AND a.ruc < b.ruc
+), empresas AS MATERIALIZED (
+  SELECT ocid, count(DISTINCT ruc) AS identificadas FROM participa GROUP BY ocid
+), vinculo AS (
+  SELECT a.ocid, 'PE-RUC-' || par.r1 AS id1, a.proveedor AS n1, 'PE-RUC-' || par.r2 AS id2, b.proveedor AS n2,
+         min(par.roles) AS roles, count(DISTINCT par.persona_id) AS personas
+  FROM par JOIN participa a ON a.ruc = par.r1 JOIN participa b ON b.ocid = a.ocid AND b.ruc = par.r2
+  JOIN proceso p ON p.ocid = a.ocid AND par.desde <= p.publicado
   GROUP BY ALL
-), gano AS (SELECT DISTINCT ocid, proveedor_id FROM adjudicacion)
+), caso AS (
+  SELECT v.*, EXISTS (SELECT 1 FROM adjudicacion g WHERE g.ocid = v.ocid AND g.proveedor_id IN (v.id1, v.id2)) AS gano
+  FROM vinculo v
+)
 SELECT v.ocid, p.entidad_id, p.entidad, v.id1 || '+' || v.id2 AS sujeto_id, v.n1 || ' y ' || v.n2 AS sujeto,
        v.personas::DOUBLE AS valor, 0.0 AS referencia,
        concat('Comparten ', v.personas, ' persona(s) (', v.roles, '). ',
-              CASE WHEN EXISTS (SELECT 1 FROM gano g WHERE g.ocid = v.ocid AND g.proveedor_id IN (v.id1, v.id2))
-                   THEN 'Una de ellas ganó.' ELSE 'Ninguna ganó.' END) AS detalle,
+              CASE WHEN v.gano THEN 'Una de ellas ganó' ELSE 'Ninguna figura como ganadora' END,
+              ' entre ', p.ofertas, ' ofertas.') AS detalle,
        p.monto_pen AS monto, p.publicado AS fecha
-FROM vinculo v JOIN proceso p USING (ocid)
+FROM caso v JOIN proceso p USING (ocid) JOIN empresas e USING (ocid)
+-- Si hay más empresas que ofertas, la lista mezcla convocatorias y no prueba que coincidieran.
+WHERE e.identificadas = p.ofertas AND (v.gano OR p.ofertas <= {{pocas_ofertas}})

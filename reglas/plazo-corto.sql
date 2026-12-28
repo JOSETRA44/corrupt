@@ -4,7 +4,7 @@ WITH duracion AS (
     SELECT ocid, min(fecha) AS fecha, arg_max(proveedor_id, coalesce(monto, 0)) AS id,
            arg_max(proveedor, coalesce(monto, 0)) AS nombre, sum(monto) FILTER (moneda = 'PEN') AS monto
     FROM adjudicacion GROUP BY ocid) a USING (ocid)
-  WHERE p.metodo IN {{metodos}} AND a.fecha > p.publicado
+  WHERE regexp_matches(p.metodo, {{metodos}}) AND a.fecha > p.publicado
 ), pares AS (
   SELECT metodo, categoria, median(dias) AS tipico, quantile_cont(dias, {{percentil}}) AS corte
   FROM duracion GROUP BY ALL HAVING count(*) >= {{minimo_pares}}

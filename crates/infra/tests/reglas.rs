@@ -1,0 +1,165 @@
+//! Constitución VII.1: cada regla tiene casos que deben alertar y casos que no.
+use corrup_aplicacion::Almacen;
+use corrup_infra::{cargar_reglas, AlmacenDuck};
+use std::collections::BTreeSet;
+
+/// Prepara los datos con SQL y devuelve los sujetos señalados por la regla.
+fn evaluar(regla: &str, datos: &str) -> BTreeSet<String> {
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(datos).unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == regla).unwrap();
+    a.evaluar(&r).unwrap();
+    a.filas("SELECT sujeto_id, detalle FROM alerta", &[]).unwrap().iter()
+        .map(|f| {
+            assert!(f["detalle"].as_str().is_some_and(|d| !d.is_empty()), "alerta sin detalle: {f:?}");
+            f["sujeto_id"].as_str().unwrap().to_owned()
+        }).collect()
+}
+
+fn proceso(ocid: &str, metodo: &str, ofertas: u32, publicado: &str) -> String {
+    format!("INSERT INTO proceso VALUES ('2026-01','{ocid}','T','D','{metodo}','goods','E1','Entidad','20505208626','LIMA',1000,'{publicado}',{ofertas},30);")
+}
+fn gana(ocid: &str, prov: &str, monto: f64, fecha: &str) -> String {
+    format!("INSERT INTO adjudicacion VALUES ('2026-01','{ocid}','a-{ocid}','PE-RUC-{prov}','P{prov}',{monto},'PEN','{fecha}');")
+}
+fn son(v: &[&str]) -> BTreeSet<String> {
+    v.iter().map(|x| (*x).to_owned()).collect()
+}
+const LP: &str = "Licitación Pública";
+
+#[test]
+fn todas_las_reglas_corren_sobre_datos_vacios() {
+    let reglas = cargar_reglas(None).unwrap();
+    assert_eq!(reglas.len(), 8);
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    for r in &reglas {
+        assert_eq!(a.evaluar(r).unwrap(), 0, "{}", r.id);
+    }
+}
+
+#[test]
+fn postor_unico() {
+    let d = [proceso("si", LP, 1, "2026-01-01"), gana("si", "A", 10.0, "2026-02-01"),
+        proceso("dos", LP, 2, "2026-01-01"), gana("dos", "B", 10.0, "2026-02-01"),
+        proceso("directa", "Contratación Directa", 1, "2026-01-01"), gana("directa", "C", 10.0, "2026-02-01"),
+        proceso("desierto", LP, 1, "2026-01-01")].concat();
+    assert_eq!(evaluar("postor-unico", &d), son(&["PE-RUC-A"]));
+}
+
+#[test]
+fn socios_comunes() {
+    // Cada proceso: (id, ofertas, empresas).
+    let casos: [(&str, u32, &[&str]); 5] = [
+        ("pocas", 4, &["A", "B", "C", "D"]),
+        // Con muchas ofertas solo importa si una de las vinculadas ganó.
+        ("muchas", 6, &["A", "E", "1", "2", "3", "4"]),
+        ("gano", 6, &["A", "F", "1", "2", "3", "4"]),
+        // Dos convocatorias: hay más empresas que ofertas y no se sabe quién coincidió con quién.
+        ("reconvocado", 1, &["A", "G"]),
+        ("solo", 1, &["A"]),
+    ];
+    let mut d = gana("gano", "F", 1.0, "2026-02-01") + &gana("reconvocado", "G", 1.0, "2026-02-01");
+    for (o, n, empresas) in casos {
+        d += &proceso(o, LP, n, "2026-01-01");
+        for e in empresas {
+            d += &format!("INSERT INTO postor VALUES ('2026-01','{o}','PE-RUC-{e}','P{e}');");
+        }
+    }
+    // C comparte a la persona, pero desde después del proceso; D no comparte.
+    for (r, p, desde) in [("A", "x", "2020-01-01"), ("B", "x", "2020-01-01"), ("C", "x", "2026-06-01"), ("D", "y", "2020-01-01"),
+        ("E", "x", "2020-01-01"), ("F", "x", "2020-01-01"), ("G", "x", "2020-01-01")] {
+        d += &format!("INSERT INTO socio VALUES ('{r}','{p}','N','SOCIO','{desde}');");
+    }
+    assert_eq!(evaluar("socios-comunes", &d), son(&["PE-RUC-A+PE-RUC-B", "PE-RUC-A+PE-RUC-F"]));
+}
+
+#[test]
+fn proveedor_sancionado() {
+    let s = |r: &str, i: &str, f: &str| format!("INSERT INTO sancion VALUES ('{r}','P','{i}',{f},'R-1','M');");
+    let d = [proceso("o", LP, 3, "2026-01-01"),
+        gana("o", "vigente", 1.0, "2026-02-01"), s("vigente", "2026-01-15", "'2026-12-31'"),
+        gana("o", "definitiva", 1.0, "2026-02-01"), s("definitiva", "2010-01-01", "NULL"),
+        gana("o", "despues", 1.0, "2026-02-01"), s("despues", "2026-03-01", "'2026-12-31'"),
+        gana("o", "cumplida", 1.0, "2026-02-01"), s("cumplida", "2024-01-01", "'2025-01-01'")].concat();
+    assert_eq!(evaluar("proveedor-sancionado", &d), son(&["PE-RUC-vigente", "PE-RUC-definitiva"]));
+}
+
+#[test]
+fn monto_crece() {
+    let caso = |r: &str, cat: &str, fin: &str| format!(
+        "INSERT INTO proceso VALUES ('2026-01','{r}','T','D','m','{cat}','E1','E',NULL,NULL,1,'2026-01-01',3,3);{}
+         INSERT INTO contrato VALUES ('2026-01','{r}','c','a-{r}','C1',100,'PEN',{fin},'2026-01-01',NULL,NULL);",
+        gana(r, r, 100.0, "2026-01-01"));
+    let d = [caso("bien_ok", "goods", "120"), caso("bien_tope", "goods", "125"), caso("obra_ok", "works", "110"),
+        caso("obra_alta", "works", "120"), caso("sin_dato", "works", "NULL")].concat();
+    assert_eq!(evaluar("monto-crece", &d), son(&["PE-RUC-bien_tope", "PE-RUC-obra_alta"]));
+}
+
+#[test]
+fn plazo_corto() {
+    let mut d = String::new();
+    for i in 0..60 {
+        d += &(proceso(&format!("n{i}"), LP, 3, "2026-01-01") + &gana(&format!("n{i}"), "normal", 1.0, "2026-02-10"));
+    }
+    let rapido = proceso("r", LP, 3, "2026-01-01") + &gana("r", "rapido", 1.0, "2026-01-08");
+    let incoherente = proceso("x", LP, 3, "2026-01-01") + &gana("x", "antes", 1.0, "2025-12-01");
+    assert_eq!(evaluar("plazo-corto", &(d + &rapido + &incoherente)), son(&["PE-RUC-rapido"]));
+    // Sin pares suficientes no se opina.
+    assert!(evaluar("plazo-corto", &rapido).is_empty());
+}
+
+#[test]
+fn concentracion() {
+    let mut d = String::new();
+    for i in 0..9 {
+        let quien = if i < 5 { "grande" } else { "otro" };
+        d += &(proceso(&format!("o{i}"), LP, 3, "2026-01-01") + &gana(&format!("o{i}"), quien, 100.0, "2026-02-01"));
+    }
+    assert_eq!(evaluar("concentracion", &d), son(&["PE-RUC-grande"]));
+}
+
+#[test]
+fn fraccionamiento() {
+    let con = |prov: &str, n: u32, monto: f64, obj: &str, tipo: &str, desc: &dyn Fn(u32) -> String| (0..n).map(|i| format!(
+        "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','{prov}-{i}','{}','{obj}','Emitida','{tipo}',{monto},'Nuevos Soles','{prov}','P','2026-03-{:02}');", desc(i), i + 1))
+        .collect::<String>();
+    let orden = |p: &str, n, m, o: &str, t: &str| con(p, n, m, o, t, &|i| format!("ADQUISICIÓN DE TÓNER PARA IMPRESORA, AREA {i}"));
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    let d = [orden("20A", 3, 20000.0, "BIENES", menor), orden("20B", 3, 1000.0, "BIENES", menor),
+        orden("20C", 2, 40000.0, "BIENES", menor), orden("10D", 3, 20000.0, "SERVICIOS", menor),
+        orden("20E", 3, 20000.0, "BIENES", "Deviene de Procesos de Selección"),
+        con("20F", 3, 20000.0, "BIENES", menor, &|i| ["COMPRA DE BOTELLAS DE VIDRIO", "SEÑALETICA VIAL", "ALIMENTO BALANCEADO"][i as usize].into()),
+        con("20G", 3, 20000.0, "BIENES", menor, &|_| "TONER PARA IMPRESORA SEGUN CONTRATO N° 5".into()),
+        // Una descripción vaga no permite decir que sea la misma compra.
+        con("20H", 3, 20000.0, "BIENES", menor, &|_| "ADQUISICIÓN DE MATERIAL MÉDICO".into())].concat();
+    assert_eq!(evaluar("fraccionamiento", &d), son(&["PE-RUC-20A"]));
+}
+
+#[test]
+fn proveedor_nuevo() {
+    let socio = |r: &str, desde: &str| format!("INSERT INTO socio VALUES ('{r}','x{r}','N','SOCIO','{desde}');");
+    let d = [proceso("o", LP, 3, "2026-01-01"),
+        gana("o", "20nuevo", 300000.0, "2026-02-01"), socio("20nuevo", "2025-12-01"),
+        gana("o", "20chico", 500.0, "2026-02-01"), socio("20chico", "2025-12-01"),
+        gana("o", "20viejo", 300000.0, "2026-02-01"), socio("20viejo", "2015-12-01"), socio("20viejo", "2025-12-01"),
+    ].concat();
+    assert_eq!(evaluar("proveedor-nuevo", &d), son(&["PE-RUC-20nuevo"]));
+}
+
+#[test]
+fn reevaluar_no_duplica() {
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(&(proceso("si", LP, 1, "2026-01-01") + &gana("si", "A", 10.0, "2026-02-01"))).unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "postor-unico").unwrap();
+    assert_eq!((a.evaluar(&r).unwrap(), a.evaluar(&r).unwrap()), (1, 1));
+    assert_eq!(a.filas("SELECT * FROM alerta", &[]).unwrap().len(), 1);
+}
+
+#[test]
+fn sin_su_fuente_una_regla_no_esta_disponible() {
+    let a = AlmacenDuck::en_memoria().unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "socios-comunes").unwrap();
+    assert_eq!(a.faltantes(&r).unwrap(), ["oece", "socio"]);
+    a.ejecutar("INSERT INTO archivo_fuente VALUES ('oece-2026-01','u','h',now()::TIMESTAMP,1), ('socio','u','h',now()::TIMESTAMP,1)").unwrap();
+    assert!(a.faltantes(&r).unwrap().is_empty());
+}

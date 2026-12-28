@@ -28,5 +28,15 @@ pub trait Almacen {
     fn cargar_mes(&mut self, mes: Mes, archivo: &std::path::Path, huella: &str) -> Resultado<u64>;
     /// Ejecuta una regla y reemplaza sus alertas. Devuelve cuántas quedaron.
     fn evaluar(&mut self, regla: &Regla) -> Resultado<u64>;
+    /// Fuentes que la regla necesita y no están cargadas: sin ellas, «0 alertas» sería engañoso.
+    fn faltantes(&self, regla: &Regla) -> Resultado<Vec<String>> {
+        let mut faltan = vec![];
+        for f in std::iter::once("oece").chain(regla.requiere.iter().map(String::as_str)) {
+            if self.filas("SELECT 1 AS x FROM archivo_fuente WHERE split_part(nombre, '-', 1) = $1 LIMIT 1", &[f])?.is_empty() {
+                faltan.push(f.to_owned());
+            }
+        }
+        Ok(faltan)
+    }
     fn filas(&self, sql: &str, parametros: &[&str]) -> Resultado<Vec<Fila>>;
 }

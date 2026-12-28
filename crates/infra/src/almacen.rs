@@ -146,6 +146,11 @@ impl AlmacenDuck {
         }
     }
 
+    /// SQL de mantenimiento o de preparación de pruebas. Nunca recibe texto del agente.
+    pub fn ejecutar(&self, lote: &str) -> Resultado<()> {
+        self.con.execute_batch(lote).map_err(sql)
+    }
+
     pub fn complementos(&self, c: &Conosce, meses: &[Mes], avisar: &dyn Fn(&str)) -> Vec<(String, Resultado<u64>)> {
         c.cargar(self, meses, avisar)
     }

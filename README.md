@@ -1,0 +1,123 @@
+# corrup: las compras del Estado peruano, convertidas en preguntas verificables
+
+<!-- mcp-name: io.github.JOSETRA44/corrup -->
+
+CLI y servidor MCP que descargan los datos abiertos de contrataciones del Perú, aplican las mismas reglas a todos y señalan **qué merece investigarse**, con la fuente de cada dato. Para periodistas, ciudadanos y autoridades.
+
+> Una alerta es una pregunta, no una acusación. Las reglas de esta versión son **experimentales**: su precisión aún no se ha medido.
+
+## Qué puedes preguntarle
+
+| Pregunta | Herramienta |
+|---|---|
+| «¿Qué casos conviene revisar en Puno?» | `corrup_alertas` |
+| «¿Hubo competidores con un socio en común?» | `corrup_alertas` (`regla="socios-comunes"`) |
+| «Cuéntame todo sobre este proceso» | `corrup_expediente` |
+| «¿Con qué empresas está vinculado este RUC?» | `corrup_proveedor` |
+| «¿Qué experiencia exigían las bases?» | `corrup_documento` (`buscar="experiencia"`) |
+| «Redacta el pedido de las actas que faltan» | `corrup_solicitud` |
+
+## Instalación
+
+Requisitos: Windows x64, Rust 1.90 o posterior y las herramientas de C++ de Visual Studio. Aún no hay paquete publicado.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/preparar.ps1   # DuckDB y PDFium, con SHA-256 verificado
+cargo build --release
+```
+
+Carga los datos y ejecuta las reglas:
+
+```powershell
+target\release\corrup sync --desde 2026-01
+target\release\corrup analizar
+target\release\corrup alertas --max 10
+```
+
+Cada mes pesa unos 27 MB; la lista de socios, unos 230 MB (se omite con `--sin-socios`).
+
+**Claude Code**
+```powershell
+claude mcp add corrup -- C:\ruta\a\corrup\target\release\corrup.exe mcp
+```
+
+**Claude Desktop** (`%APPDATA%\Claude\claude_desktop_config.json`), **Cursor** y otros
+```json
+{ "mcpServers": { "corrup": { "command": "C:\\ruta\\a\\corrup\\target\\release\\corrup.exe", "args": ["mcp"] } } }
+```
+
+## Configuración
+
+| Variable | Para qué | ¿Obligatoria? |
+|---|---|---|
+| `CORRUP_HOME` | Carpeta de datos. Por defecto `%LOCALAPPDATA%\corrup` | No |
+| `CORRUP_REGLAS` | Carpeta con reglas propias | No |
+| `CORRUP_CONOSCE` | Dirección base de CONOSCE, si el OECE la cambia | No |
+
+No usa claves ni contraseñas.
+
+## Herramientas MCP
+
+| Herramienta | Para qué | Parámetros |
+|---|---|---|
+| `corrup_estado` | Qué datos hay y qué falta | ninguno |
+| `corrup_alertas` | Casos por prioridad | `regla`, `entidad`, `departamento`, `desde`, `monto_minimo`, `limite`, `pagina` |
+| `corrup_buscar` | Buscar procesos por texto | `texto`, `limite`, `pagina` |
+| `corrup_expediente` | Todo sobre un proceso | `ocid` |
+| `corrup_proveedor` | Perfil y vínculos de una empresa | `ruc` |
+| `corrup_documento` | Leer un documento por página | `url`, `desde_pagina`, `hasta_pagina`, `buscar` |
+| `corrup_informe` | Informe con fuentes | `ocid` |
+| `corrup_solicitud` | Borrador de solicitud; no la envía | `ocid`, `documentos` |
+| `corrup_reglas` | Fichas de las reglas | ninguno |
+| `corrup_sql` | SELECT de solo lectura | `consulta`, `limite` |
+
+## Reglas
+
+| Id | Pregunta | Peso |
+|---|---|---|
+| `socios-comunes` | ¿Compitieron de verdad dos empresas que comparten socio o representante? | 5 |
+| `proveedor-sancionado` | ¿Cómo ganó una empresa inhabilitada en esa fecha? | 5 |
+| `fraccionamiento` | ¿Se dividió una compra para no convocar un concurso? | 4 |
+| `monto-crece` | ¿Qué justificó que el costo final creciera tanto? | 4 |
+| `postor-unico` | ¿Por qué solo una empresa ofertó? | 3 |
+| `concentracion` | ¿Por qué casi siempre gana el mismo proveedor? | 2 |
+| `plazo-corto` | ¿Hubo tiempo suficiente para competir? | 2 |
+| `proveedor-nuevo` | ¿Tenía experiencia una empresa registrada hace tan poco? | 2 |
+
+Cada una tiene su norma, umbrales, explicaciones inocentes y límites en [`reglas/`](reglas/). Para sumar otra: [guía](docs/agregar-una-regla.md).
+
+## CLI para agentes
+
+Cumple ARSENAL-SPEC: `-f table|json|jsonl|csv|md`, `-o`, `-q`, `--refresh` y `corrup describe`.
+Salida: 0 bien · 1 fuente o programa · 2 uso · 3 no encontrado · 4 acceso bloqueado · 5 límite de solicitudes · 6 red.
+
+```bash
+corrup alertas --departamento PUNO --max 200 -f csv -o puno.csv
+corrup alertas --regla socios-comunes -f jsonl | jq -r .ocid
+corrup informe 1266169 -o informe.md
+corrup sql "SELECT metodo, count(*) n, avg(ofertas) FROM proceso GROUP BY 1 ORDER BY 2 DESC" -f md
+corrup expediente no-existe -f json     # sobre de error, código 3
+```
+
+## Problemas frecuentes
+
+- **«el sitio rechazó al programa»** o **«pidió una verificación humana»**: abre el enlace en tu navegador, guarda el archivo y regístralo con `corrup documento <URL> --archivo <RUTA>`. El programa no elude bloqueos.
+- **«la base de datos está en uso por otro proceso»**: espera a que terminen `sync` o `analizar`.
+- **«no disponible: falta cargar…»**: a esa regla le falta su fuente. No significa que no haya alertas.
+
+## Límites que debes conocer
+
+- El OECE no publica las ofertas económicas ni las adendas como datos; solo están en los PDF.
+- Lee PDF sueltos y dentro de ZIP; de RAR y Word solo guarda la copia.
+- Los PDF escaneados se guardan, pero todavía no se les aplica OCR.
+- Las sanciones y los socios son los **vigentes hoy**, no los históricos.
+- No conoce la fecha de creación de las empresas: SUNAT bloquea la consulta automática.
+- Lo que significa cada campo, con pruebas: [ADR 0002](docs/adr/0002-significado-de-los-datos.md).
+
+## Desarrollo
+
+`cargo test --workspace` (sin red). Las normas del proyecto están en [`constitution.md`](constitution.md).
+
+## Licencia
+
+Código: [MIT](LICENSE). Datos: OECE, Portal de Contrataciones Abiertas, CC BY 4.0.

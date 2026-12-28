@@ -9,4 +9,4 @@ SELECT p.ocid, p.entidad_id, p.entidad, g.id AS sujeto_id, g.nombre AS sujeto, 1
        concat('1 oferta de ', p.inscritos, ' inscritos; en procesos comparables lo típico son ', round(r.tipico)::INT, ' ofertas.') AS detalle,
        g.monto, g.fecha
 FROM proceso p JOIN ganador g USING (ocid) JOIN pares r USING (metodo, categoria)
-WHERE p.ofertas = 1 AND p.metodo IN {{metodos}}
+WHERE p.ofertas = 1 AND regexp_matches(p.metodo, {{metodos}})

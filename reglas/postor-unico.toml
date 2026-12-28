@@ -15,6 +15,6 @@ como_verificar = [
   "Revisar el pliego de consultas: ¿alguien objetó los requisitos?",
   "Comparar con compras similares de otras entidades.",
 ]
-limites = ["El número de ofertas es el que informa el OECE; en procesos con varios ítems es el total del proceso."]
+limites = ["El número de ofertas es el que informa el OECE; en procesos con varios ítems es el total del proceso, y si hubo varias convocatorias, el de la última."]
 [parametros]
-metodos = ["Licitación Pública", "Licitación Pública Abreviada", "Concurso Público", "Concurso Público Abreviado", "Concurso Público de Servicios", "Concurso Público para Consultoría", "Subasta Inversa Electrónica", "Adjudicación Simplificada"]
+metodos = "^(Licitación|Concurso|Subasta|Adjudicación Simplificada)"

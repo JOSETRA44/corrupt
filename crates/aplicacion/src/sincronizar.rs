@@ -48,7 +48,9 @@ fn uno(
         return Ok(("sin_cambios", 0));
     }
     let archivo = fuente.obtener(mes, &huella)?;
-    Ok(("cargado", almacen.cargar_mes(mes, &archivo, &huella)?))
+    let n = almacen.cargar_mes(mes, &archivo, &huella)?;
+    fuente.liberar(&archivo);
+    Ok(("cargado", n))
 }
 
 #[cfg(test)]

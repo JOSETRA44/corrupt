@@ -4,6 +4,7 @@ mod conosce;
 mod documentos;
 mod http;
 mod ocds;
+mod ocr;
 mod oece;
 mod reglas;
 mod rutas;

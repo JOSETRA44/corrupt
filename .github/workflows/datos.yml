@@ -1,0 +1,43 @@
+# Comprueba en la nube que las fuentes oficiales siguen respondiendo y que las reglas corren sobre años completos.
+# El repositorio es público: aquí solo se publican totales, nunca nombres de personas o empresas (Constitución III).
+name: Datos
+on:
+  workflow_dispatch:
+    inputs:
+      desde: { description: 'Primer mes (AAAA-MM)', required: true, default: '2024-01' }
+      hasta: { description: 'Último mes (AAAA-MM)', required: true, default: '2024-12' }
+permissions:
+  contents: read
+jobs:
+  totales:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    env:
+      CORRUP_HOME: ${{ github.workspace }}\..\datos
+      DESDE: ${{ inputs.desde }}
+      HASTA: ${{ inputs.hasta }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: vendor
+          key: vendor-${{ hashFiles('scripts/preparar.ps1') }}
+      - run: ./scripts/preparar.ps1
+      - run: rustup update stable --no-self-update && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: datos
+      - run: cargo build --release --locked
+      - name: Cargar y analizar
+        shell: pwsh
+        run: |
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          $x = 'target/release/corrup.exe'
+          function Seccion($titulo, $lineas) { @("## $titulo", '') + $lineas + '' | Add-Content $env:GITHUB_STEP_SUMMARY; $lineas }
+          Seccion 'Carga' (& $x sync --desde $env:DESDE --hasta $env:HASTA -q -f md)
+          $carga = $LASTEXITCODE
+          Seccion 'Alertas por regla (experimentales)' (& $x analizar -q -f md)
+          $analisis = $LASTEXITCODE
+          Seccion 'Por año' (& $x sql "SELECT year(fecha) AS anio, regla, count(*) AS alertas, count(DISTINCT entidad_id) AS entidades FROM alerta GROUP BY ALL ORDER BY ALL" -q -f md --max 100)
+          Seccion 'Disco' ("{0:N0} MB" -f ((Get-ChildItem $env:CORRUP_HOME -Recurse -File | Measure-Object Length -Sum).Sum / 1MB))
+          if ($carga -or $analisis) { exit 1 }

@@ -1,7 +1,7 @@
 use crate::{Cliente, Rutas};
 use corrup_aplicacion::{Codigo, Falla, FuenteMensual, Resultado};
 use corrup_dominio::Mes;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 const API: &str = "https://contratacionesabiertas.oece.gob.pe/api/v1/file/seace_v3";
 
@@ -41,5 +41,10 @@ impl FuenteMensual for Oece<'_> {
             self.http.descargar(&Self::url(mes), &destino)?;
         }
         Ok(destino)
+    }
+
+    /// La base ya guarda los datos con su URL, fecha y huella; el ZIP solo ocuparía disco.
+    fn liberar(&self, archivo: &Path) {
+        let _ = std::fs::remove_file(archivo);
     }
 }

@@ -19,6 +19,8 @@ pub trait FuenteMensual {
     fn huella(&self, mes: Mes) -> Resultado<Option<String>>;
     /// Descarga (o reutiliza) el archivo del mes.
     fn obtener(&self, mes: Mes, huella: &str) -> Resultado<std::path::PathBuf>;
+    /// El archivo ya se cargó y puede borrarse.
+    fn liberar(&self, _archivo: &std::path::Path) {}
 }
 
 /// Almacén analítico local.

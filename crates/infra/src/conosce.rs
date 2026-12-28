@@ -20,9 +20,9 @@ pub struct Conosce<'a> {
 }
 
 impl Conosce<'_> {
-    pub(crate) fn cargar(&self, a: &AlmacenDuck, meses: &[Mes], avisar: &dyn Fn(&str)) -> Vec<(String, Resultado<u64>)> {
+    pub(crate) fn cargar(&self, a: &AlmacenDuck, meses: &[Mes], avisar: &dyn Fn(&str)) -> Vec<(String, Resultado<Option<u64>>)> {
         let mut r = vec![];
-        let mut paso = |nombre: String, f: &dyn Fn() -> Resultado<u64>| {
+        let mut paso = |nombre: String, f: &dyn Fn() -> Resultado<Option<u64>>| {
             avisar(&format!("{nombre}: cargando"));
             r.push((nombre, f()));
         };
@@ -40,13 +40,12 @@ impl Conosce<'_> {
         let base = std::env::var("CORRUP_CONOSCE").unwrap_or_else(|_| BASE.into());
         let url = format!("{}/{ruta}", base.trim_end_matches('/'));
         let destino = self.rutas.fuentes().join(ruta.rsplit('/').next().unwrap_or(ruta));
-        if self.refrescar || !destino.exists() {
-            self.http.descargar(&url, &destino)?;
-        }
+        self.http.descargar(&url, &destino)?;
         Ok((url, destino))
     }
 
-    fn csv(&self, a: &AlmacenDuck, nombre: &str, ruta: &str, columnas: &str, filtro: &str) -> Resultado<u64> {
+    fn csv(&self, a: &AlmacenDuck, nombre: &str, ruta: &str, columnas: &str, filtro: &str) -> Resultado<Option<u64>> {
+        if !self.refrescar && a.fuente_vigente(nombre, None)? { return Ok(None); }
         let (url, archivo) = self.bajar(ruta)?;
         let utf8 = archivo.with_extension("utf8.tmp");
         let huella = a_utf8(&archivo, &utf8)?;
@@ -65,24 +64,25 @@ impl Conosce<'_> {
             Ok(n as u64)
         });
         let _ = fs::remove_file(&utf8);
-        r
+        self.liberar(&archivo, r)
     }
 
-    fn sanciones(&self, a: &AlmacenDuck) -> Resultado<u64> {
+    fn sanciones(&self, a: &AlmacenDuck) -> Resultado<Option<u64>> {
         self.csv(a, "sancion", "sancionados/sancionados.csv",
             "trim(RUC), trim(NOMBRE_RAZONODENOMINACIONSOCIAL), try_strptime(FECHA_INICIO, '%Y%m%d')::DATE,
              try_strptime(FECHA_FIN, '%Y%m%d')::DATE, NUMERO_RESOLUCION, DE_MOTIVO_INFRACCION",
             "length(trim(RUC)) = 11")
     }
 
-    fn lista_socios(&self, a: &AlmacenDuck) -> Resultado<u64> {
+    fn lista_socios(&self, a: &AlmacenDuck) -> Resultado<Option<u64>> {
         self.csv(a, "socio", "conformacion/conformacion_juridica.csv",
             "trim(RUC), left(md5('corrup|' || TIPO_DOCUMENTO || '|' || trim(NUMERO_DOCUMENTO, E' \\t')), 16),
              trim(NOMBRE_RAZONODENOMINACIONSOCIAL), TIPO_CONF_JURIDICA, try_strptime(FECHA_INICIO_VIGENCIA, '%Y%m%d')::DATE",
             "length(trim(RUC)) = 11 AND length(trim(NUMERO_DOCUMENTO, E' \\t')) >= 6")
     }
 
-    fn ordenes(&self, a: &AlmacenDuck, mes: Mes) -> Resultado<u64> {
+    fn ordenes(&self, a: &AlmacenDuck, mes: Mes) -> Resultado<Option<u64>> {
+        if !self.refrescar && a.fuente_vigente(&format!("ordenes-{mes}"), Some(mes))? { return Ok(None); }
         let (url, archivo) = self.bajar(&format!("ordenes/{}/ORDENESCOMPRA{}{}_0.xlsx",
             mes.anio, MESES[usize::from(mes.mes) - 1], mes.anio))?;
         let huella = huella(&archivo)?;
@@ -98,7 +98,7 @@ impl Conosce<'_> {
             "NOMBRE_RAZON_CONTRATISTA", "FECHA_DE_EMISION"].iter().enumerate() {
             col[i] = cabecera.iter().position(|c| c == n).ok_or_else(|| malo(format!("falta la columna {n}")))?;
         }
-        a.atomico(|| {
+        let r = a.atomico(|| {
             let e = |e: duckdb::Error| malo(e.to_string());
             a.con.execute("DELETE FROM orden WHERE mes = ?", [mes.to_string()]).map_err(e)?;
             let mut ap = a.con.appender("orden").map_err(e)?;
@@ -114,7 +114,15 @@ impl Conosce<'_> {
             drop(ap);
             a.anotar_fuente(&format!("ordenes-{mes}"), &url, &huella, n)?;
             Ok(n)
-        })
+        });
+        drop(libro);
+        self.liberar(&archivo, r)
+    }
+
+    /// Tras cargar bien, la base conserva URL, fecha y huella; el archivo solo ocuparía disco.
+    fn liberar(&self, archivo: &Path, r: Resultado<u64>) -> Resultado<Option<u64>> {
+        if r.is_ok() { let _ = fs::remove_file(archivo); }
+        r.map(Some)
     }
 }
 

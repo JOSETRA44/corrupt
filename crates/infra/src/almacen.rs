@@ -127,6 +127,15 @@ impl AlmacenDuck {
         Ok(n)
     }
 
+    /// Una fuente es vigente si se bajó hace menos de una semana, o si su mes ya estaba cerrado:
+    /// las órdenes de un mes siguen cambiando unas semanas después de que termina.
+    pub fn fuente_vigente(&self, nombre: &str, mes: Option<Mes>) -> Resultado<bool> {
+        let cierre = mes.map_or("9999-12-01".to_owned(), |m| format!("{m}-01"));
+        self.con.query_row("SELECT count(*) > 0 FROM archivo_fuente WHERE nombre = ? AND
+            (obtenido > now()::TIMESTAMP - INTERVAL 7 DAY OR obtenido >= ?::DATE + INTERVAL 1 MONTH + INTERVAL 45 DAY)",
+            [nombre, &cierre], |r| r.get(0)).map_err(sql)
+    }
+
     pub(crate) fn anotar_fuente(&self, nombre: &str, url: &str, huella: &str, filas: u64) -> Resultado<()> {
         self.con.execute("DELETE FROM archivo_fuente WHERE nombre = ?", [nombre]).map_err(sql)?;
         self.con.execute("INSERT INTO archivo_fuente VALUES (?, ?, ?, now()::TIMESTAMP, ?)",
@@ -151,7 +160,7 @@ impl AlmacenDuck {
         self.con.execute_batch(lote).map_err(sql)
     }
 
-    pub fn complementos(&self, c: &Conosce, meses: &[Mes], avisar: &dyn Fn(&str)) -> Vec<(String, Resultado<u64>)> {
+    pub fn complementos(&self, c: &Conosce, meses: &[Mes], avisar: &dyn Fn(&str)) -> Vec<(String, Resultado<Option<u64>>)> {
         c.cargar(self, meses, avisar)
     }
 }

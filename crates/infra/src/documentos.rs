@@ -1,7 +1,7 @@
 //! Documentos del expediente: copia local con huella y texto por página.
-use crate::{hex, Cliente, Rutas};
+use crate::{hex, ocr, Cliente, Rutas};
 use corrup_aplicacion::{Codigo, Falla, Resultado};
-use pdfium_render::prelude::Pdfium;
+use pdfium_render::prelude::{PdfBitmapFormat, PdfDocument, PdfRenderConfig, Pdfium, PdfiumError};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{fs, io::Read, path::{Path, PathBuf}, time::{SystemTime, UNIX_EPOCH}};
@@ -20,6 +20,9 @@ pub struct Lectura {
     pub paginas: Vec<Pagina>,
     /// Archivos del ZIP que no se pudieron leer: deben declararse, no ignorarse.
     pub omitidos: Vec<String>,
+    /// Versión del lector: si mejora, la copia local se vuelve a leer sin descargarla.
+    #[serde(default)]
+    pub lector: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -28,7 +31,17 @@ pub struct Pagina {
     pub archivo: String,
     pub pagina: usize,
     pub texto: String,
+    /// El texto se reconoció de una imagen: puede tener errores, sobre todo en cifras.
+    #[serde(default)]
+    pub ocr: bool,
 }
+
+const LECTOR: u32 = 2;
+/// Tope por documento: a unas pocas páginas por segundo, más haría esperar demasiado.
+const MAX_OCR: usize = 300;
+/// 200 puntos por pulgada bastan para letra de expediente.
+const ESCALA_OCR: f32 = 200.0 / 72.0;
+const MAX_LADO: f32 = 4000.0;
 
 const MAX_ARCHIVOS: usize = 60;
 const MAX_BYTES: u64 = 150 << 20;
@@ -46,7 +59,7 @@ impl Documentos<'_> {
         let ficha = self.rutas.documentos().join(format!("{clave}.json"));
         if aportado.is_none() && !refrescar
             && let Some(l) = fs::read(&ficha).ok().and_then(|b| serde_json::from_slice(&b).ok()) {
-            return Ok(l);
+            return self.al_dia(l, &ficha);
         }
         let bytes = match aportado {
             Some(p) => fs::read(p).map_err(|e| Falla::new(Codigo::NotFound, format!("{}: {e}", p.display()), "Revisa la ruta del archivo."))?,
@@ -65,26 +78,43 @@ impl Documentos<'_> {
         if !archivo.exists() {
             fs::write(&archivo, &bytes).map_err(Falla::interna)?;
         }
-        let (paginas, omitidos) = match extension {
-            "pdf" => (texto(&bytes, "")?, vec![]),
-            "zip" => del_zip(&bytes)?,
-            _ => (vec![], vec![]),
-        };
-        let con_texto = paginas.iter().filter(|p| p.legible()).count();
-        let estado = match con_texto {
-            _ if paginas.is_empty() => "no_pdf",
-            0 => "escaneado",
-            n if n == paginas.len() => "texto",
-            _ => "parcial",
-        };
+        let (estado, paginas, omitidos) = interpretar(&bytes)?;
         let l = Lectura {
-            url: url.into(), sha256, archivo, estado: estado.into(), paginas, omitidos,
+            url: url.into(), sha256, archivo, estado: estado.into(), paginas, omitidos, lector: LECTOR,
             obtenido: SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs()),
             via: if aportado.is_some() { "navegador" } else { "descarga" }.into(),
         };
         fs::write(&ficha, serde_json::to_vec(&l).map_err(Falla::interna)?).map_err(Falla::interna)?;
         Ok(l)
     }
+
+    fn al_dia(&self, mut l: Lectura, ficha: &Path) -> Resultado<Lectura> {
+        if l.lector >= LECTOR || l.estado == "texto" { return Ok(l); }
+        // Sin la copia se devuelve lo que había; `--refresh` la vuelve a bajar.
+        let Ok(bytes) = fs::read(&l.archivo) else { return Ok(l) };
+        let (estado, paginas, omitidos) = interpretar(&bytes)?;
+        l = Lectura { estado: estado.into(), paginas, omitidos, lector: LECTOR, ..l };
+        fs::write(ficha, serde_json::to_vec(&l).map_err(Falla::interna)?).map_err(Falla::interna)?;
+        Ok(l)
+    }
+}
+
+fn interpretar(bytes: &[u8]) -> Resultado<(&'static str, Vec<Pagina>, Vec<String>)> {
+    let mut cupo = MAX_OCR;
+    let (paginas, omitidos) = if bytes.starts_with(b"%PDF") {
+        (texto(bytes, "", &mut cupo)?, vec![])
+    } else if bytes.starts_with(b"PK\x03\x04") {
+        del_zip(bytes, &mut cupo)?
+    } else {
+        (vec![], vec![])
+    };
+    let estado = match paginas.iter().filter(|p| p.legible()).count() {
+        _ if paginas.is_empty() => "no_pdf",
+        0 => "escaneado",
+        n if n == paginas.len() => "texto",
+        _ => "parcial",
+    };
+    Ok((estado, paginas, omitidos))
 }
 
 fn motor() -> Resultado<&'static Pdfium> {
@@ -107,7 +137,7 @@ impl Pagina {
 }
 
 /// Lee los PDF de un ZIP en memoria, con topes para no caer en una bomba de compresión.
-fn del_zip(bytes: &[u8]) -> Resultado<(Vec<Pagina>, Vec<String>)> {
+fn del_zip(bytes: &[u8], cupo: &mut usize) -> Resultado<(Vec<Pagina>, Vec<String>)> {
     // Sin motor, cada PDF parecería dañado: es un fallo del programa y debe decirse.
     motor()?;
     let malo = |e: zip::result::ZipError| Falla::new(Codigo::Api, format!("ZIP ilegible: {e}"), "Ábrelo en tu equipo para comprobar si está dañado.");
@@ -135,7 +165,7 @@ fn del_zip(bytes: &[u8]) -> Resultado<(Vec<Pagina>, Vec<String>)> {
             continue;
         }
         quedan -= b.len() as u64;
-        match texto(&b, &nombre) {
+        match texto(&b, &nombre, cupo) {
             Ok(p) => paginas.extend(p),
             Err(e) => omitidos.push(format!("{nombre}: {}", e.message)),
         }
@@ -143,14 +173,38 @@ fn del_zip(bytes: &[u8]) -> Resultado<(Vec<Pagina>, Vec<String>)> {
     Ok((paginas, omitidos))
 }
 
-fn texto(bytes: &[u8], archivo: &str) -> Resultado<Vec<Pagina>> {
-    let malo = |e: pdfium_render::prelude::PdfiumError| Falla::new(Codigo::Api, format!("PDF ilegible: {e}"),
+fn texto(bytes: &[u8], archivo: &str, cupo: &mut usize) -> Resultado<Vec<Pagina>> {
+    let malo = |e: PdfiumError| Falla::new(Codigo::Api, format!("PDF ilegible: {e}"),
         "Ábrelo en tu navegador para comprobar si está dañado o protegido.");
     let doc = motor()?.load_pdf_from_byte_slice(bytes, None).map_err(malo)?;
-    doc.pages().iter().enumerate().map(|(i, p)| {
+    let mut paginas = doc.pages().iter().enumerate().map(|(i, p)| {
         let texto = p.text().map_err(malo)?.all();
-        Ok(Pagina { archivo: archivo.to_owned(), pagina: i + 1, texto })
-    }).collect()
+        Ok(Pagina { archivo: archivo.to_owned(), pagina: i + 1, texto, ocr: false })
+    }).collect::<Resultado<Vec<_>>>()?;
+    let faltan: Vec<usize> = (0..paginas.len()).filter(|&i| !paginas[i].legible()).take(*cupo).collect();
+    if faltan.is_empty() || !ocr::disponible() { return Ok(paginas); }
+    *cupo -= faltan.len();
+    // Por tandas: cada página ocupa unos 15 MB dibujada.
+    let tanda = std::thread::available_parallelism().map_or(4, |n| n.get().clamp(1, 8));
+    for grupo in faltan.chunks(tanda) {
+        let imagenes = grupo.iter().map(|&i| imagen(&doc, i)).collect::<Result<Vec<_>, _>>().map_err(malo)?;
+        for (&i, leido) in grupo.iter().zip(ocr::leer(&imagenes)) {
+            // Un sello con texto propio vale más que un reconocimiento vacío.
+            if let Some(t) = leido.filter(|t| t.trim().len() > paginas[i].texto.trim().len()) {
+                (paginas[i].texto, paginas[i].ocr) = (t, true);
+            }
+        }
+    }
+    Ok(paginas)
+}
+
+fn imagen(doc: &PdfDocument, i: usize) -> Result<ocr::Imagen, PdfiumError> {
+    let p = doc.pages().get(i as _)?;
+    let (w, h) = (p.width().value, p.height().value);
+    let escala = ESCALA_OCR.min(MAX_LADO / w.max(h).max(1.0));
+    let m = p.render_with_config(&PdfRenderConfig::new().set_format(PdfBitmapFormat::BGRA)
+        .set_target_size((w * escala) as _, (h * escala) as _))?;
+    Ok(ocr::Imagen { ancho: m.width() as _, alto: m.height() as _, bgra: m.as_raw_bytes() })
 }
 
 #[cfg(test)]
@@ -173,6 +227,36 @@ mod tests {
         s += "xref\n0 6\n0000000000 65535 f \n";
         for p in pos { s += &format!("{p:010} 00000 n \n"); }
         (s + &format!("trailer<</Size 6/Root 1 0 R>>\nstartxref\n{x}\n%%EOF")).into_bytes()
+    }
+
+    #[test]
+    fn reconoce_una_pagina_dibujada() {
+        if !ocr::disponible() {
+            eprintln!("sin motor de OCR en este equipo: prueba omitida");
+            return;
+        }
+        let bytes = pdf("Acta de evaluacion de ofertas del comite de seleccion");
+        let doc = motor().unwrap().load_pdf_from_byte_slice(&bytes, None).unwrap();
+        let t = ocr::leer(&[imagen(&doc, 0).unwrap()]).remove(0).unwrap().to_lowercase();
+        assert!(t.contains("ofertas del comite"), "{t}");
+    }
+
+    #[test]
+    fn una_ficha_antigua_se_relee_de_la_copia_local() {
+        let dir = tempfile::tempdir().unwrap();
+        let rutas = Rutas { base: dir.path().into() };
+        fs::create_dir_all(rutas.documentos()).unwrap();
+        let ruta = dir.path().join("a.pdf");
+        fs::write(&ruta, pdf("Acta de evaluacion de ofertas del comite de seleccion")).unwrap();
+        let http = Cliente::new().unwrap();
+        let d = Documentos { http: &http, rutas: &rutas };
+        let mut l = d.leer("https://x.pe/a", Some(&ruta), false).unwrap();
+        (l.estado, l.lector, l.obtenido) = ("escaneado".into(), 0, 7);
+        l.paginas.clear();
+        let ficha = dir.path().join("f.json");
+        let l = d.al_dia(l, &ficha).unwrap();
+        assert_eq!((l.estado.as_str(), l.lector, l.obtenido, l.paginas.len()), ("texto", LECTOR, 7, 1));
+        assert!(ficha.exists());
     }
 
     #[test]

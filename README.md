@@ -1,6 +1,6 @@
 # corrup: las compras del Estado peruano, convertidas en preguntas verificables
 
-<!-- mcp-name: io.github.JOSETRA44/corrup -->
+<!-- mcp-name: io.github.JOSETRA44/corrupt -->
 
 CLI y servidor MCP que descargan los datos abiertos de contrataciones del Perú, aplican las mismas reglas a todos y señalan **qué merece investigarse**, con la fuente de cada dato. Para periodistas, ciudadanos y autoridades.
 
@@ -109,7 +109,7 @@ corrup expediente no-existe -f json     # sobre de error, código 3
 
 - El OECE no publica las ofertas económicas ni las adendas como datos; solo están en los PDF.
 - Lee PDF sueltos y dentro de ZIP; de RAR y Word solo guarda la copia.
-- Los PDF escaneados se guardan, pero todavía no se les aplica OCR.
+- Las páginas escaneadas se leen con el OCR en español de Windows, sin enviar nada a la red. Puede equivocarse en nombres y cifras: compruébalos en la copia. En otros sistemas aún no hay OCR.
 - Las sanciones y los socios son los **vigentes hoy**, no los históricos.
 - No conoce la fecha de creación de las empresas: SUNAT bloquea la consulta automática.
 - Lo que significa cada campo, con pruebas: [ADR 0002](docs/adr/0002-significado-de-los-datos.md).

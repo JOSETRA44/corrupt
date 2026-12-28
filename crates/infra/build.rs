@@ -15,8 +15,18 @@ fn main() {
         println!("cargo:rerun-if-changed={}", origen.display());
         if origen.exists() {
             for destino in [Some(salida), junto_al_exe].into_iter().flatten() {
-                fs::copy(&origen, destino.join(origen.file_name().unwrap())).expect("copiar motor nativo");
+                let copia = destino.join(origen.file_name().unwrap());
+                // Windows no deja sobrescribir una DLL en uso: si ya es la misma, no se toca.
+                if !iguales(&origen, &copia) {
+                    fs::copy(&origen, &copia).expect("copiar motor nativo (¿hay un corrup abierto?)");
+                }
             }
         }
     }
+}
+
+/// `fs::copy` conserva la fecha en Windows, así que basta con tamaño y fecha.
+fn iguales(a: &Path, b: &Path) -> bool {
+    let ficha = |p: &Path| fs::metadata(p).and_then(|m| Ok((m.len(), m.modified()?))).ok();
+    ficha(a).is_some() && ficha(a) == ficha(b)
 }

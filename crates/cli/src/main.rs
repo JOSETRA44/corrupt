@@ -198,7 +198,8 @@ fn correr(cli: Cli) -> Resultado<(Respuesta, Option<Falla>)> {
                 let c = Conosce { http: &http, rutas: &s.rutas, refrescar: g.refresh, socios: !sin_socios };
                 for (n, r) in a.complementos(&c, &meses, &avisar) {
                     let (estado, k, e) = match r {
-                        Ok(k) => ("cargado", k, None),
+                        Ok(Some(k)) => ("cargado", k, None),
+                        Ok(None) => ("sin_cambios", 0, None),
                         // Las órdenes del mes en curso se publican con retraso: es normal.
                         Err(e) if e.code == Codigo::NotFound => ("no_publicado", 0, None),
                         Err(e) => ("error", 0, Some(e)),

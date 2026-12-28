@@ -44,3 +44,18 @@ fn carga_reemplaza_y_verifica() {
     assert_eq!(a.filas("SELECT * FROM proceso", &[]).unwrap().len(), 1);
     assert_eq!(a.huella_cargada(mes).unwrap(), Some(h));
 }
+
+#[test]
+fn una_fuente_cerrada_no_se_vuelve_a_bajar() {
+    let a = AlmacenDuck::en_memoria().unwrap();
+    let mes = Some("2024-03".parse().unwrap());
+    let vigente = |obtenido: &str, m| {
+        a.ejecutar(&format!("DELETE FROM archivo_fuente; INSERT INTO archivo_fuente VALUES ('f','u','h',{obtenido},1);")).unwrap();
+        a.fuente_vigente("f", m).unwrap()
+    };
+    assert!(vigente("TIMESTAMP '2024-05-20'", mes), "el mes ya había cerrado");
+    assert!(!vigente("TIMESTAMP '2024-04-10'", mes), "aún podía cambiar");
+    assert!(!vigente("TIMESTAMP '2024-05-20'", None), "las listas vivas caducan");
+    assert!(vigente("now()::TIMESTAMP", None));
+    assert!(!a.fuente_vigente("otra", mes).unwrap());
+}

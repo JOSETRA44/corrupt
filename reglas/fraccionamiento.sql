@@ -1,25 +1,36 @@
-WITH o AS (
-  SELECT DISTINCT *, {{uit_por_contrato}} * CASE year(emision) WHEN 2024 THEN {{uit_2024}} WHEN 2025 THEN {{uit_2025}}
-                                         WHEN 2026 THEN {{uit_2026}} END AS tope
+-- Primero se descartan, con una suma barata, los grupos que no pueden superar el límite:
+-- limpiar y comparar textos de diez millones de órdenes agotaría la memoria.
+WITH base AS NOT MATERIALIZED (
+  SELECT entidad_ruc, entidad, proveedor_ruc, proveedor, objeto, numero, descripcion, monto, emision,
+         date_trunc('month', emision) AS periodo,
+         {{uit_por_contrato}} * CASE year(emision) WHEN 2024 THEN {{uit_2024}} WHEN 2025 THEN {{uit_2025}}
+                                                   WHEN 2026 THEN {{uit_2026}} END AS tope
   FROM orden
   WHERE tipo LIKE 'Contrataciones hasta 8 UIT%' AND estado <> 'Anulada' AND moneda = 'Nuevos Soles'
     AND (objeto = 'BIENES' OR proveedor_ruc LIKE '20%')
-    -- Muchas órdenes de un concurso o contrato previo se registran con el tipo equivocado.
-    AND NOT regexp_matches(upper(strip_accents(descripcion)), {{descarta}})
+), candidato AS MATERIALIZED (
+  SELECT entidad_ruc, proveedor_ruc, objeto, periodo FROM base WHERE monto <= tope
+  GROUP BY ALL HAVING count(*) >= {{minimo_ordenes}} AND sum(monto) > any_value(tope)
+), o AS MATERIALIZED (
+  SELECT DISTINCT b.* FROM base b JOIN candidato USING (entidad_ruc, proveedor_ruc, objeto, periodo)
+  WHERE b.monto <= b.tope
 ), con_tema AS (
   -- El tema son las dos primeras palabras con contenido: «SERVICIO DE SEGURIDAD Y VIGILANCIA…» → SEGURIDAD VIGILANCIA.
   SELECT *, array_to_string(list_slice(list_filter(
       regexp_extract_all(upper(strip_accents(descripcion)), '[A-ZÑ]{4,}'),
       lambda t: NOT regexp_matches(t, {{palabras_genericas}})), 1, 2), ' ') AS tema
-  FROM o WHERE tope IS NOT NULL AND monto <= tope
+  FROM o
+  -- Muchas órdenes de un concurso o contrato previo se registran con el tipo equivocado.
+  -- Va después de MATERIALIZED a propósito: si no, el motor lo aplica a todas las órdenes.
+  WHERE NOT regexp_matches(upper(strip_accents(descripcion)), {{descarta}})
 )
 SELECT NULL::VARCHAR AS ocid, 'PE-RUC-' || entidad_ruc AS entidad_id, any_value(entidad) AS entidad,
        'PE-RUC-' || proveedor_ruc AS sujeto_id, any_value(proveedor) AS sujeto,
        sum(monto) AS valor, any_value(tope)::DOUBLE AS referencia,
-       concat(count(*), ' órdenes sobre «', lower(tema), '» en ', strftime(date_trunc('month', emision), '%m/%Y'), ' suman S/ ',
+       concat(count(*), ' órdenes sobre «', lower(tema), '» en ', strftime(periodo, '%m/%Y'), ' suman S/ ',
               printf('%.2f', sum(monto)), '; el límite por contrato menor es S/ ', any_value(tope), '. Órdenes: ',
-              array_to_string(list_slice(list(numero ORDER BY monto DESC), 1, 5), ', '), '.') AS detalle,
+              array_to_string(list_slice(list(numero ORDER BY monto DESC, numero), 1, 5), ', '), '.') AS detalle,
        sum(monto) AS monto, max(emision) AS fecha
 FROM con_tema WHERE tema <> ''
-GROUP BY entidad_ruc, proveedor_ruc, objeto, tema, date_trunc('month', emision)
+GROUP BY entidad_ruc, proveedor_ruc, objeto, tema, periodo
 HAVING count(*) >= {{minimo_ordenes}} AND sum(monto) > any_value(tope)

@@ -8,7 +8,8 @@ pub struct AlmacenDuck {
     pub(crate) con: Connection,
 }
 
-const LIMITES: &str = "SET memory_limit='2GB'; SET preserve_insertion_order=false;";
+/// El tope temporal evita que una consulta pesada llene el disco del usuario.
+const LIMITES: &str = "SET memory_limit='2GB'; SET max_temp_directory_size='1GB'; SET preserve_insertion_order=false;";
 
 fn sql(e: duckdb::Error) -> Falla {
     let m = e.to_string();

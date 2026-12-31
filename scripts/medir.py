@@ -6,6 +6,8 @@ Uso (con `python -I -X utf8`; necesita el paquete `duckdb` 2.0.1, el mismo motor
   medir.py alertas <regla> [carpeta]  ejecuta la regla de reglas/ (o de otra carpeta) sobre lo cargado
   medir.py sellar <regla> <semilla> <n> [carpeta]
                                       saca n casos al azar y escribe la hoja ciega y su llave sellada
+  medir.py sellar-nuevas <regla> <semilla> <n> <resultados|-> <carpeta base> <carpeta>
+                                      como sellar, pero solo alertas que no son idénticas a la base
   medir.py abrir <hoja>               junta la hoja revisada con su llave y calcula la precisión
   medir.py sellar-celdas <regla> <semilla> <n> <señuelos> <precisión> <resultados|-> <carpeta>...
                                       celdas candidatas sin alerta de ninguna versión, mezcladas con señuelos
@@ -271,16 +273,22 @@ def grupos_fraccionamiento(c, carpeta, nombre):
     _, tabla = alertas(c, "fraccionamiento", carpeta)
     corte = sql.rindex("\nSELECT NULL::VARCHAR AS ocid")
     minimo = ficha["parametros"]["minimo_ordenes"]
+    # La v3 agrupa por tema y por obra en `grupo_orden`; las anteriores, solo por tema en `con_tema`.
+    if "grupo_orden AS (" in sql:
+        fuente, clave, clase, extra = "grupo_orden", "clave_grupo", "split_part(clave_grupo, ':', 1)", \
+            " AND (clave_grupo LIKE 'tema:%' OR count(DISTINCT tema) >= 2)"
+        tema = "substr(clave_grupo, 6)"
+    else:
+        fuente, clave, clase, extra, tema = "(SELECT * FROM con_tema WHERE tema <> '')", "tema", "'tema'", "", "tema"
     c.execute(f"CREATE OR REPLACE TABLE grupo_{nombre} AS " + sql[:corte] + f"""
-        , miembro AS (SELECT *, count(*) OVER g AS n, sum(monto) OVER g AS total FROM con_tema WHERE tema <> ''
-            WINDOW g AS (PARTITION BY entidad_ruc, proveedor_ruc, objeto, tema, periodo)
-            QUALIFY n >= {minimo} AND total > tope)
         SELECT 'PE-RUC-' || entidad_ruc AS entidad_id, any_value(entidad) AS entidad, 'PE-RUC-' || proveedor_ruc AS sujeto_id,
-               any_value(proveedor) AS sujeto, objeto, tema, periodo, any_value(tope) AS tope, count(*) AS n, sum(monto) AS total,
+               any_value(proveedor) AS sujeto, objeto, any_value({tema}) AS tema, any_value({clase}) AS clase, periodo,
+               any_value(tope) AS tope, count(*) AS n, sum(monto) AS total,
                list(numero ORDER BY numero) AS numeros,
                list({{'numero': numero, 'emision': emision, 'monto': monto, 'descripcion': descripcion}}
                     ORDER BY emision, numero) AS ordenes
-        FROM miembro GROUP BY entidad_ruc, proveedor_ruc, objeto, tema, periodo""")
+        FROM {fuente} GROUP BY entidad_ruc, proveedor_ruc, objeto, {clave}, periodo
+        HAVING count(*) >= {minimo} AND sum(monto) > any_value(tope){extra}""")
     c.execute(f"""ALTER TABLE grupo_{nombre} ADD COLUMN clave VARCHAR;
         UPDATE grupo_{nombre} SET clave = left(md5(concat_ws('|', entidad_id, sujeto_id, objeto, strftime(periodo, '%Y-%m'),
                                                               array_to_string(numeros, ','))), 10)""")
@@ -290,21 +298,41 @@ def grupos_fraccionamiento(c, carpeta, nombre):
     return ficha
 
 
-def sellar(ident, semilla, n, carpetas):
-    """Saca n casos al azar de la mitad de prueba de cada versión y escribe la hoja ciega, su llave y el sello."""
+def sellar(ident, semilla, n, carpetas, base=None, excluir=()):
+    """Saca n casos al azar de la mitad de prueba de cada versión y escribe la hoja ciega, su llave y el sello.
+
+    Con `base`, solo entran las alertas que no son idénticas a un grupo de esa versión (lo nuevo o cambiado),
+    y se dejan fuera las celdas de las muestras ya abiertas en `excluir`."""
     if ident != "fraccionamiento":
         sys.exit("Por ahora la hoja de revisión solo sabe mostrar las órdenes de fraccionamiento.")
     c = conectar()
     destino = DATOS / "muestras" / f"{ident}-{semilla}"
     if destino.exists():
         sys.exit(f"{destino} ya existe: una muestra sellada no se rehace. Usa otra semilla.")
-    versiones, casos = {}, {}
+    versiones, casos, filtro, extra = {}, {}, "TRUE", {}
+    if base:
+        grupos_fraccionamiento(c, base, "base")
+        vistas = set()
+        for r in excluir:
+            vistas |= {x["clave"] for x in json.loads(Path(r).read_text(encoding="utf-8"))["casos"]}
+        c.execute("CREATE OR REPLACE TEMP TABLE vista (clave VARCHAR)")
+        if vistas:
+            c.executemany("INSERT INTO vista VALUES (?)", [[k] for k in sorted(vistas)])
+        celda = "left(md5(concat_ws('|', substr(entidad_id, 8), substr(sujeto_id, 8), objeto, strftime(periodo, '%Y-%m'))), 10)"
+        # Fuera: lo idéntico a la base y las celdas ya revisadas (por clave de grupo de la base o por clave de celda).
+        filtro = f"""clave NOT IN (SELECT clave FROM grupo_base) AND {celda} NOT IN (SELECT clave FROM vista)
+            AND {celda} NOT IN (SELECT {celda} FROM grupo_base WHERE clave IN (SELECT clave FROM vista))"""
+        extra = {"base_sha256": huella_regla(ident, base), "excluidas_por_revisadas": len(vistas)}
     for i, carpeta in enumerate(carpetas):
         ficha = grupos_fraccionamiento(c, carpeta, f"v{i}")
         nombre = f"v{ficha['version']}"
         poblacion = c.execute(f"SELECT count(*) FILTER ({PARTICION} >= '8'), count(*) FROM grupo_v{i}").fetchall()[0]
-        filas = c.execute(f"""SELECT clave, entidad, sujeto, objeto, tema, strftime(periodo, '%m/%Y'), tope, n, total, ordenes
-            FROM grupo_v{i} WHERE {PARTICION} >= '8' ORDER BY md5(? || '|' || clave) LIMIT ?""", [semilla, n]).fetchall()
+        if base:
+            extra["nuevas_mitad_prueba"], extra["identicas_mitad_prueba"] = c.execute(f"""SELECT
+                count(*) FILTER (clave NOT IN (SELECT clave FROM grupo_base)), count(*) FILTER (clave IN (SELECT clave FROM grupo_base))
+                FROM grupo_v{i} WHERE {PARTICION} >= '8'""").fetchall()[0]
+        filas = c.execute(f"""SELECT clave, entidad, sujeto, objeto, tema, strftime(periodo, '%m/%Y'), tope, n, total, ordenes, clase
+            FROM grupo_v{i} WHERE {PARTICION} >= '8' AND {filtro} ORDER BY md5(? || '|' || clave) LIMIT ?""", [semilla, n]).fetchall()
         versiones[nombre] = {"carpeta": str(carpeta), "sha256": huella_regla(ident, carpeta), "alertas": poblacion[1],
                              "alertas_mitad_prueba": poblacion[0], "muestra": [f[0] for f in filas]}
         for f in filas:
@@ -325,9 +353,9 @@ def sellar(ident, semilla, n, carpetas):
     hoja += [f"{k}. **{v}**" for k, v in CAJAS.items()]
     hoja += ["", "Criterios en docs/specs/SPEC-0002-validar-reglas.md (Protocolo). La nota no lleva nombres.", ""]
     for k in orden:
-        _, entidad, sujeto, objeto, tema, mes, tope, cuantas, total, ordenes = casos[k]
+        _, entidad, sujeto, objeto, tema, mes, tope, cuantas, total, ordenes, clase = casos[k]
         hoja += ["---", f"## {numero[k]}", f"Entidad: {entidad} · Proveedor: {sujeto} · {objeto} · {mes}",
-                 f"La regla afirma: {cuantas} órdenes sobre «{tema.lower()}» suman S/ {total:,.2f}; el límite por contrato menor es S/ {tope:,.0f}.", ""]
+                 f"La regla afirma: {cuantas} órdenes {'para la obra o proyecto' if clase == 'obra' else 'sobre'} «{tema.lower()}» suman S/ {total:,.2f}; el límite por contrato menor es S/ {tope:,.0f}.", ""]
         for o in ordenes[:12]:
             hoja.append(f"- {o['emision']} · S/ {o['monto']:,.2f} · {' '.join((o['descripcion'] or '').split())[:250]}")
         if len(ordenes) > 12:
@@ -343,6 +371,7 @@ def sellar(ident, semilla, n, carpetas):
     sello = {"regla": ident, "semilla": semilla, "n_por_version": n, "casos_distintos": len(orden),
              "mitad": f"prueba: {PARTICION} >= '8'", "meses": f"{meses[0]} a {meses[-1]} ({len(meses)})",
              "versiones": {v: {k: d[k] for k in ("sha256", "alertas", "alertas_mitad_prueba")} for v, d in versiones.items()},
+             **extra,
              "sha256_hoja": hashlib.sha256((destino / "hoja.md").read_bytes()).hexdigest(),
              "sha256_llave": hashlib.sha256((destino / "llave.json").read_bytes()).hexdigest(),
              "sellado": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
@@ -573,6 +602,8 @@ if __name__ == "__main__":
                               "segundos": round(time.time() - t0, 1)}, ensure_ascii=False))
         elif a[:1] == ["sellar"] and len(a) >= 5:
             sellar(a[1], a[2], int(a[3]), a[4:])
+        elif a[:1] == ["sellar-nuevas"] and len(a) >= 7:
+            sellar(a[1], a[2], int(a[3]), a[6:], base=a[5], excluir=[x for x in a[4].split(",") if x != "-"])
         elif a[:1] == ["abrir"] and len(a) == 2:
             abrir(a[1])
         elif a[:1] == ["sellar-celdas"] and len(a) >= 8:

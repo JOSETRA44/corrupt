@@ -1,5 +1,5 @@
 id = "fraccionamiento"
-version = 2
+version = 3
 titulo = "Varias órdenes pequeñas que juntas exigían un concurso"
 pregunta = "¿Se dividió una compra para no convocar un procedimiento de selección?"
 madurez = "experimental"
@@ -18,7 +18,8 @@ como_verificar = [
   "Revisar si el Plan Anual de Contrataciones ya preveía la necesidad total.",
 ]
 limites = [
-  "Agrupa por las dos primeras palabras con contenido del objeto: lo que va antes del destino («para…», «usuario…», «marca…»), sin referencias de trámite («oficio N° …») ni palabras con cifras. Puede separar compras iguales mal descritas o unir algunas distintas.",
+  "Agrupa por las dos primeras palabras con contenido del objeto, en singular: lo que va antes del destino («para…», «usuario…», «marca…»), sin referencias de trámite («oficio N° …») ni palabras con cifras. Puede separar compras iguales mal descritas o unir algunas distintas.",
+  "También agrupa las órdenes que citan la misma obra o proyecto (su CUI o su nombre) cuando abarcan al menos dos temas. Una obra mal escrita en una orden queda fuera; dos obras con el mismo comienzo de nombre pueden unirse.",
   "No cuenta los recibos de agua, luz y alcantarillado, las actualizaciones de órdenes ni los reconocimientos de deuda: no son compras nuevas.",
   "Las entidades no siempre registran todas sus órdenes.",
   "Excluye servicios de personas naturales, que suelen ser pagos mensuales de locación.",
@@ -27,6 +28,7 @@ limites = [
   "Ve más o menos la mitad de lo que debería: en 14 de 40 celdas sin alerta tomadas al azar había una pregunta en pie (IC95 21–52 %; sensibilidad estimada 53 %, IC95 43–65 %). Se le escapan variantes de la misma necesidad con otro nombre y compras distintas para la misma obra. Que no alerte no significa que no haya compras partidas.",
 ]
 [parametros]
+obra = "\\b(OBRA|PROYECTO|IOARR)\\b(.*)$"
 tramite = "\\b(OFICIO|MEMORANDUM|MEMORANDO|MEMO|INFORME|NOTA|PEDIDO|ANEXO|PROVEIDO|CARTA|SOLICITUD|EXPEDIENTE|EXP|RJ|RD|RM|RS|RG|RESOLUCION( [A-Z]+)?|TRANSF?|P/C|SIAF)\\s*(N[°ºª.]?|NRO\\.?)?\\s*[^ ]*[0-9][^ ]*"
 antesala = "\\bPARA (EL |LA |LOS |LAS )?(ADQUISI|CONTRATACI|COMPRA|PRESTACI|SERVICIO)"
 destino = "\\s(PARA|USUARI[OA]S?|DESTINAD[OA]S?|CON DESTINO|SEGUN|MARCA|PROCEDENCIA|CORRESPONDIENTE|A FAVOR)\\b.*$"

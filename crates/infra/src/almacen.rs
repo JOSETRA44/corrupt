@@ -131,7 +131,7 @@ impl AlmacenDuck {
         for a in [&mut procesos, &mut items, &mut postores, &mut adj, &mut contratos, &mut docs] {
             a.flush().map_err(sql)?;
         }
-        let habia: i64 = TABLAS_DEL_MES.iter().map(|t| self.con.query_row(&format!("SELECT count(*) FROM antes_{t}"), [], |r| r.get(0)))
+        let habia: i64 = TABLAS_DEL_MES.iter().map(|t| self.con.query_row(&format!("SELECT count(*) FROM antes_{t}"), [], |r| r.get::<_, i64>(0)))
             .sum::<duckdb::Result<i64>>().map_err(sql)?;
         for tabla in TABLAS_DEL_MES {
             // La primera carga de un mes no tiene versión anterior: no se anota como «alta» todo lo cargado.

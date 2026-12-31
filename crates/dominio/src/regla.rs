@@ -105,7 +105,7 @@ mod tests {
             id: "x".into(), version: 1, titulo: "t".into(), pregunta: "¿p?".into(),
             madurez: Madurez::Experimental, peso: 1, norma: "n".into(), referencia: "r".into(),
             explicaciones_inocentes: vec!["e".into()], como_verificar: vec!["v".into()],
-            requiere: vec![], limites: vec![], sql: sql.into(),
+            requiere: vec!["oece".into()], limites: vec![], sql: sql.into(),
             parametros: parametros.iter().map(|(k, v)| ((*k).to_owned(), v.clone())).collect(),
         }
     }
@@ -133,6 +133,15 @@ mod tests {
         assert!(r.validar().is_err());
         r.pregunta = "¿p?".into();
         r.explicaciones_inocentes.clear();
+        assert!(r.validar().is_err());
+    }
+
+    /// Sin fuentes declaradas, la regla correría aunque faltaran sus datos (Constitución I.2).
+    #[test]
+    fn toda_regla_declara_al_menos_una_fuente() {
+        let mut r = regla("SELECT 1", &[]);
+        assert!(r.validar().is_ok());
+        r.requiere.clear();
         assert!(r.validar().is_err());
     }
 }

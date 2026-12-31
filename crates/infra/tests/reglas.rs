@@ -208,6 +208,41 @@ fn reevaluar_no_duplica() {
     assert_eq!(a.filas("SELECT * FROM alerta", &[]).unwrap().len(), 1);
 }
 
+/// DT-003: una regla exige las fuentes que lee, ni más ni menos.
+#[test]
+fn fraccionamiento_corre_sin_oece() {
+    let a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar("INSERT INTO archivo_fuente VALUES ('ordenes-2026-03','u','h',now()::TIMESTAMP,1)").unwrap();
+    let reglas = cargar_reglas(None).unwrap();
+    let regla = |id: &str| reglas.iter().find(|r| r.id == id).unwrap();
+    assert!(a.faltantes(regla("fraccionamiento")).unwrap().is_empty(), "con solo órdenes, fraccionamiento debe correr");
+    // Las que leen tablas del OECE siguen sin correr y dicen qué falta.
+    assert_eq!(a.faltantes(regla("monto-crece")).unwrap(), ["oece"]);
+    assert_eq!(a.faltantes(regla("proveedor-sancionado")).unwrap(), ["oece", "sancion"]);
+}
+
+/// Cada tabla que lee el SQL de una regla tiene su fuente en `requiere`: declarar de menos no debilita el aviso.
+#[test]
+fn toda_regla_declara_las_fuentes_que_lee() {
+    let fuente = |tabla: &str| match tabla {
+        "proceso" | "adjudicacion" | "contrato" | "postor" | "item" | "documento" => Some("oece"),
+        "orden" => Some("ordenes"),
+        "socio" => Some("socio"),
+        "sancion" => Some("sancion"),
+        _ => None,
+    };
+    for r in cargar_reglas(None).unwrap() {
+        let palabras: Vec<String> = r.sql.to_lowercase().split(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .filter(|p| !p.is_empty()).map(str::to_owned).collect();
+        let leidas: BTreeSet<&str> = palabras.windows(2).filter(|w| w[0] == "from" || w[0] == "join")
+            .filter_map(|w| fuente(&w[1])).collect();
+        assert!(!leidas.is_empty(), "{}: no encontré qué tablas lee", r.id);
+        for f in leidas {
+            assert!(r.requiere.iter().any(|x| x == f), "{} lee tablas de «{f}» y no lo declara en requiere", r.id);
+        }
+    }
+}
+
 #[test]
 fn sin_su_fuente_una_regla_no_esta_disponible() {
     let a = AlmacenDuck::en_memoria().unwrap();

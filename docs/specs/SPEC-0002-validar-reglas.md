@@ -132,3 +132,43 @@ Los intervalos se solapan: con 40 casos por versión, la mejora no se demuestra 
 **F1-5, tres casos leídos** (sin nombres). C014: 32 órdenes de sillas giratorias el mismo día para distintas unidades de una entidad, S/ 120 537 en total; pregunta en pie en ambas versiones. C031: tres recibos de energía eléctrica de la distribuidora; la v1 alerta, la v2 no. C028: ocho órdenes que empiezan con «la presente orden tiene por objeto…» para protección personal, un winche, herramientas, una balanza y señalización de proyectos distintos; la v1 los une como «objeto presente», la v2 no.
 
 **Lo que esta medida no dice.** Revisó un agente, con la hoja ciega y las cajas de arriba, sin requerimientos ni PAC. Las cajas son estrictas: «explicación inocente» exige pacientes identificados o emergencia declarada, y nadie la encontró. Por eso «afirmación sostenida» y «pregunta en pie» coinciden aquí. Un 95 % significa que lo que la regla afirma de las órdenes se sostiene, **no** que haya un 95 % de fraccionamientos. Falta que una persona repita al menos 20 casos para medir el acuerdo, y falta CA-3 completo.
+
+<a id="fase-2"></a>
+## Fase 2: lo que `fraccionamiento` no ve (CA-3, 2026-12-31)
+
+### Por qué esto y no tapar los huecos de la v2
+Los dos huecos que dejó la fase 1 (compras por la plataforma de la central de compras y pedidos repetidos con otro número) salieron una vez cada uno en 40 alertas. Taparlos llevaría la precisión de ~95 % a ~97–100 %, una diferencia que con 40 casos no se distingue. En cambio, lo que la regla **no ve** nunca se midió, y es la lección de `postor-unico` (regla de medición 3): acertaba 8 de 8 y aun así se le escapaba la mayoría.
+
+El tamaño lo justifica. En la mitad de prueba hay **34 453 celdas candidatas**: entidad × proveedor × objeto × mes con al menos 3 órdenes menores que juntas superan el tope (el filtro `candidato` de la regla, igual en v1 y v2). La v2 alerta en 9 546. **Ninguna versión alerta en 23 344.** Contar celdas no exige mirar su contenido; no se miró nada más.
+
+### Qué se mide
+La proporción de celdas sin alerta en las que, aun así, hay una pregunta en pie. De ahí sale una estimación de la sensibilidad: celdas con pregunta que la regla ve, entre todas las que la tienen.
+
+### Protocolo
+- **Universo.** Las 23 344 celdas candidatas de la mitad de prueba sin alerta de la v1 ni de la v2. La mitad de ajuste sigue siendo la única que se puede usar para ajustar una v3.
+- **Muestra.** 40 celdas ordenadas por `md5(semilla || '|' || clave)` con semilla **`spec0002-fraccionamiento-ca3-1`**.
+- **Señuelos.** 10 celdas con alerta de la v2, también de la mitad de prueba y fuera de las 47 ya revisadas. Se mezclan en la misma hoja y se muestran igual: todas las órdenes menores de la celda, ordenadas por descripción, sin el tema ni la afirmación de la regla. Sirven para que la hoja no delate qué es control, y como comprobación de que quien revisa encuentra la pregunta cuando existe.
+- **Sello.** El mismo de la fase 1: hoja ciega, llave aparte y huellas publicadas antes de revisar.
+- **Cajas, a nivel de celda.**
+  1. **Dato incorrecto.** Las órdenes no permiten juzgar: se repiten o los montos no cuadran.
+  2. **Sin pregunta.** No hay al menos 3 órdenes de una misma necesidad que sean compras nuevas y juntas superen el tope: son necesidades distintas, la descripción no dice qué se compró, o son recibos, actualizaciones o pagos de algo previo.
+  3. **Explicación inocente visible.** Hay esas 3 o más órdenes, pero el registro muestra pacientes identificados o una emergencia o desabastecimiento declarados.
+  4. **Pregunta en pie.** Hay esas 3 o más órdenes y el registro no muestra explicación.
+
+  «Misma necesidad» se define igual que en la fase 1.
+- **Medidas.** *Escapes*: caja 4 entre los 40 controles, con su intervalo exacto. *Sensibilidad estimada*: V / (V + E), con V = 9 546 × 0,95 celdas vistas con pregunta (precisión de la v2 en la fase 1) y E = escapes × 23 344. El intervalo sale de los extremos del de escapes; no propaga la incertidumbre de la precisión, y se dice. *Señuelos*: cuántos de los 10 caen en la caja 4.
+- **Para qué sirve después.** Las notas de los escapes describen patrones, sin nombres. Una v3 debe redescubrirlos en la mitad de ajuste: no se ajusta con estos casos.
+
+### Criterios de aceptación de la fase
+- [ ] F2-1. El sello (semilla, universo, versiones con su SHA-256 y huellas de hoja y llave) se publica en un commit anterior al del resultado.
+- [ ] F2-2. Ningún control tiene alerta de la v1 ni de la v2, y todos los señuelos tienen alerta de la v2. Lo comprueba `medir.py` al sellar y aborta si falla.
+- [ ] F2-3. 40 controles y 10 señuelos revisados, con los escapes y su intervalo, y la sensibilidad estimada con el suyo.
+- [ ] F2-4. La ficha de la regla y `estado.md` muestran lo que la regla no ve.
+
+### Fuera de alcance
+- Cambiar la regla. Si los escapes muestran un patrón grande, se abre una v3 con su propia medida.
+- Las celdas que el filtro `candidato` ya excluye: servicios de personas naturales, otras monedas y órdenes por encima del tope. Ahí la regla no opina por diseño.
+- Lo que no está en CONOSCE: órdenes no registradas y necesidades repartidas entre proveedores distintos.
+
+### Evidencia
+Pendiente.

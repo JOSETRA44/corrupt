@@ -7,6 +7,9 @@ Uso (con `python -I -X utf8`; necesita el paquete `duckdb` 2.0.1, el mismo motor
   medir.py sellar <regla> <semilla> <n> [carpeta]
                                       saca n casos al azar y escribe la hoja ciega y su llave sellada
   medir.py abrir <hoja>               junta la hoja revisada con su llave y calcula la precisión
+  medir.py sellar-celdas <regla> <semilla> <n> <señuelos> <precisión> <resultados|-> <carpeta>...
+                                      celdas candidatas sin alerta de ninguna versión, mezcladas con señuelos
+  medir.py abrir-celdas <hoja>        escapes entre esas celdas y la sensibilidad que implican
 
 La hoja ciega no dice qué versión de la regla señaló cada caso ni si es un caso de control.
 La llave se guarda aparte y su SHA-256 queda en la hoja: abrirla antes de revisar invalida la muestra.
@@ -407,6 +410,155 @@ def abrir(carpeta):
     print(f"\nResultado sin nombres: {carpeta / 'resultado.json'}")
 
 
+# ---------------------------------------------------------------- lo que la regla no ve (CA-3)
+
+CAJAS_CELDA = {1: "dato incorrecto", 2: "sin pregunta", 3: "explicación inocente", 4: "pregunta en pie"}
+CELDA = "entidad_id, sujeto_id, objeto, periodo"
+
+
+def hasta_candidato(sql):
+    """El SQL de fraccionamiento hasta su filtro `candidato`, sin cerrar: igual en todas las versiones medidas."""
+    return sql[:sql.index("), o AS MATERIALIZED")]
+
+
+def sellar_celdas(ident, semilla, n, n_senuelos, precision, excluir, carpetas):
+    """Celdas candidatas sin alerta de ninguna versión, mezcladas con señuelos que sí alertan, en una hoja ciega."""
+    if ident != "fraccionamiento":
+        sys.exit("Por ahora solo fraccionamiento tiene celdas candidatas.")
+    destino = DATOS / "muestras" / f"{ident}-{semilla}"
+    if destino.exists():
+        sys.exit(f"{destino} ya existe: una muestra sellada no se rehace. Usa otra semilla.")
+    c = conectar()
+    versiones, previos = {}, set()
+    for i, carpeta in enumerate(carpetas):
+        ficha = grupos_fraccionamiento(c, carpeta, f"v{i}")
+        _, sql = leer_regla(ident, carpeta)
+        previos.add(hasta_candidato(sql))
+        versiones[f"v{ficha['version']}"] = {"sha256": huella_regla(ident, carpeta), "tabla": f"grupo_v{i}"}
+    if len(previos) != 1:
+        sys.exit("El filtro `candidato` cambia entre versiones: el universo no sería el mismo.")
+    c.execute(f"""CREATE OR REPLACE TABLE celda AS {previos.pop()})
+        SELECT 'PE-RUC-' || entidad_ruc AS entidad_id, 'PE-RUC-' || proveedor_ruc AS sujeto_id, objeto, periodo,
+               left(md5(concat_ws('|', entidad_ruc, proveedor_ruc, objeto, strftime(periodo, '%Y-%m'))), 10) AS clave
+        FROM candidato""")
+    tablas = [d["tabla"] for d in versiones.values()]
+    def alerta_en(t):
+        return (f"EXISTS (SELECT 1 FROM {t} g WHERE g.entidad_id = c.entidad_id AND g.sujeto_id = c.sujeto_id"
+                " AND g.objeto = c.objeto AND g.periodo = c.periodo)")
+    sin_alerta = " AND ".join(f"NOT {alerta_en(t)}" for t in tablas)
+    # Celdas ya revisadas en otra muestra: no pueden ser señuelos.
+    vistas = set()
+    for r in excluir:
+        vistas |= {x["clave"] for x in json.loads(Path(r).read_text(encoding="utf-8"))["casos"]}
+    c.execute("CREATE OR REPLACE TEMP TABLE vista (clave VARCHAR)")
+    if vistas:
+        c.executemany("INSERT INTO vista VALUES (?)", [[k] for k in sorted(vistas)])
+    ultima = tablas[-1]
+    c.execute(f"""CREATE OR REPLACE TEMP TABLE celda_vista AS SELECT DISTINCT {CELDA} FROM (
+        {' UNION ALL '.join(f'SELECT {CELDA}, clave FROM {t}' for t in tablas)}) JOIN vista USING (clave)""")
+    prueba = f"{PARTICION} >= '8'"
+    universo, con_ultima = c.execute(f"""SELECT count(*) FILTER ({sin_alerta}), count(*) FILTER ({alerta_en(ultima)})
+        FROM celda c WHERE {prueba}""").fetchall()[0]
+    controles = c.execute(f"""SELECT clave FROM celda c WHERE {prueba} AND {sin_alerta}
+        ORDER BY md5(? || '|' || clave) LIMIT ?""", [semilla, n]).fetchall()
+    senuelos = c.execute(f"""SELECT clave FROM celda c WHERE {prueba} AND {alerta_en(ultima)}
+        AND NOT EXISTS (SELECT 1 FROM celda_vista v WHERE (v.entidad_id, v.sujeto_id, v.objeto, v.periodo) = (c.entidad_id, c.sujeto_id, c.objeto, c.periodo))
+        ORDER BY md5(? || '|señuelo|' || clave) LIMIT ?""", [semilla, n_senuelos]).fetchall()
+    tipo = {k: "control" for (k,) in controles} | {k: "señuelo" for (k,) in senuelos}
+    # F2-2: la muestra es lo que dice ser.
+    c.execute("CREATE OR REPLACE TEMP TABLE elegida (clave VARCHAR, tipo VARCHAR)")
+    c.executemany("INSERT INTO elegida VALUES (?, ?)", list(tipo.items()))
+    malos = c.execute(f"""SELECT count(*) FROM celda c JOIN elegida e USING (clave)
+        WHERE (e.tipo = 'control' AND NOT ({sin_alerta})) OR (e.tipo = 'señuelo' AND NOT {alerta_en(ultima)})""").fetchall()[0][0]
+    if malos or len(controles) != n or len(senuelos) != n_senuelos:
+        sys.exit(f"La muestra no es lo que dice ser ({malos} celdas mal clasificadas). No se sella.")
+    _, sql = leer_regla(ident, carpetas[-1])
+    ordenes = c.execute(hasta_candidato(sql) + f"""), elegida_celda AS (
+            SELECT substr(c.entidad_id, 8) AS entidad_ruc, substr(c.sujeto_id, 8) AS proveedor_ruc, c.objeto, c.periodo, c.clave
+            FROM celda c JOIN elegida USING (clave))
+        SELECT e.clave, any_value(b.entidad), any_value(b.proveedor), b.objeto, strftime(b.periodo, '%m/%Y'), any_value(b.tope),
+               list({{'emision': b.emision, 'monto': b.monto, 'descripcion': b.descripcion}} ORDER BY b.descripcion, b.emision, b.numero)
+        FROM base b JOIN elegida_celda e USING (entidad_ruc, proveedor_ruc, objeto, periodo)
+        WHERE b.monto <= b.tope GROUP BY e.clave, b.objeto, b.periodo""").fetchall()
+    casos = {f[0]: f for f in ordenes}
+    orden = sorted(casos, key=lambda k: hashlib.md5(f"{semilla}|hoja|{k}".encode()).hexdigest())
+    numero = {k: f"K{i + 1:03}" for i, k in enumerate(orden)}
+    limpio = lambda t: " ".join((t or "").split())
+    hoja = [f"# Hoja ciega de celdas: {ident}, semilla «{semilla}»", "",
+            "Cada caso es una celda entidad × proveedor × objeto × mes con sus órdenes menores. No dice si la regla alertó.",
+            "Pregunta: ¿hay al menos 3 órdenes de una misma necesidad, compras nuevas, que juntas superen el tope?",
+            "Anota en `revision.csv` (caso,caja,nota):", ""]
+    hoja += [f"{k}. **{v}**" for k, v in CAJAS_CELDA.items()]
+    hoja += ["", "Criterios en docs/specs/SPEC-0002-validar-reglas.md (fase 2). La nota no lleva nombres.", ""]
+    for k in orden:
+        _, entidad, sujeto, objeto, mes, tope, lista = casos[k]
+        hoja += ["---", f"## {numero[k]}", f"Entidad: {entidad} · Proveedor: {sujeto} · {objeto} · {mes}",
+                 f"Tope por contrato menor: S/ {tope:,.0f}. {len(lista)} órdenes menores, suma S/ {sum(o['monto'] for o in lista):,.2f}. Ordenadas por descripción.", ""]
+        if len(lista) <= 30:
+            hoja += [f"- {o['emision']} · S/ {o['monto']:,.2f} · {limpio(o['descripcion'])[:160]}" for o in lista]
+        else:
+            resumen = {}
+            for o in lista:
+                d = resumen.setdefault(limpio(o["descripcion"])[:120], [0, 0.0])
+                d[0] += 1
+                d[1] += o["monto"]
+            arriba = sorted(resumen.items(), key=lambda x: -x[1][1])
+            hoja.append(f"Descripciones distintas: {len(resumen)}. Las 25 de mayor suma (veces · suma · descripción):")
+            hoja += [f"- {v[0]} · S/ {v[1]:,.2f} · {d}" for d, v in arriba[:25]]
+        hoja.append("")
+    destino.mkdir(parents=True)
+    (destino / "hoja.md").write_text("\n".join(hoja), encoding="utf-8")
+    llave = {"casos": {numero[k]: {"clave": k, "tipo": tipo[k]} for k in orden}}
+    (destino / "llave.json").write_text(json.dumps(llave, indent=1, ensure_ascii=False), encoding="utf-8")
+    meses = sorted(p.stem for p in (DATOS / "ordenes").glob("*.parquet"))
+    sello = {"regla": ident, "semilla": semilla, "controles": n, "señuelos": n_senuelos,
+             "universo_sin_alerta": universo, "celdas_con_alerta_de_la_ultima": con_ultima,
+             "precision_referencia": precision, "mitad": f"prueba: {PARTICION} >= '8'",
+             "meses": f"{meses[0]} a {meses[-1]} ({len(meses)})", "excluidas_por_revisadas": len(vistas),
+             "versiones": {v: {"sha256": d["sha256"]} for v, d in versiones.items()},
+             "sha256_hoja": hashlib.sha256((destino / "hoja.md").read_bytes()).hexdigest(),
+             "sha256_llave": hashlib.sha256((destino / "llave.json").read_bytes()).hexdigest(),
+             "sellado": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+    (destino / "sello.json").write_text(json.dumps(sello, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps(sello, indent=1, ensure_ascii=False))
+    print(f"\nHoja: {destino / 'hoja.md'}. No abras llave.json hasta terminar la revisión.")
+
+
+def abrir_celdas(carpeta):
+    """Escapes entre los controles, con su intervalo, y la sensibilidad que implican."""
+    carpeta = Path(carpeta)
+    sello = json.loads((carpeta / "sello.json").read_text(encoding="utf-8"))
+    if hashlib.sha256((carpeta / "llave.json").read_bytes()).hexdigest() != sello["sha256_llave"]:
+        sys.exit("La llave no coincide con el sello: la muestra no vale.")
+    llave = json.loads((carpeta / "llave.json").read_text(encoding="utf-8"))["casos"]
+    with open(carpeta / "revision.csv", encoding="utf-8", newline="") as f:
+        revision = {r["caso"].strip(): r for r in csv.DictReader(f)}
+    if set(revision) != set(llave) or any(int(r["caja"]) not in CAJAS_CELDA for r in revision.values()):
+        sys.exit("Faltan casos, sobran o hay cajas no válidas.")
+    resultado = {"sello": sello, "tipos": {}, "casos": []}
+    for t in ("control", "señuelo"):
+        cajas = [int(revision[c]["caja"]) for c, d in llave.items() if d["tipo"] == t]
+        k = cajas.count(4)
+        resultado["tipos"][t] = {"n": len(cajas), "cajas": {CAJAS_CELDA[x]: cajas.count(x) for x in CAJAS_CELDA},
+                                 "pregunta_en_pie": [k, len(cajas), *[round(x, 3) for x in clopper_pearson(k, len(cajas))]]}
+    k, n, lo, hi = resultado["tipos"]["control"]["pregunta_en_pie"]
+    vistas = sello["celdas_con_alerta_de_la_ultima"] * sello["precision_referencia"]
+    sens = lambda p: vistas / (vistas + p * sello["universo_sin_alerta"])
+    resultado["sensibilidad_estimada"] = [round(sens(k / n), 3), round(sens(hi), 3), round(sens(lo), 3)]
+    resultado["escapes_estimados"] = [round(x * sello["universo_sin_alerta"]) for x in (k / n, lo, hi)]
+    for caso in sorted(llave):
+        resultado["casos"].append({"caso": caso, **llave[caso], "caja": int(revision[caso]["caja"]),
+                                   "nota": revision[caso]["nota"].strip()})
+    (carpeta / "resultado.json").write_text(json.dumps(resultado, indent=1, ensure_ascii=False), encoding="utf-8")
+    for t, r in resultado["tipos"].items():
+        k4, m, a, b = r["pregunta_en_pie"]
+        print(f"{t}: pregunta en pie {k4}/{m} = {k4 / m:.0%} (IC95 {a:.0%}–{b:.0%}); {r['cajas']}")
+    s, s_bajo, s_alto = resultado["sensibilidad_estimada"]
+    e, e_bajo, e_alto = resultado["escapes_estimados"]
+    print(f"escapes estimados en la mitad de prueba: {e} ({e_bajo}–{e_alto}); sensibilidad estimada {s:.0%} ({s_bajo:.0%}–{s_alto:.0%})")
+    print(f"\nResultado sin nombres: {carpeta / 'resultado.json'}")
+
+
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     try:
@@ -423,6 +575,10 @@ if __name__ == "__main__":
             sellar(a[1], a[2], int(a[3]), a[4:])
         elif a[:1] == ["abrir"] and len(a) == 2:
             abrir(a[1])
+        elif a[:1] == ["sellar-celdas"] and len(a) >= 8:
+            sellar_celdas(a[1], a[2], int(a[3]), int(a[4]), float(a[5]), [x for x in a[6].split(",") if x != "-"], a[7:])
+        elif a[:1] == ["abrir-celdas"] and len(a) == 2:
+            abrir_celdas(a[1])
         else:
             sys.exit(__doc__)
     except Bloqueo as e:

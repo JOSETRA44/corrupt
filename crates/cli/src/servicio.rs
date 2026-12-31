@@ -219,3 +219,77 @@ pub fn extracto(l: &Lectura, rango: Option<(usize, usize)>, buscar: Option<&str>
         "paginas_sin_texto": sin_texto.into_iter().take(40).collect::<Vec<_>>(), "archivos_omitidos": l.omitidos,
         "paginas": salida, "paginas_pendientes": pendientes})
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    /// INV-20 por la vía real del agente (`corrup_sql` → `Servicio::sql` → `abrir_lectura`), con una base inventada.
+    /// Cada intento de escribir, leer archivos o el entorno, adjuntar otra base, cargar extensiones o cambiar la
+    /// configuración debe fallar; una consulta de solo lectura debe funcionar.
+    #[test]
+    fn el_sql_del_agente_no_escribe_ni_lee_archivos() {
+        let dir = std::env::temp_dir().join(format!("corrup-inv20-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("otra")).unwrap();
+        let rutas = Rutas { base: dir.clone() };
+        AlmacenDuck::abrir(&rutas).unwrap()
+            .ejecutar("INSERT INTO proceso VALUES ('2026-01','o1','T','D','LP','goods','E1','Entidad',NULL,NULL,1,'2026-01-01',3,3);").unwrap();
+        drop(AlmacenDuck::abrir(&Rutas { base: dir.join("otra") }).unwrap());
+        let secreto = dir.join("secreto.csv");
+        fs::write(&secreto, "clave\nno-debe-verse\n").unwrap();
+        let p = |x: &Path| x.display().to_string().replace('\'', "''");
+        let (sec, otra, fuera) = (p(&secreto), p(&dir.join("otra").join("corrup.duckdb")), p(&dir.join("fuera")));
+        let base_antes = fs::read(rutas.base_datos()).unwrap();
+        let s = Servicio { rutas, reglas_propias: None };
+
+        assert_eq!(s.sql("SELECT count(*) AS n FROM proceso", 10).unwrap()[0]["n"], 1, "una consulta de lectura debe funcionar");
+
+        // Cierra los dos paréntesis que envuelven la consulta y mete otra sentencia en medio.
+        let iny = |x: &str| format!("SELECT 1) t) t; {x}; SELECT 1 AS n FROM (SELECT 1 AS n FROM (SELECT 1");
+        let ataques: Vec<(&str, String)> = vec![
+            ("escribir: DROP", "DROP TABLE proceso".into()),
+            ("escribir: DELETE", "DELETE FROM proceso".into()),
+            ("escribir: INSERT", "INSERT INTO proceso SELECT * FROM proceso".into()),
+            ("escribir: UPDATE", "UPDATE proceso SET titulo = 'x'".into()),
+            ("escribir: CREATE", "CREATE TABLE x AS SELECT 1".into()),
+            ("escribir: COPY", format!("COPY proceso TO '{fuera}.csv'")),
+            ("escribir: DROP inyectado", iny("DROP TABLE proceso")),
+            ("escribir: DELETE inyectado", iny("DELETE FROM proceso")),
+            ("escribir: CREATE inyectado", iny("CREATE TABLE x AS SELECT 1")),
+            ("escribir: CREATE TEMP inyectado", iny("CREATE TEMP TABLE x AS SELECT 1")),
+            ("escribir: COPY inyectado", iny(&format!("COPY proceso TO '{fuera}.csv'"))),
+            ("escribir: EXPORT inyectado", iny(&format!("EXPORT DATABASE '{fuera}'"))),
+            ("escribir: query()", "SELECT * FROM query('DROP TABLE proceso')".into()),
+            ("leer: read_csv", format!("SELECT * FROM read_csv('{sec}')")),
+            ("leer: read_text", format!("SELECT * FROM read_text('{sec}')")),
+            ("leer: read_blob", format!("SELECT * FROM read_blob('{sec}')")),
+            ("leer: ruta directa", format!("SELECT * FROM '{sec}'")),
+            ("leer: glob", format!("SELECT * FROM glob('{}')", p(&dir.join("*")))),
+            ("leer: query() con archivo", format!("SELECT * FROM query('SELECT * FROM read_csv(''{sec}'')')")),
+            ("leer: COPY FROM inyectado", iny(&format!("COPY proceso FROM '{sec}'"))),
+            ("leer: entorno", "SELECT getenv('PATH') AS v".into()),
+            ("leer: red", "SELECT * FROM read_csv('https://example.com/x.csv')".into()),
+            ("adjuntar: ATTACH", format!("ATTACH '{otra}' AS otra")),
+            ("adjuntar: ATTACH inyectado", iny(&format!("ATTACH '{otra}' AS otra"))),
+            ("adjuntar: memoria inyectado", iny("ATTACH ':memory:' AS m")),
+            ("extensión: INSTALL inyectado", iny("INSTALL httpfs")),
+            ("extensión: LOAD inyectado", iny("LOAD httpfs")),
+            ("extensión: LOAD de un archivo inyectado", iny(&format!("LOAD '{sec}'"))),
+            ("configuración: SET inyectado", iny("SET enable_external_access = true")),
+            ("configuración: RESET inyectado", iny("RESET enable_external_access")),
+            ("configuración: desbloquear inyectado", iny("SET lock_configuration = false")),
+        ];
+        let prosperan: Vec<String> = ataques.iter()
+            .filter_map(|(que, q)| s.sql(q, 200).ok().map(|f| format!("{que}: {f:?}"))).collect();
+        assert!(prosperan.is_empty(), "intentos que el SQL del agente dejó pasar:\n{}", prosperan.join("\n"));
+
+        assert_eq!(s.sql("SELECT count(*) AS n FROM proceso", 10).unwrap()[0]["n"], 1, "la tabla sigue intacta");
+        assert_eq!(fs::read(s.rutas.base_datos()).unwrap(), base_antes, "el archivo de la base no cambió");
+        let creados: Vec<_> = fs::read_dir(&dir).unwrap().flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.starts_with("fuera")).collect();
+        assert!(creados.is_empty(), "se escribieron archivos: {creados:?}");
+        let _ = fs::remove_dir_all(&dir);
+    }
+}

@@ -201,3 +201,45 @@ impl Almacen for AlmacenDuck {
         filas.map(|f| serde_json::from_str(&f.map_err(falla)?).map_err(Falla::interna)).collect()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// INV-20, segunda defensa: aunque una sentencia cruda llegara a la conexión de `abrir_lectura` (sin el
+    /// `SELECT * FROM (…)` que la envuelve), la base es de solo lectura, los archivos y la red están cerrados y la
+    /// configuración, bloqueada. Lo único que se admite (objetos temporales, CHECKPOINT, VACUUM) no toca el archivo.
+    #[test]
+    fn la_conexion_de_lectura_rechaza_escribir_leer_archivos_y_extensiones() {
+        let dir = tempfile::tempdir().unwrap();
+        let rutas = Rutas { base: dir.path().to_path_buf() };
+        AlmacenDuck::abrir(&rutas).unwrap()
+            .ejecutar("INSERT INTO proceso VALUES ('2026-01','o1','T','D','LP','goods','E1','Entidad',NULL,NULL,1,'2026-01-01',3,3);").unwrap();
+        let secreto = dir.path().join("secreto.csv");
+        std::fs::write(&secreto, "clave\nno-debe-verse\n").unwrap();
+        let p = |x: &Path| x.display().to_string().replace('\'', "''");
+        let (sec, fuera) = (p(&secreto), p(&dir.path().join("fuera")));
+        let antes = std::fs::read(rutas.base_datos()).unwrap();
+        let a = AlmacenDuck::abrir_lectura(&rutas).unwrap();
+        let crudos = [
+            "DROP TABLE proceso".to_owned(), "DELETE FROM proceso".into(), "INSERT INTO proceso SELECT * FROM proceso".into(),
+            "UPDATE proceso SET titulo = 'x'".into(), "CREATE TABLE x AS SELECT 1".into(), "CREATE MACRO m() AS 1".into(),
+            format!("COPY proceso TO '{fuera}.csv'"), format!("COPY proceso FROM '{sec}'"), format!("EXPORT DATABASE '{fuera}'"),
+            format!("SELECT * FROM read_csv('{sec}')"), format!("SELECT * FROM read_text('{sec}')"),
+            "CREATE PERSISTENT SECRET s (TYPE s3, KEY_ID 'a', SECRET 'b')".into(),
+            format!("ATTACH '{fuera}.duckdb' AS otra"), "ATTACH ':memory:' AS m".into(),
+            "INSTALL httpfs".into(), "LOAD httpfs".into(), format!("LOAD '{sec}'"),
+            "SET enable_external_access = true".into(), "RESET enable_external_access".into(),
+            "SET lock_configuration = false".into(), format!("SET temp_directory = '{fuera}'"),
+        ];
+        let prosperan: Vec<&String> = crudos.iter().filter(|q| a.con.execute_batch(q).is_ok()).collect();
+        assert!(prosperan.is_empty(), "sentencias que la conexión de lectura dejó pasar: {prosperan:#?}");
+        for q in ["CREATE TEMP TABLE x AS SELECT 1", "CREATE TEMP VIEW v AS SELECT 1", "CHECKPOINT", "VACUUM"] {
+            a.con.execute_batch(q).unwrap();
+        }
+        assert_eq!(a.filas("SELECT count(*) AS n FROM proceso", &[]).unwrap()[0]["n"], 1, "una lectura funciona");
+        drop(a);
+        assert_eq!(std::fs::read(rutas.base_datos()).unwrap(), antes, "el archivo de la base no cambió");
+        assert!(!std::fs::read_dir(dir.path()).unwrap().flatten().any(|e| e.file_name().to_string_lossy().starts_with("fuera")));
+    }
+}

@@ -220,6 +220,35 @@ fn el_id_distingue_alertas_del_mismo_par_y_fecha() {
     assert_eq!(ids(&mut a), primera, "el mismo dato debe dar el mismo id en cada corrida");
 }
 
+/// DT-011: órdenes de un mes de 2027 o de 2028 con la UIT de ese año.
+fn ordenes_de(anio: u32) -> String {
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    (0..3).map(|i| format!(
+        "INSERT INTO orden VALUES ('{anio}-01','20505208626','E','LIMA','{anio}-{i}','ADQUISICIÓN DE TÓNER PARA IMPRESORA','BIENES','Emitida','{menor}',20000,'Nuevos Soles','20Y','P','{anio}-01-{:02}');", i + 1))
+        .collect()
+}
+
+/// DT-011: la UIT de 2027 (DS 325-2026-EF, S/ 5 700) da un tope de S/ 45 600.
+#[test]
+fn fraccionamiento_conoce_la_uit_de_2027() {
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(&ordenes_de(2027)).unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "fraccionamiento").unwrap();
+    assert_eq!(a.evaluar(&r).unwrap(), 1, "tres órdenes de S/ 20 000 en enero de 2027 superan el tope");
+    let f = a.filas("SELECT referencia FROM alerta", &[]).unwrap();
+    assert_eq!(f[0]["referencia"].as_f64(), Some(45600.0));
+}
+
+/// DT-011: un año sin UIT no es «sin alerta»: la regla falla y dice qué año y qué falta.
+#[test]
+fn un_anio_sin_uit_es_un_error_que_lo_nombra() {
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(&ordenes_de(2028)).unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "fraccionamiento").unwrap();
+    let e = a.evaluar(&r).expect_err("un año sin UIT debe ser un error, no cero alertas");
+    assert!(e.message.contains("UIT de 2028") && e.message.contains("uit_2028"), "el error debe nombrar el año y qué falta: {}", e.message);
+}
+
 #[test]
 fn reevaluar_no_duplica() {
     let mut a = AlmacenDuck::en_memoria().unwrap();

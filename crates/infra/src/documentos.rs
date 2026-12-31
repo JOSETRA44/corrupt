@@ -280,4 +280,81 @@ mod tests {
         assert_eq!(l.omitidos.len(), 2, "{:?}", l.omitidos);
         assert!(l.archivo.exists());
     }
+
+    /// DOCX mínimo: cada elemento es un párrafo; «\u{c}» marca un salto de página como el que escribe Word.
+    fn docx(parrafos: &[&str]) -> Vec<u8> {
+        let cuerpo: String = parrafos.iter().map(|p| if *p == "\u{c}" { r#"<w:p><w:r><w:br w:type="page"/></w:r></w:p>"#.to_owned() }
+            else { format!(r#"<w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">{p}</w:t></w:r></w:p>"#) }).collect();
+        let xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{cuerpo}<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Postor A</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>S/ 1 000</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>"#);
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
+        let o = zip::write::SimpleFileOptions::default();
+        z.start_file("[Content_Types].xml", o).unwrap();
+        z.write_all(br#"<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>"#).unwrap();
+        z.start_file("word/document.xml", o).unwrap();
+        z.write_all(xml.as_bytes()).unwrap();
+        z.finish().unwrap().into_inner()
+    }
+
+    fn leer_aportado(dir: &tempfile::TempDir, nombre: &str, bytes: &[u8]) -> Resultado<Lectura> {
+        let rutas = Rutas { base: dir.path().into() };
+        fs::create_dir_all(rutas.documentos()).unwrap();
+        let ruta = dir.path().join(nombre);
+        fs::write(&ruta, bytes).unwrap();
+        let http = Cliente::new().unwrap();
+        Documentos { http: &http, rutas: &rutas }.leer(&format!("https://x.pe/{nombre}"), Some(&ruta), false)
+    }
+
+    const ACTA: &str = "Acta de otorgamiento de la buena pro a Constructora &amp; Asociados &#8212; postor &lt;unico&gt;";
+
+    /// DT-006: un DOCX suelto se lee por páginas, con las entidades del XML decodificadas y sin perder las tablas.
+    #[test]
+    fn lee_un_docx_suelto_por_paginas() {
+        let dir = tempfile::tempdir().unwrap();
+        let l = leer_aportado(&dir, "bases.docx", &docx(&[ACTA, "\u{c}", "Segunda pagina: requisitos de calificacion del postor"])).unwrap();
+        assert_eq!(l.estado, "texto", "{l:?}");
+        assert_eq!(l.paginas.len(), 2, "{:?}", l.paginas);
+        assert!(l.paginas[0].texto.contains("Constructora & Asociados \u{2014} postor <unico>"), "{:?}", l.paginas[0].texto);
+        assert!(l.paginas[1].texto.contains("requisitos de calificacion") && l.paginas[1].texto.contains("Postor A\tS/ 1 000"), "{:?}", l.paginas[1].texto);
+        assert_eq!(l.paginas[1].pagina, 2);
+        assert!(l.omitidos.is_empty(), "{:?}", l.omitidos);
+    }
+
+    /// Dentro de un ZIP, el DOCX se lee como un PDF; uno dañado y un .doc antiguo se declaran, no tumban la lectura.
+    #[test]
+    fn lee_docx_dentro_de_zip_y_declara_los_ilegibles() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
+        for (n, b) in [("acta.docx", docx(&[ACTA])), ("roto.docx", b"PK\x03\x04esto no es un zip".to_vec()), ("viejo.doc", vec![0xD0, 0xCF, 0x11])] {
+            z.start_file(n, zip::write::SimpleFileOptions::default()).unwrap();
+            z.write_all(&b).unwrap();
+        }
+        let l = leer_aportado(&dir, "expediente.zip", &z.finish().unwrap().into_inner()).unwrap();
+        assert_eq!((l.estado.as_str(), l.paginas.len()), ("texto", 1), "{l:?}");
+        assert_eq!(l.paginas[0].archivo, "acta.docx");
+        assert!(l.paginas[0].texto.contains("Constructora & Asociados"));
+        assert_eq!(l.omitidos.len(), 2, "{:?}", l.omitidos);
+        assert!(l.omitidos.iter().any(|o| o.starts_with("roto.docx")) && l.omitidos.iter().any(|o| o.starts_with("viejo.doc")), "{:?}", l.omitidos);
+    }
+
+    /// Un archivo disfrazado de ZIP falla como error de ese documento, y el siguiente se lee igual.
+    #[test]
+    fn un_docx_disfrazado_falla_solo_ese_documento() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(leer_aportado(&dir, "falso.docx", b"PK\x03\x04no es un zip").is_err());
+        assert_eq!(leer_aportado(&dir, "bueno.docx", &docx(&[ACTA])).unwrap().estado, "texto");
+    }
+
+    /// Una bomba de descompresión no se infla en memoria: se declara que supera el límite.
+    #[test]
+    fn un_docx_enorme_se_declara_sin_leerlo_entero() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
+        z.start_file("word/document.xml", zip::write::SimpleFileOptions::default()).unwrap();
+        let bloque = vec![b' '; 1 << 20];
+        for _ in 0..40 { z.write_all(&bloque).unwrap(); }
+        let bytes = z.finish().unwrap().into_inner();
+        assert!(bytes.len() < 1 << 20, "la prueba necesita un ZIP pequeño que se infle mucho");
+        let l = leer_aportado(&dir, "bomba.docx", &bytes).unwrap();
+        assert!(l.paginas.is_empty() && l.omitidos.iter().any(|o| o.contains("límite")), "{l:?}");
+    }
 }

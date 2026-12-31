@@ -27,6 +27,8 @@ CREATE TABLE IF NOT EXISTS sancion (ruc VARCHAR, proveedor VARCHAR, inicio DATE,
 CREATE TABLE IF NOT EXISTS socio (ruc VARCHAR, persona_id VARCHAR, nombre VARCHAR, rol VARCHAR, desde DATE);
 -- DT-009: cada fila distinta que alguna vez publicó la lista, y entre qué cargas estuvo publicada. visto_hasta es la
 -- primera carga en que ya no estaba (NULL: sigue). Solo crece con lo que cambia entre cargas.
+-- DT-008: lo que una carga notó y no bloqueó (por ejemplo, columnas nuevas). Se ve en `corrup estado`.
+CREATE TABLE IF NOT EXISTS aviso_fuente (nombre VARCHAR, cuando TIMESTAMP, aviso VARCHAR);
 CREATE TABLE IF NOT EXISTS sancion_historia (ruc VARCHAR, proveedor VARCHAR, inicio DATE, fin DATE, resolucion VARCHAR,
   motivo VARCHAR, visto_desde TIMESTAMP, visto_hasta TIMESTAMP);
 CREATE TABLE IF NOT EXISTS socio_historia (ruc VARCHAR, persona_id VARCHAR, nombre VARCHAR, rol VARCHAR, desde DATE,

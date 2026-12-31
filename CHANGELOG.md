@@ -2,6 +2,12 @@
 
 ## [Sin publicar]
 ### Corregido
+- DT-008: `sync` avisa cuando cambia una lista de CONOSCE (sanciones, socios) y no reemplaza en silencio una foto buena.
+  - **Qué cuenta como cambio:** que falte una columna que `corrup` usa; que más del 20 % de las filas traigan una fecha que ya no se lee; que la lista llegue vacía o con menos de la mitad de filas que la carga anterior; o que una lista que ya cargaba responda 404.
+  - **Qué pasa entonces:** la carga se deshace y se conservan la foto anterior y su historia. `sync` muestra el estado `fuente_cambio`, con el detalle y la fecha de la foto que se conservó.
+  - **Estados de `sync`:** «la fuente no respondió» es `sin_respuesta`; «cargó bien», `cargado`. Antes, un 404 de sanciones salía como `no_publicado` sin error, el estado pensado para las órdenes del mes en curso.
+  - **Columnas nuevas:** no bloquean la carga, pero quedan anotadas en `aviso_fuente` y se ven en `corrup estado` (`avisos_de_fuentes`).
+  - **Comprobación con datos reales:** el umbral de fechas no salta, porque en las listas reales 0 de 9 802 sanciones y 0 de 1 502 539 socios traen la fecha ilegible.
 - DT-006 (en parte): `corrup documento` lee DOCX, sueltos o dentro de un ZIP, por la misma vía que los PDF. El texto sale por páginas, donde Word marcó un salto; las tablas, con celdas separadas por tabulación.
   - **Seguridad:** solo se lee `word/document.xml`. No se tocan macros, plantillas ni enlaces externos, y del XML solo se decodifican las entidades predefinidas y las numéricas, nunca un DTD.
   - **Límites:** el XML tiene un tope de 20 MB descomprimido, para resistir una bomba de compresión, y dentro de un ZIP cuenta para el cupo de 150 MB del documento.

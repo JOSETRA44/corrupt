@@ -294,6 +294,9 @@ fn clasificar(r: Resultado<Option<u64>>) -> (&'static str, u64, Option<Falla>) {
     match r {
         Ok(Some(k)) => ("cargado", k, None),
         Ok(None) => ("sin_cambios", 0, None),
+        // DT-008: la fuente cambió (formato, tamaño o dirección); se conservó la foto anterior.
+        Err(e) if corrup_infra::es_cambio_de_fuente(&e) => ("fuente_cambio", 0, Some(e)),
+        Err(e) if matches!(e.code, Codigo::Network | Codigo::RateLimit) => ("sin_respuesta", 0, Some(e)),
         // Las órdenes del mes en curso se publican con retraso: es normal.
         Err(e) if e.code == Codigo::NotFound => ("no_publicado", 0, None),
         Err(e) => ("error", 0, Some(e)),

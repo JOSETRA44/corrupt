@@ -109,6 +109,11 @@ pub(crate) struct Lista {
     pub nombre: &'static str,
     /// Columnas de la tabla, para comparar fotos en `<nombre>_historia` (DT-009).
     pub campos: &'static [&'static str],
+    /// DT-008: columnas del CSV que corrup usa (si falta una, la fuente cambió) y las demás que trae hoy.
+    pub requeridas: &'static [&'static str],
+    pub conocidas: &'static [&'static str],
+    /// Columna de la tabla con una fecha que casi siempre viene, y su nombre en el CSV.
+    pub fecha: (&'static str, &'static str),
     pub ruta: &'static str,
     pub columnas: &'static str,
     pub filtro: &'static str,
@@ -117,6 +122,9 @@ pub(crate) struct Lista {
 pub(crate) const SANCIONES: Lista = Lista {
     nombre: "sancion",
     campos: &["ruc", "proveedor", "inicio", "fin", "resolucion", "motivo"],
+    requeridas: &["RUC", "NOMBRE_RAZONODENOMINACIONSOCIAL", "FECHA_INICIO", "FECHA_FIN", "NUMERO_RESOLUCION", "DE_MOTIVO_INFRACCION"],
+    conocidas: &["FECHA_CORTE", "ID_MOTIVO_INFRACCION"],
+    fecha: ("inicio", "FECHA_INICIO"),
     ruta: "sancionados/sancionados.csv",
     columnas: "trim(RUC), trim(NOMBRE_RAZONODENOMINACIONSOCIAL), try_strptime(FECHA_INICIO, '%Y%m%d')::DATE,
              try_strptime(FECHA_FIN, '%Y%m%d')::DATE, NUMERO_RESOLUCION, DE_MOTIVO_INFRACCION",
@@ -126,6 +134,9 @@ pub(crate) const SANCIONES: Lista = Lista {
 pub(crate) const SOCIOS: Lista = Lista {
     nombre: "socio",
     campos: &["ruc", "persona_id", "nombre", "rol", "desde"],
+    requeridas: &["RUC", "TIPO_DOCUMENTO", "NUMERO_DOCUMENTO", "NOMBRE_RAZONODENOMINACIONSOCIAL", "TIPO_CONF_JURIDICA", "FECHA_INICIO_VIGENCIA"],
+    conocidas: &["FECHA_CORTE", "ID_FORMA_SOCIETARIA", "DE_FORMA_SOCIETARIA"],
+    fecha: ("desde", "FECHA_INICIO_VIGENCIA"),
     ruta: "conformacion/conformacion_juridica.csv",
     columnas: "trim(RUC), left(md5('corrup|' || TIPO_DOCUMENTO || '|' || trim(NUMERO_DOCUMENTO, E' \\t')), 16),
              trim(NOMBRE_RAZONODENOMINACIONSOCIAL), TIPO_CONF_JURIDICA, try_strptime(FECHA_INICIO_VIGENCIA, '%Y%m%d')::DATE",
@@ -141,15 +152,48 @@ pub fn es_cambio_de_fuente(f: &Falla) -> bool {
 }
 
 /// DT-008: un fallo al bajar una lista que antes cargaba se clasifica.
-pub(crate) fn al_bajar(_a: &AlmacenDuck, _lista: &Lista, e: Falla) -> Falla {
-    e
+/// Si la lista ya había cargado, un 404 no es «aún no publicado»: la dirección cambió.
+pub(crate) fn al_bajar(a: &AlmacenDuck, lista: &Lista, e: Falla) -> Falla {
+    match (e.code, carga_anterior(a, lista.nombre)) {
+        (Codigo::NotFound, Some((_, cuando))) => Falla::new(Codigo::Api,
+            format!("{}{CAMBIO}{} (antes cargaba, el {cuando}). Se conserva la foto anterior.", lista.nombre, e.message),
+            "La dirección pudo cambiar: búscala en el portal de CONOSCE y úsala con CORRUP_CONOSCE (docs/fuentes.md)."),
+        _ => e,
+    }
+}
+
+/// Filas y fecha de la última carga buena de una fuente.
+fn carga_anterior(a: &AlmacenDuck, nombre: &str) -> Option<(u64, String)> {
+    a.con.query_row("SELECT filas, strftime(obtenido, '%Y-%m-%d') FROM archivo_fuente WHERE nombre = ?", [nombre],
+        |r| Ok((u64::try_from(r.get::<_, i64>(0)?).unwrap_or(0), r.get::<_, String>(1)?))).ok()
+}
+
+/// Nombres de columna de la primera línea del CSV, sin la marca de orden de bytes.
+fn cabecera(archivo: &Path) -> Resultado<Vec<String>> {
+    let mut linea = String::new();
+    std::io::BufRead::read_line(&mut std::io::BufReader::new(fs::File::open(archivo).map_err(Falla::interna)?), &mut linea)
+        .map_err(Falla::interna)?;
+    Ok(linea.trim_start_matches('\u{feff}').trim_end().split('|').map(|c| c.trim().to_owned()).collect())
 }
 
 /// Carga un CSV ya descargado de una lista viva, en una sola operación: o queda todo, o no cambia nada.
 pub(crate) fn cargar_csv(a: &AlmacenDuck, lista: &Lista, url: &str, archivo: &Path) -> Resultado<u64> {
-    let Lista { nombre, columnas, filtro, campos, .. } = *lista;
+    let Lista { nombre, columnas, filtro, campos, requeridas, conocidas, fecha: (fecha, fecha_csv), .. } = *lista;
     let utf8 = archivo.with_extension("utf8.tmp");
     let huella = a_utf8(archivo, &utf8)?;
+    // DT-008: si la fuente cambió, se dice y no se toca la foto anterior.
+    let anterior = carga_anterior(a, nombre);
+    let cambio = |detalle: String| Falla::new(Codigo::Api,
+        format!("{nombre}{CAMBIO}{detalle}. Se conserva la foto anterior{}.", anterior.as_ref().map_or(String::new(), |(_, c)| format!(", cargada el {c}"))),
+        "Revisa el archivo en el portal de CONOSCE y su diccionario de datos; si el cambio es legítimo, hay que adaptar corrup (docs/fuentes.md).");
+    let columnas_csv = cabecera(&utf8)?;
+    let faltan: Vec<&str> = requeridas.iter().copied().filter(|c| !columnas_csv.iter().any(|x| x.as_str() == *c)).collect();
+    if !faltan.is_empty() {
+        let _ = fs::remove_file(&utf8);
+        return Err(cambio(format!("faltan las columnas {}", faltan.join(", "))));
+    }
+    let nuevas: Vec<&str> = columnas_csv.iter().map(String::as_str)
+        .filter(|c| !c.is_empty() && !requeridas.contains(c) && !conocidas.contains(c)).collect();
     let r = a.atomico(|| {
         let e = |e: duckdb::Error| Falla::new(Codigo::Api, format!("{nombre}: no pude leer el CSV: {e}"),
             "El OECE pudo cambiar las columnas; revisa el diccionario de datos.");
@@ -163,7 +207,14 @@ pub(crate) fn cargar_csv(a: &AlmacenDuck, lista: &Lista, url: &str, archivo: &Pa
              all_varchar=true, quote='', escape='', strict_mode=false, null_padding=true) WHERE {filtro}",
             utf8.display().to_string().replace('\'', "''")), []).map_err(e)?;
         if n == 0 {
-            return Err(Falla::new(Codigo::Api, format!("{nombre}: el archivo llegó vacío"), "Repite más tarde con --refresh."));
+            return Err(cambio("el archivo llegó vacío".into()));
+        }
+        if let Some((filas, _)) = anterior.as_ref().filter(|(f, _)| (n as u64) * 2 < *f) {
+            return Err(cambio(format!("llegó con {n} filas frente a {filas} de la carga anterior (¿truncado?)")));
+        }
+        let ilegibles: i64 = a.con.query_row(&format!("SELECT count(*) FROM {nombre} WHERE {fecha} IS NULL"), [], |r| r.get(0)).map_err(e)?;
+        if ilegibles * 5 > n as i64 {
+            return Err(cambio(format!("{ilegibles} de {n} filas traen {fecha_csv} que ya no se lee como fecha")));
         }
         // Se cierra lo que ya no está y se abre lo nuevo; lo que sigue igual no ocupa nada más.
         let igual = campos.iter().map(|c| format!("h.{c} IS NOT DISTINCT FROM s.{c}")).collect::<Vec<_>>().join(" AND ");
@@ -173,6 +224,10 @@ pub(crate) fn cargar_csv(a: &AlmacenDuck, lista: &Lista, url: &str, archivo: &Pa
             FROM {nombre} s WHERE NOT EXISTS (SELECT 1 FROM {nombre}_historia h WHERE h.visto_hasta IS NULL AND {igual})"), [])
             .map_err(e)?;
         a.anotar_fuente(nombre, url, &huella, n as u64)?;
+        if !nuevas.is_empty() {
+            a.con.execute("INSERT INTO aviso_fuente VALUES (?, now()::TIMESTAMP, ?)",
+                params![nombre, format!("columnas nuevas en el CSV: {}. Se cargó igual; revisa si cambió el formato.", nuevas.join(", "))]).map_err(e)?;
+        }
         Ok(n as u64)
     });
     let _ = fs::remove_file(&utf8);

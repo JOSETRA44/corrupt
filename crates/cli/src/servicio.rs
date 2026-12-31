@@ -52,6 +52,7 @@ impl Servicio {
                 count(DISTINCT entidad_id) AS entidades, (SELECT count(*) FROM orden) AS ordenes,
                 (SELECT count(*) FROM sancion) AS sanciones, (SELECT count(*) FROM socio) AS socios FROM proceso", &[])?.first(),
             "fuentes": a.filas("SELECT nombre, filas, obtenido, sha256, url FROM archivo_fuente ORDER BY nombre", &[])?,
+            "avisos_de_fuentes": a.filas("SELECT nombre, cuando, aviso FROM aviso_fuente ORDER BY cuando DESC LIMIT 20", &[])?,
             "alertas": a.filas("SELECT regla, count(*) AS alertas, max(evaluada) AS evaluada FROM alerta GROUP BY regla ORDER BY 2 DESC", &[])?,
             "reglas_no_disponibles_por_falta_de_fuente": sin_datos,
             "tablas": a.filas("SELECT table_name AS tabla, string_agg(column_name, ', ' ORDER BY column_index) AS columnas

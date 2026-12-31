@@ -44,41 +44,19 @@ impl Conosce<'_> {
         Ok((url, destino))
     }
 
-    fn csv(&self, a: &AlmacenDuck, nombre: &str, ruta: &str, columnas: &str, filtro: &str) -> Resultado<Option<u64>> {
-        if !self.refrescar && a.fuente_vigente(nombre, None)? { return Ok(None); }
-        let (url, archivo) = self.bajar(ruta)?;
-        let utf8 = archivo.with_extension("utf8.tmp");
-        let huella = a_utf8(&archivo, &utf8)?;
-        let r = a.atomico(|| {
-            let e = |e: duckdb::Error| Falla::new(Codigo::Api, format!("{nombre}: no pude leer el CSV: {e}"),
-                "El OECE pudo cambiar las columnas; revisa el diccionario de datos.");
-            a.con.execute(&format!("DELETE FROM {nombre}"), []).map_err(e)?;
-            let n = a.con.execute(&format!(
-                "INSERT INTO {nombre} SELECT {columnas} FROM read_csv('{}', delim='|', header=true,
-                 all_varchar=true, quote='', escape='', strict_mode=false, null_padding=true) WHERE {filtro}",
-                utf8.display().to_string().replace('\'', "''")), []).map_err(e)?;
-            if n == 0 {
-                return Err(Falla::new(Codigo::Api, format!("{nombre}: el archivo llegó vacío"), "Repite más tarde con --refresh."));
-            }
-            a.anotar_fuente(nombre, &url, &huella, n as u64)?;
-            Ok(n as u64)
-        });
-        let _ = fs::remove_file(&utf8);
+    fn csv(&self, a: &AlmacenDuck, lista: &Lista) -> Resultado<Option<u64>> {
+        if !self.refrescar && a.fuente_vigente(lista.nombre, None)? { return Ok(None); }
+        let (url, archivo) = self.bajar(lista.ruta)?;
+        let r = cargar_csv(a, lista, &url, &archivo);
         self.liberar(&archivo, r)
     }
 
     fn sanciones(&self, a: &AlmacenDuck) -> Resultado<Option<u64>> {
-        self.csv(a, "sancion", "sancionados/sancionados.csv",
-            "trim(RUC), trim(NOMBRE_RAZONODENOMINACIONSOCIAL), try_strptime(FECHA_INICIO, '%Y%m%d')::DATE,
-             try_strptime(FECHA_FIN, '%Y%m%d')::DATE, NUMERO_RESOLUCION, DE_MOTIVO_INFRACCION",
-            "length(trim(RUC)) = 11")
+        self.csv(a, &SANCIONES)
     }
 
     fn lista_socios(&self, a: &AlmacenDuck) -> Resultado<Option<u64>> {
-        self.csv(a, "socio", "conformacion/conformacion_juridica.csv",
-            "trim(RUC), left(md5('corrup|' || TIPO_DOCUMENTO || '|' || trim(NUMERO_DOCUMENTO, E' \\t')), 16),
-             trim(NOMBRE_RAZONODENOMINACIONSOCIAL), TIPO_CONF_JURIDICA, try_strptime(FECHA_INICIO_VIGENCIA, '%Y%m%d')::DATE",
-            "length(trim(RUC)) = 11 AND length(trim(NUMERO_DOCUMENTO, E' \\t')) >= 6")
+        self.csv(a, &SOCIOS)
     }
 
     fn ordenes(&self, a: &AlmacenDuck, mes: Mes) -> Resultado<Option<u64>> {
@@ -124,6 +102,53 @@ impl Conosce<'_> {
         if r.is_ok() { let _ = fs::remove_file(archivo); }
         r.map(Some)
     }
+}
+
+/// Una lista viva de CONOSCE: tabla, ruta en el portal, columnas que se guardan y filas válidas.
+pub(crate) struct Lista {
+    pub nombre: &'static str,
+    pub ruta: &'static str,
+    pub columnas: &'static str,
+    pub filtro: &'static str,
+}
+
+pub(crate) const SANCIONES: Lista = Lista {
+    nombre: "sancion",
+    ruta: "sancionados/sancionados.csv",
+    columnas: "trim(RUC), trim(NOMBRE_RAZONODENOMINACIONSOCIAL), try_strptime(FECHA_INICIO, '%Y%m%d')::DATE,
+             try_strptime(FECHA_FIN, '%Y%m%d')::DATE, NUMERO_RESOLUCION, DE_MOTIVO_INFRACCION",
+    filtro: "length(trim(RUC)) = 11",
+};
+
+pub(crate) const SOCIOS: Lista = Lista {
+    nombre: "socio",
+    ruta: "conformacion/conformacion_juridica.csv",
+    columnas: "trim(RUC), left(md5('corrup|' || TIPO_DOCUMENTO || '|' || trim(NUMERO_DOCUMENTO, E' \\t')), 16),
+             trim(NOMBRE_RAZONODENOMINACIONSOCIAL), TIPO_CONF_JURIDICA, try_strptime(FECHA_INICIO_VIGENCIA, '%Y%m%d')::DATE",
+    filtro: "length(trim(RUC)) = 11 AND length(trim(NUMERO_DOCUMENTO, E' \\t')) >= 6",
+};
+
+/// Carga un CSV ya descargado de una lista viva, en una sola operación: o queda todo, o no cambia nada.
+pub(crate) fn cargar_csv(a: &AlmacenDuck, lista: &Lista, url: &str, archivo: &Path) -> Resultado<u64> {
+    let Lista { nombre, columnas, filtro, .. } = *lista;
+    let utf8 = archivo.with_extension("utf8.tmp");
+    let huella = a_utf8(archivo, &utf8)?;
+    let r = a.atomico(|| {
+        let e = |e: duckdb::Error| Falla::new(Codigo::Api, format!("{nombre}: no pude leer el CSV: {e}"),
+            "El OECE pudo cambiar las columnas; revisa el diccionario de datos.");
+        a.con.execute(&format!("DELETE FROM {nombre}"), []).map_err(e)?;
+        let n = a.con.execute(&format!(
+            "INSERT INTO {nombre} SELECT {columnas} FROM read_csv('{}', delim='|', header=true,
+             all_varchar=true, quote='', escape='', strict_mode=false, null_padding=true) WHERE {filtro}",
+            utf8.display().to_string().replace('\'', "''")), []).map_err(e)?;
+        if n == 0 {
+            return Err(Falla::new(Codigo::Api, format!("{nombre}: el archivo llegó vacío"), "Repite más tarde con --refresh."));
+        }
+        a.anotar_fuente(nombre, url, &huella, n as u64)?;
+        Ok(n as u64)
+    });
+    let _ = fs::remove_file(&utf8);
+    r
 }
 
 fn texto(c: &Data) -> Option<String> {
@@ -181,5 +206,73 @@ mod tests {
         fs::write(&a, b"\xd1A\xd1A \x93X\x94 \x96").unwrap();
         assert_eq!(a_utf8(&a, &b).unwrap(), huella(&a).unwrap());
         assert_eq!(fs::read_to_string(&b).unwrap(), "ÑAÑA “X” –");
+    }
+
+    use corrup_aplicacion::Almacen;
+
+    const CABECERA_SANCIONES: &str = "FECHA_CORTE|RUC|NOMBRE_RAZONODENOMINACIONSOCIAL|FECHA_INICIO|FECHA_FIN|NUMERO_RESOLUCION|ID_MOTIVO_INFRACCION|DE_MOTIVO_INFRACCION";
+    const CABECERA_SOCIOS: &str = "FECHA_CORTE|TIPO_DOCUMENTO|NUMERO_DOCUMENTO|NOMBRE_RAZONODENOMINACIONSOCIAL|RUC|TIPO_CONF_JURIDICA|FECHA_INICIO_VIGENCIA|ID_FORMA_SOCIETARIA|DE_FORMA_SOCIETARIA";
+
+    /// Carga una foto inventada de la lista por la misma vía que `sync`, ya descargada.
+    fn cargar(a: &AlmacenDuck, lista: &Lista, cabecera: &str, filas: &[&str]) {
+        let d = tempfile::tempdir().unwrap();
+        let archivo = d.path().join("lista.csv");
+        fs::write(&archivo, format!("{cabecera}\r\n{}\r\n", filas.join("\r\n"))).unwrap();
+        cargar_csv(a, lista, "https://ejemplo/lista.csv", &archivo).unwrap();
+    }
+
+    fn valores(a: &AlmacenDuck, consulta: &str) -> Vec<String> {
+        a.filas(consulta, &[]).unwrap().iter().map(|f| f.values().map(ToString::to_string).collect::<Vec<_>>().join(" ")).collect()
+    }
+
+    /// DT-009: lo que una carga deja de publicar sigue consultable, con la fecha en que dejó de estar.
+    #[test]
+    fn una_carga_conserva_lo_que_la_anterior_publicaba() {
+        let a = AlmacenDuck::en_memoria().unwrap();
+        let s = |ruc: &str, r: &str| format!("20261226|{ruc}|P|20250101|20271231|{r}|1|M");
+        cargar(&a, &SANCIONES, CABECERA_SANCIONES, &[&s("20000000001", "R-1"), &s("20000000002", "R-2")]);
+        cargar(&a, &SANCIONES, CABECERA_SANCIONES, &[&s("20000000002", "R-2"), &s("20000000003", "R-3")]);
+        assert_eq!(valores(&a, "SELECT resolucion FROM sancion ORDER BY 1"), ["\"R-2\"", "\"R-3\""], "las reglas ven la foto vigente");
+        // Qué estaba publicado en la primera carga, y qué cambió en la segunda.
+        let primera = "(SELECT min(visto_desde) FROM sancion_historia)";
+        assert_eq!(valores(&a, &format!("SELECT resolucion FROM sancion_historia WHERE visto_desde <= {primera}
+            AND (visto_hasta IS NULL OR visto_hasta > {primera}) ORDER BY 1")), ["\"R-1\"", "\"R-2\""]);
+        assert_eq!(valores(&a, "SELECT resolucion FROM sancion_historia WHERE visto_hasta IS NOT NULL"), ["\"R-1\""], "la baja");
+        assert_eq!(valores(&a, &format!("SELECT resolucion FROM sancion_historia WHERE visto_desde > {primera}")), ["\"R-3\""], "el alta");
+        // Volver a cargar lo mismo no hace crecer la historia.
+        cargar(&a, &SANCIONES, CABECERA_SANCIONES, &[&s("20000000002", "R-2"), &s("20000000003", "R-3")]);
+        assert_eq!(valores(&a, "SELECT count(*) FROM sancion_historia"), ["3"]);
+    }
+
+    /// DT-009: un socio que sale de la lista sigue en la historia de la empresa, con su seudónimo y sus fechas.
+    #[test]
+    fn un_socio_que_sale_sigue_en_la_historia() {
+        let a = AlmacenDuck::en_memoria().unwrap();
+        let s = |doc: &str, desde: &str| format!("20261226|1|{doc}|N|20000000009|SOCIO|{desde}|1|SAC");
+        cargar(&a, &SOCIOS, CABECERA_SOCIOS, &[&s("11111111", "20100101"), &s("22222222", "20250601")]);
+        cargar(&a, &SOCIOS, CABECERA_SOCIOS, &[&s("22222222", "20250601")]);
+        assert_eq!(valores(&a, "SELECT min(desde) FROM socio WHERE ruc = '20000000009'"), ["\"2025-06-01\""], "la foto vigente");
+        assert_eq!(valores(&a, "SELECT min(desde) FROM socio_historia WHERE ruc = '20000000009'"), ["\"2010-01-01\""],
+            "el registro más antiguo, aunque ya no figure");
+        assert_eq!(valores(&a, "SELECT count(*) FROM socio_historia WHERE visto_hasta IS NOT NULL"), ["1"]);
+    }
+
+    /// Una base creada antes de DT-009 se sigue abriendo, y lo que ya tenía cargado entra en la historia con su fecha.
+    #[test]
+    fn una_base_anterior_se_abre_y_conserva_su_foto() {
+        let d = tempfile::tempdir().unwrap();
+        let rutas = Rutas { base: d.path().to_path_buf() };
+        {
+            let a = AlmacenDuck::abrir(&rutas).unwrap();
+            a.ejecutar("DROP TABLE IF EXISTS sancion_historia; DROP TABLE IF EXISTS socio_historia;
+                INSERT INTO sancion VALUES ('20000000001','P','2025-01-01','2027-12-31','R-1','M');
+                INSERT INTO archivo_fuente VALUES ('sancion','u','h',TIMESTAMP '2026-12-20 10:00:00',1);").unwrap();
+        }
+        let a = AlmacenDuck::abrir(&rutas).unwrap();
+        let s = |ruc: &str, r: &str| format!("20261226|{ruc}|P|20250101|20271231|{r}|1|M");
+        cargar(&a, &SANCIONES, CABECERA_SANCIONES, &[&s("20000000002", "R-2")]);
+        assert_eq!(valores(&a, "SELECT resolucion, visto_desde = TIMESTAMP '2026-12-20 10:00:00', visto_hasta IS NOT NULL
+            FROM sancion_historia ORDER BY 1"), ["\"R-1\" true true", "\"R-2\" false false"],
+            "la foto anterior entra con la fecha en que se cargó y se cierra al no estar en la nueva");
     }
 }

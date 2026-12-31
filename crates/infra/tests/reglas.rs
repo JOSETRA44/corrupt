@@ -84,6 +84,29 @@ fn proveedor_sancionado() {
     assert_eq!(evaluar("proveedor-sancionado", &d), son(&["PE-RUC-vigente", "PE-RUC-definitiva"]));
 }
 
+/// DT-014: el detalle dice de cada sanción que regía ese día solo lo que la lista trae. Una sin fecha de fin no recibe
+/// la fecha de otra, y una ya cumplida antes de la buena pro no se menciona.
+#[test]
+fn proveedor_sancionado_describe_cada_sancion_sin_mezclarlas() {
+    let s = |r: &str, res: &str, i: &str, f: &str| format!("INSERT INTO sancion VALUES ('{r}','P','{i}',{f},'{res}','M');");
+    let d = [proceso("o", LP, 3, "2026-01-01"),
+        gana("o", "fechada", 1.0, "2026-02-01"), s("fechada", "R-1", "2026-01-15", "'2026-12-31'"), s("fechada", "R-0", "2020-01-01", "'2021-01-01'"),
+        gana("o", "abierta", 1.0, "2026-02-01"), s("abierta", "R-2", "2010-01-01", "NULL"),
+        gana("o", "mixta", 1.0, "2026-02-01"), s("mixta", "R-4", "2026-01-15", "'2026-12-31'"), s("mixta", "R-3", "2010-01-01", "NULL")].concat();
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(&d).unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "proveedor-sancionado").unwrap();
+    a.evaluar(&r).unwrap();
+    let detalles: BTreeSet<(String, String)> = a.filas("SELECT sujeto_id, detalle FROM alerta", &[]).unwrap().iter()
+        .map(|f| (f["sujeto_id"].as_str().unwrap().to_owned(), f["detalle"].as_str().unwrap().to_owned())).collect();
+    let esperado: BTreeSet<(String, String)> = [
+        ("PE-RUC-fechada", "Buena pro el 2026-02-01; ese día regía 1 sanción: R-1, desde 2026-01-15 hasta 2026-12-31."),
+        ("PE-RUC-abierta", "Buena pro el 2026-02-01; ese día regía 1 sanción: R-2, desde 2010-01-01, sin fecha de fin en la lista."),
+        ("PE-RUC-mixta", "Buena pro el 2026-02-01; ese día regían 2 sanciones: R-3, desde 2010-01-01, sin fecha de fin en la lista; R-4, desde 2026-01-15 hasta 2026-12-31."),
+    ].iter().map(|(s, d)| ((*s).to_owned(), (*d).to_owned())).collect();
+    assert_eq!(detalles, esperado);
+}
+
 #[test]
 fn monto_crece() {
     let caso = |r: &str, cat: &str, fin: &str| format!(

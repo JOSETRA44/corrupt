@@ -228,7 +228,8 @@ mod tests {
     #[test]
     fn proceso_hijo() {
         let Some(dir) = std::env::var_os("CORRUP_PRUEBA_RITMO") else { return };
-        let c = Cliente::compartido(Path::new(&dir)).unwrap();
+        // Sin carpeta compartida, como antes de DT-001: cada proceso lleva su propio ritmo.
+        let c = if std::env::var_os("CORRUP_PRUEBA_RITMO_SOLO").is_some() { Cliente::new() } else { Cliente::compartido(Path::new(&dir)) }.unwrap();
         if std::env::var_os("CORRUP_PRUEBA_RITMO_MUERE").is_some() {
             // Muere con el archivo de turnos bloqueado, sin soltarlo a mano.
             let mut f = OpenOptions::new().create(true).truncate(false).read(true).write(true)
@@ -244,20 +245,24 @@ mod tests {
     }
 
     fn hijos(dir: &Path, n: usize, muere: bool) -> Vec<std::process::Child> {
+        hijos_con(dir, n, muere, false)
+    }
+
+    fn hijos_con(dir: &Path, n: usize, muere: bool, solo: bool) -> Vec<std::process::Child> {
         (0..n).map(|_| {
             let mut c = Command::new(std::env::current_exe().unwrap());
             c.args(["--exact", "http::tests::proceso_hijo", "--nocapture", "--test-threads=1"])
                 .env("CORRUP_PRUEBA_RITMO", dir).stdout(std::process::Stdio::piped());
             if muere { c.env("CORRUP_PRUEBA_RITMO_MUERE", "1"); }
+            if solo { c.env("CORRUP_PRUEBA_RITMO_SOLO", "1"); }
             c.spawn().unwrap()
         }).collect()
     }
 
-    /// DT-001: dos procesos a la vez contra el mismo sitio no pueden ir más rápido que uno solo.
-    #[test]
-    fn dos_procesos_comparten_el_ritmo() {
+    /// Turnos de dos procesos lanzados a la vez, ordenados; y la menor separación entre dos seguidos.
+    fn turnos_de_dos(solo: bool) -> (Vec<u128>, u128) {
         let dir = tempfile::tempdir().unwrap();
-        let mut turnos: Vec<u128> = hijos(dir.path(), 2, false).into_iter().flat_map(|h| {
+        let mut turnos: Vec<u128> = hijos_con(dir.path(), 2, false, solo).into_iter().flat_map(|h| {
             let salida = h.wait_with_output().unwrap();
             assert!(salida.status.success(), "un proceso hijo falló");
             String::from_utf8_lossy(&salida.stdout).lines()
@@ -267,6 +272,13 @@ mod tests {
         assert_eq!(turnos.len(), 8, "cada hijo pide cuatro turnos");
         turnos.sort_unstable();
         let minimo = turnos.windows(2).map(|w| w[1] - w[0]).min().unwrap();
+        (turnos, minimo)
+    }
+
+    /// DT-001: dos procesos a la vez contra el mismo sitio no pueden ir más rápido que uno solo.
+    #[test]
+    fn dos_procesos_comparten_el_ritmo() {
+        let (turnos, minimo) = turnos_de_dos(false);
         assert!(minimo + HOLGURA.as_millis() >= PAUSA.as_millis(),
             "entre dos solicitudes al mismo sitio pasaron {minimo} ms; el mínimo es {} ms: {turnos:?}", PAUSA.as_millis());
     }
@@ -314,5 +326,13 @@ mod tests {
             assert!(inicio.elapsed() < Duration::from_secs(2), "esperó {:?}", inicio.elapsed());
             std::thread::sleep(PAUSA);
         }
+    }
+
+    /// Control de la prueba anterior: sin carpeta compartida (como antes de DT-001), dos procesos a la vez sí piden
+    /// más rápido que la pausa. Si la medida no viera este choque, `dos_procesos_comparten_el_ritmo` no probaría nada.
+    #[test]
+    fn sin_carpeta_compartida_dos_procesos_si_chocan() {
+        let (turnos, minimo) = turnos_de_dos(true);
+        assert!(minimo + HOLGURA.as_millis() < PAUSA.as_millis(), "sin compartir, los turnos debían chocar: {turnos:?}");
     }
 }

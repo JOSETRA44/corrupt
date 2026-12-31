@@ -74,9 +74,9 @@ fn recargar_un_mes_conserva_la_version_anterior() {
     a.cargar_mes(mes, &p, &h2).unwrap();
     assert_eq!(a.filas("SELECT titulo FROM proceso", &[]).unwrap()[0]["titulo"], "LP corregida", "las reglas leen la versión vigente");
 
-    let cambios = || a.filas("SELECT tabla, cambio, json_extract_string(fila, '$.titulo') AS titulo, huella_anterior, huella,
+    let cambios = |a: &AlmacenDuck| a.filas("SELECT tabla, cambio, json_extract_string(fila, '$.titulo') AS titulo, huella_anterior, huella,
         cuando IS NOT NULL AS fechado FROM version_oece ORDER BY cambio", &[]).unwrap();
-    let v = cambios();
+    let v = cambios(&a);
     assert_eq!(v.len(), 2, "solo cambió el proceso: una baja y una alta, nada de lo que siguió igual: {v:?}");
     assert_eq!((v[1]["tabla"].as_str(), v[1]["cambio"].as_str(), v[1]["titulo"].as_str()), (Some("proceso"), Some("baja"), Some("LP")));
     assert_eq!((v[0]["cambio"].as_str(), v[0]["titulo"].as_str()), (Some("alta"), Some("LP corregida")));
@@ -91,7 +91,7 @@ fn recargar_un_mes_conserva_la_version_anterior() {
 
     // Recargar lo mismo no añade nada.
     a.cargar_mes(mes, &p, &h2).unwrap();
-    assert_eq!(cambios().len(), 2);
+    assert_eq!(cambios(&a).len(), 2);
 }
 
 /// Una base creada antes de DT-010 se sigue abriendo y gana la tabla de versiones; su primera recarga no inventa cambios.

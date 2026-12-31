@@ -353,6 +353,16 @@ fn el_id_no_depende_del_orden_de_los_datos() {
     assert!(fallas.is_empty(), "{}", fallas.join("\n"));
 }
 
+/// DT-020: los datos cubren 2024 y principios de 2025, cuando regía el TUO de la Ley 30225; toda ficha debe citarlo.
+#[test]
+fn toda_regla_cita_la_ley_anterior() {
+    for r in cargar_reglas(None).unwrap() {
+        let anterior = r.norma_anterior.as_deref().unwrap_or_default();
+        assert!(anterior.contains("Ley 30225"), "{}: falta la norma del TUO de la Ley 30225 para lo convocado antes del 22-04-2025", r.id);
+        assert!(r.norma.contains("32069"), "{}: la norma vigente debe ser de la Ley 32069", r.id);
+    }
+}
+
 #[test]
 fn reevaluar_no_duplica() {
     let mut a = AlmacenDuck::en_memoria().unwrap();

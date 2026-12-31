@@ -109,7 +109,8 @@ impl Servicio {
         let alertas: Vec<Value> = de("SELECT regla, version, sujeto_id, sujeto, valor, referencia, detalle, monto, fecha FROM alerta WHERE ocid = $1 ORDER BY peso DESC")?
             .into_iter().map(|mut f| {
                 if let Some(r) = reglas.iter().find(|r| f["regla"] == r.id.as_str()) {
-                    let ficha = json!({"titulo": r.titulo, "pregunta": r.pregunta, "madurez": r.madurez, "norma": r.norma,
+                    // DT-020: la norma de la ley que regía cuando se convocó el proceso.
+                    let ficha = json!({"titulo": r.titulo, "pregunta": r.pregunta, "madurez": r.madurez, "norma": r.norma_para(p["publicado"].as_str()),
                         "explicaciones_inocentes": r.explicaciones_inocentes, "como_verificar": r.como_verificar, "limites": r.limites});
                     if let Value::Object(m) = ficha { f.extend(m); }
                 }
@@ -338,6 +339,27 @@ mod tests {
         let _ = como_el_agente("SELECT 1) t) t; DROP TABLE proceso; SELECT 1 AS v FROM (SELECT * FROM (SELECT 1");
         assert!(sin_proteccion.filas("SELECT count(*) AS n FROM proceso", &[]).is_err(), "el DROP inyectado borró la tabla");
         drop(sin_proteccion);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// DT-020: el expediente cita la ley que regía cuando se convocó el proceso, no siempre la vigente.
+    #[test]
+    fn el_expediente_cita_la_ley_de_la_convocatoria() {
+        let dir = std::env::temp_dir().join(format!("corrup-dt020-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let rutas = Rutas { base: dir.clone() };
+        let mut datos = String::new();
+        for (ocid, publicado) in [("o2024", "2024-06-01"), ("o2025", "2025-06-01")] {
+            datos += &format!("INSERT INTO proceso VALUES ('2026-01','{ocid}','T','D','Licitación Pública','goods','E1','Entidad',NULL,NULL,1,'{publicado}',1,3);
+                INSERT INTO alerta VALUES ('id-{ocid}','postor-unico',2,3,'{ocid}','E1','Entidad','PE-RUC-1','P',1,2,'d',1,'{publicado}',now()::TIMESTAMP);");
+        }
+        AlmacenDuck::abrir(&rutas).unwrap().ejecutar(&datos).unwrap();
+        let s = Servicio { rutas, reglas_propias: None };
+        let norma = |ocid: &str| s.expediente(ocid).unwrap()["alertas"][0]["norma"].as_str().unwrap_or_default().to_owned();
+        let (antes, despues) = (norma("o2024"), norma("o2025"));
+        assert!(antes.contains("Ley 30225") && !antes.contains("32069"), "convocado en 2024: {antes}");
+        assert!(despues.contains("32069"), "convocado en 2025: {despues}");
         let _ = fs::remove_dir_all(&dir);
     }
 }

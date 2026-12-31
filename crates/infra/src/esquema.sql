@@ -31,6 +31,11 @@ CREATE TABLE IF NOT EXISTS sancion_historia (ruc VARCHAR, proveedor VARCHAR, ini
   motivo VARCHAR, visto_desde TIMESTAMP, visto_hasta TIMESTAMP);
 CREATE TABLE IF NOT EXISTS socio_historia (ruc VARCHAR, persona_id VARCHAR, nombre VARCHAR, rol VARCHAR, desde DATE,
   visto_desde TIMESTAMP, visto_hasta TIMESTAMP);
+-- DT-010 (Constitución I.3): al recargar un mes del OECE, cada fila que salió («baja») o entró («alta») en cualquiera
+-- de sus seis tablas, como JSON, con la fecha y las huellas de la versión anterior y la nueva. La versión anterior es la
+-- vigente sin las altas y con las bajas. Lo que no cambió no se guarda dos veces.
+CREATE TABLE IF NOT EXISTS version_oece (mes VARCHAR, tabla VARCHAR, cambio VARCHAR, fila VARCHAR, cuando TIMESTAMP,
+  huella_anterior VARCHAR, huella VARCHAR);
 CREATE TABLE IF NOT EXISTS alerta (
   id VARCHAR, regla VARCHAR, version INTEGER, peso INTEGER, ocid VARCHAR, entidad_id VARCHAR, entidad VARCHAR,
   sujeto_id VARCHAR, sujeto VARCHAR, valor DOUBLE, referencia DOUBLE, detalle VARCHAR, monto DOUBLE,

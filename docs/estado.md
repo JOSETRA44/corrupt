@@ -29,7 +29,7 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 
 `fraccionamiento` conoce la UIT de 2027 (DS 325-2026-EF). Ante un año sin UIT falla y lo nombra, en vez de callar (DT-011).
 
-Desde DT-012 cada alerta tiene su propio `id` (incluye el detalle). `corrup alertas` ya no junta en una fila dos alertas de `fraccionamiento` del mismo par y fecha. Los `id` cambiaron respecto de los de antes del 2026-12-31.
+Desde DT-012 cada alerta tiene su propio `id` (incluye el detalle). `corrup alertas` ya no junta en una fila dos alertas de `fraccionamiento` del mismo par y fecha. Los `id` cambiaron respecto de los de antes del 2026-12-31. Desde DT-013 eso vale en las ocho reglas: un empate ya no lo decide el orden de las filas, y `socios-comunes` no duplica una alerta cuando un RUC figura con dos nombres. Lo prueba `el_id_no_depende_del_orden_de_los_datos`. En los casos con empate, el `id` o el sujeto pueden diferir de los de antes. Cuántos son no se midió: falta el OECE.
 
 ## Qué sigue, en orden
 SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-12-31): necesita el equipo de la dueña o su navegador. Lo mismo vale para medir cualquier regla salvo `fraccionamiento`: todas leen tablas del OECE. `fraccionamiento` sí corre con solo las órdenes de CONOSCE (DT-003 pagada): `corrup analizar` ya no la marca «no disponible» por falta del OECE. La medida de `monto-crece` v2 está lista para ejecutarse en ese equipo.

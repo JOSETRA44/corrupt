@@ -1,8 +1,9 @@
 WITH duracion AS (
   SELECT p.*, a.fecha AS buena_pro, date_diff('day', p.publicado, a.fecha) AS dias, a.id, a.nombre, a.monto
   FROM proceso p JOIN (
-    SELECT ocid, min(fecha) AS fecha, arg_max(proveedor_id, coalesce(monto, 0)) AS id,
-           arg_max(proveedor, coalesce(monto, 0)) AS nombre, sum(monto) FILTER (moneda = 'PEN') AS monto
+    -- En un empate de monto decide el id (y luego el nombre), no el orden de las filas.
+    SELECT ocid, min(fecha) AS fecha, arg_max(proveedor_id, (coalesce(monto, 0), proveedor_id)) AS id,
+           arg_max(proveedor, (coalesce(monto, 0), proveedor_id, proveedor)) AS nombre, sum(monto) FILTER (moneda = 'PEN') AS monto
     FROM adjudicacion GROUP BY ocid) a USING (ocid)
   WHERE regexp_matches(p.metodo, {{metodos}}) AND a.fecha > p.publicado
 ), pares AS (

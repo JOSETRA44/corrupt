@@ -1,7 +1,8 @@
 -- Primero se cruzan empresas (pocas) y después procesos: al revés, la memoria se agota.
 WITH participa AS (
-  SELECT DISTINCT t.ocid, substr(t.proveedor_id, 8) AS ruc, t.proveedor
-  FROM postor t JOIN proceso p USING (ocid) WHERE regexp_matches(p.metodo, {{metodos}})
+  -- Una fila por empresa y proceso: un RUC escrito con dos nombres no duplica la alerta.
+  SELECT t.ocid, substr(t.proveedor_id, 8) AS ruc, min(t.proveedor) AS proveedor
+  FROM postor t JOIN proceso p USING (ocid) WHERE regexp_matches(p.metodo, {{metodos}}) GROUP BY ALL
 ), persona AS (
   SELECT ruc, persona_id, min(rol) AS rol, min(desde) AS desde
   FROM socio WHERE ruc IN (SELECT ruc FROM participa) GROUP BY ruc, persona_id

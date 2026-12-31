@@ -200,7 +200,7 @@ impl Almacen for AlmacenDuck {
         // Se leen los nombres con LIMIT 0 y se elige uno libre (DuckDB no distingue mayúsculas).
         let columnas: Vec<String> = {
             let mut st = self.con.prepare(&format!("SELECT * FROM (\n{consulta}\n) LIMIT 0")).map_err(falla)?;
-            st.query(params_from_iter(parametros)).map_err(falla)?;
+            let _ = st.query(params_from_iter(parametros)).map_err(falla)?; // solo para leer los nombres
             st.column_names().into_iter().map(|c| c.to_lowercase()).collect()
         };
         let alias = (0..).map(|i| if i == 0 { "fila".to_owned() } else { format!("fila_{i}") })

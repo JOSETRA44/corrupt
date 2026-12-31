@@ -107,6 +107,8 @@ impl Conosce<'_> {
 /// Una lista viva de CONOSCE: tabla, ruta en el portal, columnas que se guardan y filas válidas.
 pub(crate) struct Lista {
     pub nombre: &'static str,
+    /// Columnas de la tabla, para comparar fotos en `<nombre>_historia` (DT-009).
+    pub campos: &'static [&'static str],
     pub ruta: &'static str,
     pub columnas: &'static str,
     pub filtro: &'static str,
@@ -114,6 +116,7 @@ pub(crate) struct Lista {
 
 pub(crate) const SANCIONES: Lista = Lista {
     nombre: "sancion",
+    campos: &["ruc", "proveedor", "inicio", "fin", "resolucion", "motivo"],
     ruta: "sancionados/sancionados.csv",
     columnas: "trim(RUC), trim(NOMBRE_RAZONODENOMINACIONSOCIAL), try_strptime(FECHA_INICIO, '%Y%m%d')::DATE,
              try_strptime(FECHA_FIN, '%Y%m%d')::DATE, NUMERO_RESOLUCION, DE_MOTIVO_INFRACCION",
@@ -122,6 +125,7 @@ pub(crate) const SANCIONES: Lista = Lista {
 
 pub(crate) const SOCIOS: Lista = Lista {
     nombre: "socio",
+    campos: &["ruc", "persona_id", "nombre", "rol", "desde"],
     ruta: "conformacion/conformacion_juridica.csv",
     columnas: "trim(RUC), left(md5('corrup|' || TIPO_DOCUMENTO || '|' || trim(NUMERO_DOCUMENTO, E' \\t')), 16),
              trim(NOMBRE_RAZONODENOMINACIONSOCIAL), TIPO_CONF_JURIDICA, try_strptime(FECHA_INICIO_VIGENCIA, '%Y%m%d')::DATE",
@@ -130,12 +134,16 @@ pub(crate) const SOCIOS: Lista = Lista {
 
 /// Carga un CSV ya descargado de una lista viva, en una sola operación: o queda todo, o no cambia nada.
 pub(crate) fn cargar_csv(a: &AlmacenDuck, lista: &Lista, url: &str, archivo: &Path) -> Resultado<u64> {
-    let Lista { nombre, columnas, filtro, .. } = *lista;
+    let Lista { nombre, columnas, filtro, campos, .. } = *lista;
     let utf8 = archivo.with_extension("utf8.tmp");
     let huella = a_utf8(archivo, &utf8)?;
     let r = a.atomico(|| {
         let e = |e: duckdb::Error| Falla::new(Codigo::Api, format!("{nombre}: no pude leer el CSV: {e}"),
             "El OECE pudo cambiar las columnas; revisa el diccionario de datos.");
+        // DT-009: una base de antes de la historia la empieza con su foto, fechada cuando se cargó.
+        a.con.execute(&format!("INSERT INTO {nombre}_historia SELECT DISTINCT *,
+            coalesce((SELECT max(obtenido) FROM archivo_fuente WHERE nombre = '{nombre}'), now()::TIMESTAMP), NULL::TIMESTAMP
+            FROM {nombre} WHERE NOT EXISTS (SELECT 1 FROM {nombre}_historia)"), []).map_err(e)?;
         a.con.execute(&format!("DELETE FROM {nombre}"), []).map_err(e)?;
         let n = a.con.execute(&format!(
             "INSERT INTO {nombre} SELECT {columnas} FROM read_csv('{}', delim='|', header=true,
@@ -144,6 +152,13 @@ pub(crate) fn cargar_csv(a: &AlmacenDuck, lista: &Lista, url: &str, archivo: &Pa
         if n == 0 {
             return Err(Falla::new(Codigo::Api, format!("{nombre}: el archivo llegó vacío"), "Repite más tarde con --refresh."));
         }
+        // Se cierra lo que ya no está y se abre lo nuevo; lo que sigue igual no ocupa nada más.
+        let igual = campos.iter().map(|c| format!("h.{c} IS NOT DISTINCT FROM s.{c}")).collect::<Vec<_>>().join(" AND ");
+        a.con.execute(&format!("UPDATE {nombre}_historia h SET visto_hasta = now()::TIMESTAMP
+            WHERE visto_hasta IS NULL AND NOT EXISTS (SELECT 1 FROM {nombre} s WHERE {igual})"), []).map_err(e)?;
+        a.con.execute(&format!("INSERT INTO {nombre}_historia SELECT DISTINCT s.*, now()::TIMESTAMP, NULL::TIMESTAMP
+            FROM {nombre} s WHERE NOT EXISTS (SELECT 1 FROM {nombre}_historia h WHERE h.visto_hasta IS NULL AND {igual})"), [])
+            .map_err(e)?;
         a.anotar_fuente(nombre, url, &huella, n as u64)?;
         Ok(n as u64)
     });

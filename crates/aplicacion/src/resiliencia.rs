@@ -39,7 +39,8 @@ pub struct Cortacircuito {
 }
 
 impl Cortacircuito {
-    const LIMITE: u32 = 3;
+    /// Fallas seguidas que pausan un sitio; vale también para la cuenta compartida entre procesos (DT-017).
+    pub const LIMITE: u32 = 3;
     pub fn abierto(&self) -> bool {
         self.fallas >= Self::LIMITE
     }

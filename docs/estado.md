@@ -33,7 +33,7 @@ Desde DT-012 cada alerta tiene su propio `id` (incluye el detalle). `corrup aler
 
 `corrup_sql` solo admite un SELECT (INV-20): antes, una consulta que cerrara el envoltorio colaba otras sentencias, y solo la configuración de solo lectura frenaba lo peligroso. Tres pruebas lo vigilan en CI. Desde DT-016, una columna llamada `t` ya no rompe la consulta.
 
-Desde DT-001, varios `corrup` a la vez respetan juntos la pausa por sitio. El cortacircuito todavía no se comparte (DT-017).
+Desde DT-001 y DT-017, varios `corrup` a la vez respetan juntos la pausa por sitio y el cortacircuito: tres fallas seguidas de cualquiera de ellos pausan el sitio para todos durante 15 minutos. Un rechazo (403 o captcha) todavía no pausa el sitio (DT-018).
 
 ## Qué sigue, en orden
 SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-12-31): necesita el equipo de la dueña o su navegador. Lo mismo vale para medir cualquier regla salvo `fraccionamiento`: todas leen tablas del OECE. `fraccionamiento` sí corre con solo las órdenes de CONOSCE (DT-003 pagada): `corrup analizar` ya no la marca «no disponible» por falta del OECE. La medida de `monto-crece` v2 está lista para ejecutarse en ese equipo.

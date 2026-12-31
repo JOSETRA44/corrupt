@@ -15,6 +15,9 @@ use std::{
 const PAUSA: Duration = Duration::from_millis(700);
 /// Un turno compartido nunca está más adelante que esto: más allá, el reloj se atrasó o el archivo se dañó.
 const ADELANTO_MAXIMO: Duration = Duration::from_secs(60);
+/// Cuánto vale la cuenta de fallas que dejó otro proceso desde la última falla (DT-017). Dentro de un mismo
+/// proceso la pausa dura, como antes, hasta que termina.
+const VIGENCIA_FALLAS: Duration = Duration::from_secs(15 * 60);
 const AGENTE: &str = concat!("corrup/", env!("CARGO_PKG_VERSION"), " (open-data research tool)");
 
 #[derive(Default)]
@@ -141,9 +144,11 @@ impl Cliente {
         let espera = {
             let mut m = self.sitios.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             let s = m.entry(sitio.to_owned()).or_default();
-            if s.corte.abierto() {
+            // Basta con que esté abierto el propio o el del equipo: nadie insiste más que antes.
+            let equipo = self.ritmo.as_deref().and_then(|d| fallas_del_equipo(d, sitio, None).ok()).unwrap_or(0);
+            if s.corte.abierto() || equipo >= Cortacircuito::LIMITE {
                 return Err(Falla::new(Codigo::Network, format!("{sitio}: en pausa tras varias fallas seguidas"),
-                    "La fuente parece caída. Inténtalo más tarde; lo ya descargado sigue disponible."));
+                    "La fuente parece caída. Inténtalo más tarde (la pausa compartida vence 15 minutos después de la última falla de cualquier proceso); lo ya descargado sigue disponible."));
             }
             let ahora = Instant::now();
             let turno = s.ultimo.map_or(ahora, |t| (t + PAUSA).max(ahora));
@@ -159,6 +164,9 @@ impl Cliente {
     fn anotar(&self, sitio: &str, exito: bool) {
         let mut m = self.sitios.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         m.entry(sitio.to_owned()).or_default().corte.registrar(exito);
+        if let Some(d) = self.ritmo.as_deref() {
+            let _ = fallas_del_equipo(d, sitio, Some(exito));
+        }
     }
 
     fn rendirse(&self, url: &str, sitio: &str, d: Decision, estado: Option<StatusCode>) -> Falla {
@@ -187,20 +195,49 @@ fn ms_desde_1970() -> u64 {
 /// Reserva el siguiente turno del sitio para todo el equipo y devuelve cuánto esperar.
 /// El archivo guarda el último turno reservado (milisegundos desde 1970). Mientras se lee y se escribe está
 /// bloqueado; el sistema operativo suelta el bloqueo al cerrar el archivo o si el proceso muere.
-fn turno_del_equipo(carpeta: &Path, sitio: &str) -> io::Result<Duration> {
+/// Abre y bloquea el archivo `<sitio>.<tipo>` de la carpeta compartida y devuelve lo que tenía anotado.
+/// El sistema operativo suelta el bloqueo al cerrar el archivo o si el proceso muere.
+fn abrir_bloqueado(carpeta: &Path, sitio: &str, tipo: &str) -> io::Result<(File, String)> {
     let nombre: String = sitio.chars().map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' }).collect();
     let mut f = OpenOptions::new().create(true).truncate(false).read(true).write(true)
-        .open(carpeta.join(format!("{nombre}.turno")))?;
+        .open(carpeta.join(format!("{nombre}.{tipo}")))?;
     f.lock()?;
     let mut anotado = String::new();
     f.read_to_string(&mut anotado)?;
+    Ok((f, anotado))
+}
+
+fn reescribir(f: &mut File, texto: &str) -> io::Result<()> {
+    f.seek(SeekFrom::Start(0))?;
+    f.write_all(texto.as_bytes())?;
+    f.set_len(texto.len() as u64)
+}
+
+/// Fallas seguidas del sitio en todo el equipo; con `cambio`, anota antes un éxito (vuelve a cero) o una falla.
+/// El archivo guarda «fallas hora_de_la_última» (milisegundos desde 1970). Una cuenta vencida, con hora del futuro
+/// lejano (reloj atrasado) o ilegible vale cero: entonces manda el cortacircuito del proceso, como antes de DT-017.
+fn fallas_del_equipo(carpeta: &Path, sitio: &str, cambio: Option<bool>) -> io::Result<u32> {
+    let (mut f, anotado) = abrir_bloqueado(carpeta, sitio, "fallas")?;
+    let ahora = ms_desde_1970();
+    let (vigencia, tope) = (VIGENCIA_FALLAS.as_millis() as u64, ADELANTO_MAXIMO.as_millis() as u64);
+    let mut partes = anotado.split_whitespace().map(str::parse::<u64>);
+    let actual = match (partes.next(), partes.next(), partes.next()) {
+        (Some(Ok(n)), Some(Ok(t)), None) if t <= ahora.saturating_add(tope) && ahora.saturating_sub(t) <= vigencia =>
+            u32::try_from(n).unwrap_or(u32::MAX),
+        _ => 0,
+    };
+    let Some(exito) = cambio else { return Ok(actual) };
+    let nuevo = if exito { 0 } else { actual.saturating_add(1) };
+    reescribir(&mut f, &format!("{nuevo} {ahora}"))?;
+    Ok(nuevo)
+}
+
+fn turno_del_equipo(carpeta: &Path, sitio: &str) -> io::Result<Duration> {
+    let (mut f, anotado) = abrir_bloqueado(carpeta, sitio, "turno")?;
     let (ahora, pausa, tope) = (ms_desde_1970(), PAUSA.as_millis() as u64, ADELANTO_MAXIMO.as_millis() as u64);
     let previo = anotado.trim().parse::<u64>().ok().filter(|&t| t <= ahora.saturating_add(tope));
     let turno = previo.map_or(ahora, |t| t.saturating_add(pausa).max(ahora));
-    let texto = turno.to_string();
-    f.seek(SeekFrom::Start(0))?;
-    f.write_all(texto.as_bytes())?;
-    f.set_len(texto.len() as u64)?;
+    reescribir(&mut f, &turno.to_string())?;
     Ok(Duration::from_millis(turno - ahora))
 }
 

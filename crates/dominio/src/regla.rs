@@ -47,7 +47,12 @@ pub struct Regla {
     pub madurez: Madurez,
     /// Aporte de la señal al orden de revisión, de 1 a 5.
     pub peso: u8,
+    /// Norma de la Ley 32069, que rige los procedimientos convocados desde el 22-04-2025.
     pub norma: String,
+    /// DT-020: la misma norma en el TUO de la Ley 30225, que rige lo convocado antes (Cuarta Disposición
+    /// Complementaria Transitoria de la Ley 32069).
+    #[serde(default)]
+    pub norma_anterior: Option<String>,
     pub referencia: String,
     pub explicaciones_inocentes: Vec<String>,
     pub como_verificar: Vec<String>,
@@ -62,7 +67,15 @@ pub struct Regla {
     pub sql: String,
 }
 
+/// Primer día de vigencia de la Ley 32069 (DT-007).
+pub const VIGENCIA_LEY_32069: &str = "2025-04-22";
+
 impl Regla {
+    /// DT-020: la norma que corresponde a un procedimiento convocado en `convocatoria` (AAAA-MM-DD).
+    pub fn norma_para(&self, _convocatoria: Option<&str>) -> &str {
+        &self.norma
+    }
+
     /// Sustituye `{{parametro}}` y exige que todo lo declarado se use, y viceversa.
     pub fn consulta(&self) -> Result<String, ErrorDominio> {
         let error = |motivo: String| ErrorDominio::Regla { regla: self.id.clone(), motivo };
@@ -106,11 +119,25 @@ mod tests {
     fn regla(sql: &str, parametros: &[(&str, Parametro)]) -> Regla {
         Regla {
             id: "x".into(), version: 1, titulo: "t".into(), pregunta: "¿p?".into(),
-            madurez: Madurez::Experimental, peso: 1, norma: "n".into(), referencia: "r".into(),
+            madurez: Madurez::Experimental, peso: 1, norma: "n".into(), norma_anterior: None, referencia: "r".into(),
             explicaciones_inocentes: vec!["e".into()], como_verificar: vec!["v".into()],
             requiere: vec!["oece".into()], limites: vec![], sql: sql.into(),
             parametros: parametros.iter().map(|(k, v)| ((*k).to_owned(), v.clone())).collect(),
         }
+    }
+
+    /// DT-020: lo convocado antes del 22-04-2025 se rige por la ley anterior, y su ficha debe citarla.
+    #[test]
+    fn la_norma_depende_de_la_fecha_de_convocatoria() {
+        let mut r = regla("SELECT 1", &[]);
+        r.norma = "Ley 32069, artículo 34".into();
+        r.norma_anterior = Some("TUO de la Ley 30225, artículo 5.1.a".into());
+        assert_eq!(r.norma_para(Some("2024-06-01")), "TUO de la Ley 30225, artículo 5.1.a");
+        assert_eq!(r.norma_para(Some("2025-04-21")), "TUO de la Ley 30225, artículo 5.1.a", "el último día de la ley anterior");
+        assert_eq!(r.norma_para(Some("2025-04-22")), "Ley 32069, artículo 34", "el primer día de la ley nueva");
+        assert_eq!(r.norma_para(None), "Ley 32069, artículo 34", "sin fecha, la vigente");
+        r.norma_anterior = None;
+        assert_eq!(r.norma_para(Some("2024-06-01")), "Ley 32069, artículo 34");
     }
 
     #[test]

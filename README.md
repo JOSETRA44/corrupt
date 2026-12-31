@@ -111,7 +111,7 @@ corrup expediente no-existe -f json     # sobre de error, código 3
 - El OECE no publica las ofertas económicas ni las adendas como datos; solo están en los PDF.
 - Lee PDF sueltos y dentro de ZIP; de RAR y Word solo guarda la copia.
 - Las páginas escaneadas se leen con el OCR en español de Windows, sin enviar nada a la red. Puede equivocarse en nombres y cifras: compruébalos en la copia. En otros sistemas aún no hay OCR.
-- Los socios son los de hoy. Las sanciones, las vigentes y las cumplidas en los últimos años; las más antiguas no aparecen.
+- Los socios son los de hoy. Las sanciones, las vigentes y las cumplidas en los últimos años; las más antiguas no aparecen. Desde la primera carga, `corrup` conserva lo que cada lista deja de publicar (`sancion_historia`, `socio_historia`).
 - No conoce la fecha de creación de las empresas: SUNAT bloquea la consulta automática.
 - Lo que significa cada campo, con pruebas: [ADR 0002](docs/adr/0002-significado-de-los-datos.md).
 

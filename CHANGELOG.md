@@ -2,6 +2,12 @@
 
 ## [Sin publicar]
 ### Corregido
+- DT-009: las cargas de sanciones y socios ya no borran la foto anterior sin rastro. `sancion_historia` y `socio_historia` guardan cada fila distinta que publicó la lista y entre qué cargas estuvo (`visto_desde`, `visto_hasta`).
+  - **Cómo se usa:** permite saber qué estaba publicado en una fecha (`visto_desde <= T AND (visto_hasta IS NULL OR visto_hasta > T)`) y qué cambió entre dos cargas.
+  - **Seguridad de la carga:** cada carga cierra lo que ya no está y abre lo nuevo, en la misma transacción.
+  - **Bases anteriores:** crean las tablas al abrirse, y en su primera carga la foto que ya tenían entra con la fecha en que se cargó.
+  - **Reglas:** siguen leyendo la foto vigente (`sancion`, `socio`), así que no cambia ninguna alerta.
+  - **Tamaño:** con 1 502 539 socios (RUC y fechas reales, el resto de columnas de relleno), la base pasó de 59,5 MB a 118,2 MB en la primera carga. Después solo crece con lo que cambia: con un 1 % de altas y bajas, 15 118 filas más, en 5,8 s con 300 MB de memoria. Las sanciones (9 802 filas) apenas pesan.
 - DT-018: un rechazo pausa el sitio para todo el equipo, no solo esa URL. Antes, tras un 403 `corrup` seguía con la siguiente URL del mismo sitio, y los demás procesos también. Criterio (`resiliencia::pausa_del_sitio`):
   - 401, 403 o una página de verificación humana: 6 horas;
   - un 429 que sigue tras los reintentos, o que pide esperar más de un minuto: lo que pida el sitio, entre 15 minutos y 24 horas, o 1 hora si no lo dice;

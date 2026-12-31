@@ -35,6 +35,8 @@ Desde DT-012 cada alerta tiene su propio `id` (incluye el detalle). `corrup aler
 
 Desde DT-001 y DT-017, varios `corrup` a la vez respetan juntos la pausa por sitio y el cortacircuito: tres fallas seguidas de cualquiera de ellos pausan el sitio para todos durante 15 minutos. Desde DT-018, un rechazo (401, 403 o captcha) pausa el sitio 6 horas para todo el equipo, y un 429 persistente lo que pida el sitio (15 min a 24 h). Un 404 no pausa nada.
 
+Desde DT-009, cada carga de sanciones y socios conserva lo que la lista deja de publicar, con su fecha (`sancion_historia`, `socio_historia`). Las reglas todavía no lo usan.
+
 ## Qué sigue, en orden
 SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-12-31): necesita el equipo de la dueña o su navegador. Lo mismo vale para medir cualquier regla salvo `fraccionamiento`: todas leen tablas del OECE. `fraccionamiento` sí corre con solo las órdenes de CONOSCE (DT-003 pagada): `corrup analizar` ya no la marca «no disponible» por falta del OECE. La medida de `monto-crece` v2 está lista para ejecutarse en ese equipo.
 

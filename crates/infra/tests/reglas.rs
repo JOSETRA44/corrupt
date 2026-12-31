@@ -199,6 +199,27 @@ fn proveedor_nuevo() {
     assert_eq!(evaluar("proveedor-nuevo", &d), son(&["PE-RUC-20nuevo"]));
 }
 
+/// DT-012: dos alertas del mismo par con la misma fecha tienen id distinto, y el mismo dato da el mismo id.
+#[test]
+fn el_id_distingue_alertas_del_mismo_par_y_fecha() {
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    let d: String = ["ADQUISICIÓN DE TÓNER PARA IMPRESORA", "ADQUISICIÓN DE PAPEL BOND A4"].iter().enumerate()
+        .flat_map(|(k, desc)| (0..3).map(move |i| format!(
+            "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','{k}-{i}','{desc}','BIENES','Emitida','{menor}',20000,'Nuevos Soles','20Z','P','2026-03-{:02}');", i + 1)))
+        .collect();
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(&d).unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "fraccionamiento").unwrap();
+    let ids = |a: &mut AlmacenDuck| {
+        a.evaluar(&r).unwrap();
+        a.filas("SELECT id FROM alerta ORDER BY id", &[]).unwrap().iter().map(|f| f["id"].as_str().unwrap().to_owned()).collect::<Vec<_>>()
+    };
+    let primera = ids(&mut a);
+    assert_eq!(primera.len(), 2, "dos temas del mismo par y mes son dos alertas");
+    assert_ne!(primera[0], primera[1], "mismo par y misma fecha, pero alertas distintas: el id debe distinguirlas");
+    assert_eq!(ids(&mut a), primera, "el mismo dato debe dar el mismo id en cada corrida");
+}
+
 #[test]
 fn reevaluar_no_duplica() {
     let mut a = AlmacenDuck::en_memoria().unwrap();

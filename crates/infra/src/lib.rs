@@ -10,7 +10,7 @@ mod reglas;
 mod rutas;
 
 pub use almacen::AlmacenDuck;
-pub use conosce::Conosce;
+pub use conosce::{es_cambio_de_fuente, Conosce};
 pub use documentos::{Documentos, Lectura};
 pub use http::Cliente;
 pub use oece::Oece;

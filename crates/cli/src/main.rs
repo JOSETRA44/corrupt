@@ -197,13 +197,7 @@ fn correr(cli: Cli) -> Resultado<(Respuesta, Option<Falla>)> {
             if !solo_procesos {
                 let c = Conosce { http: &http, rutas: &s.rutas, refrescar: g.refresh, socios: !sin_socios };
                 for (n, r) in a.complementos(&c, &meses, &avisar) {
-                    let (estado, k, e) = match r {
-                        Ok(Some(k)) => ("cargado", k, None),
-                        Ok(None) => ("sin_cambios", 0, None),
-                        // Las órdenes del mes en curso se publican con retraso: es normal.
-                        Err(e) if e.code == Codigo::NotFound => ("no_publicado", 0, None),
-                        Err(e) => ("error", 0, Some(e)),
-                    };
+                    let (estado, k, e) = clasificar(r);
                     if let Value::Object(f) = json!({"fuente": n, "estado": estado, "filas": k, "error": e.as_ref().map(|e| &e.message)}) { filas.push(f); }
                     falla = falla.or(e);
                 }
@@ -295,9 +289,30 @@ fn describir(solo: Option<&str>) -> Resultado<Value> {
         "commands": comandos}))
 }
 
+/// Estado de una fuente complementaria tras `sync`.
+fn clasificar(r: Resultado<Option<u64>>) -> (&'static str, u64, Option<Falla>) {
+    match r {
+        Ok(Some(k)) => ("cargado", k, None),
+        Ok(None) => ("sin_cambios", 0, None),
+        // Las órdenes del mes en curso se publican con retraso: es normal.
+        Err(e) if e.code == Codigo::NotFound => ("no_publicado", 0, None),
+        Err(e) => ("error", 0, Some(e)),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// DT-008: «la fuente cambió, revisa», «no respondió» y «cargó bien» son estados distintos.
+    #[test]
+    fn sync_distingue_un_cambio_de_la_fuente_de_una_caida() {
+        let cambio = Falla::new(Codigo::Api, "sancion: la fuente cambió: faltan las columnas RUC. Se conserva la foto anterior.", "Revisa.");
+        assert_eq!(clasificar(Err(cambio)).0, "fuente_cambio");
+        assert_eq!(clasificar(Err(Falla::new(Codigo::Network, "x: sin respuesta", "Revisa tu conexión."))).0, "sin_respuesta");
+        assert_eq!(clasificar(Ok(Some(9))).0, "cargado");
+        assert_eq!(clasificar(Err(Falla::new(Codigo::NotFound, "ordenes-2026-12: no existe", "Espera."))).0, "no_publicado");
+    }
 
     #[test]
     fn el_manifiesto_tiene_la_version_del_programa() {

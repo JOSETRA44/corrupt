@@ -1,6 +1,6 @@
 # SPEC-0002: medir la precisión de cada regla
 
-Estado: aprobada como criterio en la Constitución (II.4); en curso · 2026-12-31
+Estado: aprobada como criterio en la Constitución (II.4); en curso (fase 1 hecha) · 2026-12-31
 
 ## Problema
 Las ocho reglas son experimentales. Sin una medida, nadie puede saber cuánto confiar en una alerta.
@@ -18,7 +18,7 @@ Las ocho reglas son experimentales. Sin una medida, nadie puede saber cuánto co
 | `postor-unico` | 8 | Acierta, pero pierde muchos. Espera a SPEC-0001 |
 | `monto-crece` | 8 (v1) | Repetir con la v2 |
 | `socios-comunes` | 1 | Espera a SPEC-0001 |
-| `fraccionamiento` | ver [fase 1](#fase-1) | Medidas la v1 y la v2 sobre la misma muestra sellada |
+| `fraccionamiento` | 40 por versión (47 distintos) | v2: la afirmación se sostiene en 38 de 40 (IC95 83–99 %). Ver [fase 1](#fase-1) |
 | Las otras cuatro | 0 | |
 
 ## Pistas
@@ -83,12 +83,12 @@ Adapta el de muestra sellada y revisión a ciegas en cuatro casillas al método 
 - **Decisión fijada de antemano.** La v2 queda si su afirmación sostenida supera a la de la v1 y mantiene alerta en al menos el 80 % de las preguntas en pie de la muestra de la v1. Si no, se vuelve a la v1 y el resultado se publica igual.
 
 ### Criterios de aceptación de la fase
-- [ ] F1-1. `scripts/medir.py` reproduce la regla del binario: mismo SQL, mismos parámetros y el mismo total de alertas que `corrup analizar` sobre los mismos meses (comprobable en Windows; aquí se comprueba que grupos y alertas coinciden).
-- [ ] F1-2. El sello (semilla, versiones con su SHA-256, población y huellas de hoja y llave) se publica en un commit **anterior** al de los resultados.
-- [ ] F1-3. Al menos 30 casos revisados por versión, con la precisión y su intervalo.
-- [ ] F1-4. Una prueba en `crates/infra/tests/reglas.rs` falla con la v1 y pasa con la v2: tema tomado del destino, fórmula de trámite, códigos de documento y recibos de servicios públicos no alertan; el caso que sí debe alertar sigue alertando.
-- [ ] F1-5. Total de alertas antes y después, con los mismos meses, y tres casos leídos.
-- [ ] F1-6. La ficha muestra la medida de la versión vigente.
+- [x] F1-1. `scripts/medir.py` reproduce la regla del binario: mismo SQL, mismos parámetros y el mismo total de alertas que `corrup analizar` sobre los mismos meses.
+- [x] F1-2. El sello (semilla, versiones con su SHA-256, población y huellas de hoja y llave) se publica en un commit **anterior** al de los resultados.
+- [x] F1-3. Al menos 30 casos revisados por versión, con la precisión y su intervalo.
+- [x] F1-4. Una prueba en `crates/infra/tests/reglas.rs` falla con la v1 y pasa con la v2: tema tomado del destino, fórmula de trámite, códigos de documento y recibos de servicios públicos no alertan; el caso que sí debe alertar sigue alertando.
+- [x] F1-5. Total de alertas antes y después, con los mismos meses, y tres casos leídos.
+- [x] F1-6. La ficha muestra la medida de la versión vigente.
 
 ### Fuera de alcance
 - **Pedir los requerimientos** a las entidades para confirmar: sería enviar solicitudes, y eso exige aprobación (Constitución III.3).
@@ -103,4 +103,32 @@ Adapta el de muestra sellada y revisión a ciegas en cuatro casillas al método 
 - Se mide si la afirmación de la regla se sostiene con el registro público, no si hubo una irregularidad.
 
 ### Evidencia
-Pendiente: se completa al abrir la muestra.
+**Datos.** Órdenes de CONOSCE de enero de 2024 a noviembre de 2026: 35 archivos, 1 436 271 077 bytes, 10 893 300 órdenes, bajados uno a uno el 2026-12-31 con URL y SHA-256 en el manifiesto local. Las filas de cada Parquet coinciden con las del XLSX; ninguna fecha ni monto vacío. Noviembre de 2026 solo trae 7 826 órdenes: así está publicado hoy.
+
+**F1-1, el instrumento reproduce al binario.** Con esos meses, `medir.py` da **25 369 alertas de la v1, la misma cifra** que `corrup analizar` en [estado](../estado.md) (2026-12-30). La prueba nueva, ejecutada por el binario en GitHub Actions contra la v1, señaló `{20I, 20J, 20K, 20L, 20M, 20N}`, el mismo conjunto que `medir.py` había predicho con esos `INSERT`.
+
+**F1-4, la prueba falla sin el cambio.** [Ejecución 52902000012](https://github.com/JOSETRA44/corrupt/actions/runs/52902000012) (commit `203c70f`, solo la prueba): `fraccionamiento_lee_el_objeto_y_no_el_tramite ... FAILED`, `left: {"PE-RUC-20I", "PE-RUC-20J", "PE-RUC-20K", "PE-RUC-20L", "PE-RUC-20M", "PE-RUC-20N"}`, `right: {"PE-RUC-20N"}`; 11 pasan y 1 falla. [Ejecución 52902673932](https://github.com/JOSETRA44/corrupt/actions/runs/52902673932) (commit `a34c54c`, con la v2): `cargo test --release --workspace --locked` y `cargo clippy … -D warnings` en verde.
+
+**F1-2, sello antes de revisar.** Commit `0f1baf4`, [`fraccionamiento-spec0002-fraccionamiento-1.sello.json`](../muestras/fraccionamiento-spec0002-fraccionamiento-1.sello.json): huellas de hoja, llave y archivos de cada versión. Al abrir, `medir.py abrir` comprobó que la llave coincide con el sello.
+
+**F1-3, medida.** 47 casos distintos revisados (33 los señalan ambas versiones). Resultado sin nombres: [`…resultado.json`](../muestras/fraccionamiento-spec0002-fraccionamiento-1.resultado.json).
+
+| | v1 | v2 |
+|---|---|---|
+| Alertas, 2024-01 a 2026-11 | 25 369 | 23 104 (−8,9 %) |
+| Dato incorrecto | 1 | 1 |
+| Regla mal aplicada | 6 | 1 |
+| Explicación inocente visible | 0 | 0 |
+| Pregunta en pie | 33 | 38 |
+| **Afirmación sostenida (IC95 exacto)** | **33/40 = 82 % (67–93 %)** | **38/40 = 95 % (83–99 %)** |
+| Alerta en la celda de las preguntas en pie de la otra muestra | 37 de 38 | **33 de 33** |
+
+Los intervalos se solapan: con 40 casos por versión, la mejora no se demuestra solo con ellos. La comparación pareada sí es clara: de los 7 errores de la muestra de la v1, la v2 deja de alertar 5 (recibos de luz, «cumplimiento de metas», «suministro y material para el funcionamiento», un informe sin objeto y la fórmula de trámite delante de bienes distintos) y no deja de alertar ninguna de sus 33 preguntas en pie. Si la v2 no distinguiera, cada una de esas 5 caídas sería igual de probable entre aciertos y errores: p = 0,5⁵ ≈ 0,03 (prueba de signos, una cola).
+
+**Decisión, según la regla fijada.** La v2 supera a la v1 (95 % frente a 82 %) y mantiene el 100 % de sus preguntas en pie: **la v2 queda.**
+
+**Lo que sigue fallando en la v2.** (1) Compras por la plataforma de la central de compras («pasajes aéreos plataforma de …»): son derivadas y `descarta` no las ve. (2) Un mismo pedido repetido tres veces con el mismo monto en días seguidos: sin las repeticiones, la suma no pasa el tope. La regla no detecta repeticiones con número distinto.
+
+**F1-5, tres casos leídos** (sin nombres). C014: 32 órdenes de sillas giratorias el mismo día para distintas unidades de una entidad, S/ 120 537 en total; pregunta en pie en ambas versiones. C031: tres recibos de energía eléctrica de la distribuidora; la v1 alerta, la v2 no. C028: ocho órdenes que empiezan con «la presente orden tiene por objeto…» para protección personal, un winche, herramientas, una balanza y señalización de proyectos distintos; la v1 los une como «objeto presente», la v2 no.
+
+**Lo que esta medida no dice.** Revisó un agente, con la hoja ciega y las cajas de arriba, sin requerimientos ni PAC. Las cajas son estrictas: «explicación inocente» exige pacientes identificados o emergencia declarada, y nadie la encontró. Por eso «afirmación sostenida» y «pregunta en pie» coinciden aquí. Un 95 % significa que lo que la regla afirma de las órdenes se sostiene, **no** que haya un 95 % de fraccionamientos. Falta que una persona repita al menos 20 casos para medir el acuerdo, y falta CA-3 completo.

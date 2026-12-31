@@ -23,6 +23,7 @@
 - Sanciones y socios son una foto de **hoy**: lo vencido desaparece. Si no se guarda, la historia se pierde.
 - Las órdenes de un mes siguen cambiando semanas después; por eso se vuelven a bajar hasta 45 días tras el cierre.
 - Hay archivos aún sin conectar en la misma base: postores, miembros de comité, consorcios, inhabilitaciones, penalidades, multas, entidades y `Diccionario.xlsx` con las columnas ([SPEC-0004](specs/SPEC-0004-mas-fuentes.md)).
+- `Diccionario.xlsx` está en la raíz de `reportes/`, pero no da rutas. La página `/buscador/` no lista archivos. No adivines rutas: pide el enlace a quien use el portal.
 
 ## SEACE
 - Los enlaces salen de la tabla `documento`: 1,23 millones en `prod1.seace.gob.pe` y 0,33 millones en `prod4.seace.gob.pe:9000` (contratos y anexos).

@@ -6,7 +6,7 @@ Estado: borrador · 2026-12-30 · Cada bloque tendrá su propia spec al empezar
 Con las fuentes actuales no se ve a los consorcios, a los comités ni a los funcionarios, y todo se limita a compras.
 
 ## Bloque A: lo que CONOSCE ya publica
-Acceso probado con otros archivos del mismo sitio; contenido **sin explorar**.
+Acceso probado con otros archivos del mismo sitio. El diccionario (`reportes/Diccionario.xlsx`, leído el 2026-12-31) describe 23 conjuntos, entre ellos «Listado de ofertantes», «Consorcios adjudicados» (con `RUC_MIEMBRO`, útil para OBS-0002), miembros de comité, nulidades, desiertos, penalidades y arbitrajes. No trae las rutas de descarga: salvo el propio diccionario, el contenido sigue **sin explorar**.
 
 | Archivo | Para qué serviría |
 |---|---|

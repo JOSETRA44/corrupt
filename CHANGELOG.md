@@ -2,6 +2,11 @@
 
 ## [Sin publicar]
 ### Corregido
+- DT-010 (Constitución I.3): recargar un mes del OECE ya no borra la versión anterior. `version_oece` guarda, por cada recarga, las filas que salieron («baja») y las que entraron («alta») en cualquiera de las seis tablas del mes, como JSON, con la fecha y las huellas de la versión anterior y la nueva.
+  - **Diseño:** es el más simple que cumple I.3 sin duplicar la base. La versión anterior se reconstruye exacta (la vigente, sin las altas, con las bajas); copiar la versión entera, o llevar historia por fila como DT-009, habría duplicado los datos del OECE.
+  - **Qué no se guarda:** la primera carga de un mes no anota nada, una recarga sin cambios tampoco, y los archivos crudos se siguen borrando.
+  - **Bases anteriores** solo ganan la tabla; las reglas siguen leyendo la versión vigente.
+  - **Tamaño:** por cada fila corregida se guardan dos filas JSON. Unos 470 bytes por proceso y 220 por ítem con textos típicos (medido con filas inventadas); con el OECE bloqueado aquí no se pudo medir cuánto cambian los meses reales.
 - DT-009: las cargas de sanciones y socios ya no borran la foto anterior sin rastro. `sancion_historia` y `socio_historia` guardan cada fila distinta que publicó la lista y entre qué cargas estuvo (`visto_desde`, `visto_hasta`).
   - **Cómo se usa:** permite saber qué estaba publicado en una fecha (`visto_desde <= T AND (visto_hasta IS NULL OR visto_hasta > T)`) y qué cambió entre dos cargas.
   - **Seguridad de la carga:** cada carga cierra lo que ya no está y abre lo nuevo, en la misma transacción.

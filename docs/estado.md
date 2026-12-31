@@ -37,6 +37,8 @@ Desde DT-001 y DT-017, varios `corrup` a la vez respetan juntos la pausa por sit
 
 Desde DT-009, cada carga de sanciones y socios conserva lo que la lista deja de publicar, con su fecha (`sancion_historia`, `socio_historia`). Las reglas todavía no lo usan.
 
+Desde DT-010, recargar un mes del OECE conserva lo que cambió respecto de la versión anterior (`version_oece`), como pide la Constitución (I.3).
+
 ## Qué sigue, en orden
 SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-12-31): necesita el equipo de la dueña o su navegador. Lo mismo vale para medir cualquier regla salvo `fraccionamiento`: todas leen tablas del OECE. `fraccionamiento` sí corre con solo las órdenes de CONOSCE (DT-003 pagada): `corrup analizar` ya no la marca «no disponible» por falta del OECE. La medida de `monto-crece` v2 está lista para ejecutarse en ese equipo.
 

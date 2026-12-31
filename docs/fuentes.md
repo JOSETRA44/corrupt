@@ -17,6 +17,8 @@
 - Los meses cerrados también cambian: se compara la huella, no la fecha.
 - En la carga de 2024 a 2026 ningún OCID se repite entre meses.
 
+- Cada mes se recarga entero mientras puede cambiar (hasta 45 días después del cierre). Desde DT-010, `version_oece` guarda lo que cambió en cada recarga: las filas que salieron («baja») y las que entraron («alta»), como JSON, con la fecha y las huellas de las dos versiones. La versión anterior es la vigente sin las altas y con las bajas. Los archivos crudos se siguen borrando tras cargarlos.
+
 ## CONOSCE
 - Base: `https://conosce.osce.gob.pe/buscador/assets/67ae6c4a/reportes`. El tramo `67ae6c4a` parece generado por el sitio y puede cambiar. Si todo CONOSCE falla a la vez, búscalo en el portal y usa `CORRUP_CONOSCE`.
 - Los CSV separan con `|`, no usan comillas y vienen en **Windows-1252**, no en UTF-8 ni latin-1.

@@ -30,6 +30,7 @@ cargo clippy --release --workspace --all-targets -- -D warnings
 target\release\corrup estado -f json                            # qué datos hay
 python -I -X utf8 scripts/probar_mcp.py                         # MCP de punta a punta, sin red
 python -I -X utf8 scripts/validar.py                            # muestras para medir reglas
+python -I -X utf8 scripts/medir.py                              # muestras selladas sin el binario (cualquier sistema)
 ```
 
 Usa siempre `--release`: mezclar perfiles duplica el espacio ocupado.

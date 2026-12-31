@@ -14,7 +14,7 @@ La llave se guarda aparte y su SHA-256 queda en la hoja: abrirla antes de revisa
 Solo usa CONOSCE, que no rechaza a programas. Ante un 403, 429 o 503 se detiene y no insiste
 (Constitución IV.2). Los datos quedan fuera del repositorio: contienen nombres (SECURITY.md).
 """
-import array, csv, datetime, hashlib, json, math, mmap, os, re, sys, time, tomllib, urllib.error, urllib.request, zipfile
+import array, csv, datetime, hashlib, json, math, mmap, os, re, shutil, subprocess, sys, time, tomllib, urllib.error, urllib.request, zipfile
 from pathlib import Path
 from xml.etree.ElementTree import iterparse
 
@@ -43,16 +43,37 @@ class Bloqueo(Exception):
 
 # ---------------------------------------------------------------- carga
 
+def bajar_curl(url, destino):
+    """Detrás de algunos proxys, urllib se queda sin respuesta al reanudar y curl no. Misma identidad, mismo ritmo."""
+    for intento in range(6):
+        r = subprocess.run(["curl", "-sS", "-L", "-f", "-C", "-", "-m", "900", "-A", AGENTE, "-o", str(destino),
+                            "-w", "%{http_code}", url], capture_output=True, text=True)
+        codigo = r.stdout.strip()[-3:]
+        if codigo in ("401", "403", "429", "503"):
+            raise Bloqueo(f"{url}: HTTP {codigo}. No se insiste (Constitución IV.2).")
+        if r.returncode == 0 or (codigo == "416" and destino.exists()):
+            return
+        print(f"  corte de red (curl {r.returncode}, HTTP {codigo}); reanudo en {30 * 2 ** min(intento, 2)} s", flush=True)
+        time.sleep(30 * 2 ** min(intento, 2))
+    raise RuntimeError(f"{url}: no se completó tras 6 intentos")
+
+
 def bajar(url, destino):
     """Descarga en flujo; reanuda un corte de red, pero se detiene ante un rechazo."""
-    for intento in range(4):
+    if shutil.which("curl"):
+        return bajar_curl(url, destino)
+    for intento in range(6):
         hecho = destino.stat().st_size if destino.exists() else 0
         pedido = urllib.request.Request(url, headers={"User-Agent": AGENTE, **({"Range": f"bytes={hecho}-"} if hecho else {})})
         try:
-            with urllib.request.urlopen(pedido, timeout=120) as r, open(destino, "ab" if hecho else "wb") as f:
+            with urllib.request.urlopen(pedido, timeout=120) as r:
+                # Si el servidor ignora el rango, empieza de cero: añadir el archivo entero lo corrompería.
+                hecho = hecho if r.status == 206 else 0
+                f = open(destino, "ab" if hecho else "wb")
                 total = hecho + int(r.headers.get("Content-Length", 0))
-                while bloque := r.read(1 << 20):
-                    f.write(bloque)
+                with f:
+                    while bloque := r.read(1 << 20):
+                        f.write(bloque)
             if destino.stat().st_size == total:
                 return
         except urllib.error.HTTPError as e:
@@ -62,9 +83,9 @@ def bajar(url, destino):
                 return
             raise
         except (TimeoutError, ConnectionError, urllib.error.URLError) as e:
-            print(f"  corte de red ({e}); reanudo en 30 s", flush=True)
-        time.sleep(30)
-    raise RuntimeError(f"{url}: no se completó tras 4 intentos")
+            print(f"  corte de red ({e}); reanudo en {30 * 2 ** min(intento, 2)} s", flush=True)
+        time.sleep(30 * 2 ** min(intento, 2))
+    raise RuntimeError(f"{url}: no se completó tras 6 intentos")
 
 
 def texto_celda(c, compartidos):
@@ -304,11 +325,11 @@ def sellar(ident, semilla, n, carpetas):
         _, entidad, sujeto, objeto, tema, mes, tope, cuantas, total, ordenes = casos[k]
         hoja += ["---", f"## {numero[k]}", f"Entidad: {entidad} · Proveedor: {sujeto} · {objeto} · {mes}",
                  f"La regla afirma: {cuantas} órdenes sobre «{tema.lower()}» suman S/ {total:,.2f}; el límite por contrato menor es S/ {tope:,.0f}.", ""]
-        for o in ordenes[:20]:
-            hoja.append(f"- {o['emision']} · S/ {o['monto']:,.2f} · {' '.join((o['descripcion'] or '').split())[:400]}")
-        if len(ordenes) > 20:
-            resto = sorted({' '.join((o['descripcion'] or '').split())[:160] for o in ordenes[20:]})
-            hoja.append(f"- … y {len(ordenes) - 20} más. Descripciones distintas entre ellas ({len(resto)}): " + " | ".join(resto[:12]))
+        for o in ordenes[:12]:
+            hoja.append(f"- {o['emision']} · S/ {o['monto']:,.2f} · {' '.join((o['descripcion'] or '').split())[:250]}")
+        if len(ordenes) > 12:
+            resto = sorted({' '.join((o['descripcion'] or '').split())[:160] for o in ordenes[12:]})
+            hoja.append(f"- … y {len(ordenes) - 12} más. Descripciones distintas entre ellas ({len(resto)}): " + " | ".join(resto[:12]))
         hoja.append("")
     destino.mkdir(parents=True)
     (destino / "hoja.md").write_text("\n".join(hoja), encoding="utf-8")

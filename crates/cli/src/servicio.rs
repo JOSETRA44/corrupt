@@ -333,8 +333,8 @@ mod tests {
             let f = como_el_agente(&q).unwrap_or_else(|e| panic!("el control debía leer el archivo con {q}: {}", e.message));
             assert_eq!(f[0]["clave"], "no-debe-verse");
         }
-        como_el_agente("SELECT 1) t) t; DROP TABLE proceso; SELECT to_json(t)::VARCHAR AS v FROM (SELECT * FROM (SELECT 1")
-            .expect("sin protección, la inyección se ejecuta y devuelve filas");
+        // Lo que importa es el efecto: la llamada puede acabar en error y el DROP ya se habrá ejecutado.
+        let _ = como_el_agente("SELECT 1) t) t; DROP TABLE proceso; SELECT 1 AS v FROM (SELECT * FROM (SELECT 1");
         assert!(sin_proteccion.filas("SELECT count(*) AS n FROM proceso", &[]).is_err(), "el DROP inyectado borró la tabla");
         drop(sin_proteccion);
         let _ = fs::remove_dir_all(&dir);

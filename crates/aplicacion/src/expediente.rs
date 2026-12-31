@@ -39,7 +39,7 @@ pub fn informe_md(x: &Value) -> String {
     let _ = writeln!(s, "- **Método:** {}", t(p, "metodo"));
     let _ = writeln!(s, "- **Valor referencial (S/):** {}", soles(&p["monto_pen"]));
     let _ = writeln!(s, "- **Publicado:** {}", t(p, "publicado"));
-    let _ = writeln!(s, "- **Inscritos / ofertas:** {} / {}", p["inscritos"], p["ofertas"]);
+    let _ = writeln!(s, "- **Inscritos / postores según el OECE:** {} / {}", p["inscritos"], p["ofertas"]);
     let _ = writeln!(s, "- **Código OCID:** `{}`\n", t(p, "ocid"));
 
     let _ = writeln!(s, "## Señales\n");

@@ -4,7 +4,7 @@
 
 CLI y servidor MCP que descargan los datos abiertos de contrataciones del Perú, aplican las mismas reglas a todos y señalan **qué merece investigarse**, con la fuente de cada dato. Para periodistas, ciudadanos y autoridades.
 
-> Una alerta es una pregunta, no una acusación. Las reglas de esta versión son **experimentales**: su precisión aún no se ha medido.
+> Una alerta es una pregunta, no una acusación. Las reglas son **experimentales**: solo dos tienen una primera [muestra revisada](docs/validacion.md), aún insuficiente.
 
 ## Qué puedes preguntarle
 
@@ -79,7 +79,7 @@ No usa claves ni contraseñas.
 | `proveedor-sancionado` | ¿Cómo ganó una empresa inhabilitada en esa fecha? | 5 |
 | `fraccionamiento` | ¿Se dividió una compra para no convocar un concurso? | 4 |
 | `monto-crece` | ¿Qué justificó que el costo final creciera tanto? | 4 |
-| `postor-unico` | ¿Por qué solo una empresa ofertó? | 3 |
+| `postor-unico` | ¿Por qué solo una empresa presentó oferta? | 3 |
 | `concentracion` | ¿Por qué casi siempre gana el mismo proveedor? | 2 |
 | `plazo-corto` | ¿Hubo tiempo suficiente para competir? | 2 |
 | `proveedor-nuevo` | ¿Tenía experiencia una empresa registrada hace tan poco? | 2 |
@@ -107,6 +107,7 @@ corrup expediente no-existe -f json     # sobre de error, código 3
 
 ## Límites que debes conocer
 
+- El OECE suele contar más postores que ofertas hubo: en 20 de 21 procesos revisados. Por eso `postor-unico` pierde casos y `socios-comunes` no prueba que ambas empresas ofertaran ([detalle](docs/observaciones/OBS-0001-ofertas-del-oece-infladas.md)).
 - El OECE no publica las ofertas económicas ni las adendas como datos; solo están en los PDF.
 - Lee PDF sueltos y dentro de ZIP; de RAR y Word solo guarda la copia.
 - Las páginas escaneadas se leen con el OCR en español de Windows, sin enviar nada a la red. Puede equivocarse en nombres y cifras: compruébalos en la copia. En otros sistemas aún no hay OCR.
@@ -116,7 +117,7 @@ corrup expediente no-existe -f json     # sobre de error, código 3
 
 ## Desarrollo
 
-`cargo test --workspace` (sin red). Las normas del proyecto están en [`constitution.md`](constitution.md).
+`cargo test --release --workspace` (sin red). Para continuar el proyecto, seas persona o agente, empieza en [`AGENTS.md`](AGENTS.md): estado, método, decisiones y lo que el código no explica. Las normas están en [`constitution.md`](constitution.md).
 
 ## Licencia
 

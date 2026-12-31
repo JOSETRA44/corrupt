@@ -1,7 +1,11 @@
 # Cambios
 
 ## [Sin publicar]
+### Corregido
+- `postor-unico` y `socios-comunes` (v2) ya no llaman «ofertas» a los postores que cuenta el OECE: en 20 de 21 procesos revisados son más que las ofertas reales. La detección no cambia todavía (OBS-0001).
 ### Añadido
+- Documentación para continuar el proyecto: `AGENTS.md`, método por especificaciones, conocimiento, fuentes, invariantes, observaciones, incidentes y specs.
+- `scripts/validar.py` y `scripts/probar_mcp.py`. Una prueba vigila que la documentación no cite enlaces, pruebas ni reglas inexistentes.
 - OCR local para páginas escaneadas (Windows, hasta 300 por documento), marcadas con `ocr`. Lo ya descargado se relee sin bajarlo.
 - Pruebas en GitHub Actions.
 ### Cambiado

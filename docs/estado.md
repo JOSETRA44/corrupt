@@ -1,0 +1,43 @@
+# Estado y rumbo
+
+Actualizado el 2026-12-30. Si cambias algo de aquí, cambia también la fecha.
+
+## Qué funciona
+
+| Etapa | Estado | Detalle |
+|---|---|---|
+| 1. Bases | hecha | Constitución, capas, pruebas, CI |
+| 2. Datos | hecha | OECE mensual; sanciones, socios y órdenes de CONOSCE |
+| 3. Reglas | **experimentales** | Ocho reglas; ninguna llega a los 30 casos revisados |
+| 4. Documentos | a medias | Lee PDF, ZIP y escaneados. Aún no extrae ofertas, adendas ni firmantes como datos |
+| 5. Agente | hecha | Diez herramientas MCP de solo lectura |
+| 6. Solicitudes de información | a medias | Redacta el borrador; no envía ni sigue el plazo |
+| 7. Ampliación | sin empezar | Congreso, obras, declaraciones juradas, aportes de campaña |
+
+Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 procesos, 10,9 millones de órdenes, 9 802 sanciones y 1,5 millones de vínculos societarios, en 1,5 GB. `corrup analizar` tarda unos 14 s.
+
+| Regla | Alertas | Confianza |
+|---|---|---|
+| `postor-unico` | 1 622 | Lo que señala es cierto (8 de 8), pero se le escapa la mayoría: OBS-0001 |
+| `socios-comunes` | 5 506 | **Dudosa**: no prueba que ambas ofertaran (OBS-0001) |
+| `monto-crece` | 2 220 | La v1 acertó 6 de 8 por completo; la v2 no se ha muestreado |
+| `fraccionamiento` | 25 369 | Sin validar |
+| `plazo-corto` | 3 753 | Sin validar; marca por diseño a los más rápidos de cada grupo |
+| `proveedor-nuevo` | 2 115 | Sin validar; usa un sustituto de la fecha de creación |
+| `concentracion` | 19 | Sin validar |
+| `proveedor-sancionado` | 18 | Sin validar; solo ve sanciones vigentes hoy |
+
+## Qué sigue, en orden
+1. [SPEC-0001](specs/SPEC-0001-ofertas-reales.md): contar ofertas reales con los reportes del SEACE. Corrige dos reglas y abre la puerta a comparar precios.
+2. [SPEC-0002](specs/SPEC-0002-validar-reglas.md): medir la precisión de cada regla, empezando por `fraccionamiento`.
+3. [SPEC-0003](specs/SPEC-0003-seguimiento-de-solicitudes.md): enviar solicitudes con aprobación y seguir su plazo.
+4. [SPEC-0004](specs/SPEC-0004-mas-fuentes.md): más fuentes, de compras y de otros dominios.
+
+## Rumbo abierto
+Ideas sin spec. No son compromisos ni un límite; cuando una se retome, se escribe su spec.
+- **Reglas:** buena pro por encima de la cuantía (vista al revisar un caso); ofertas perdedoras casi idénticas; ganadores que se turnan; requisitos copiados de una sola marca.
+- **Relaciones:** red de empresas, representantes, integrantes de consorcio y comités a lo largo del tiempo.
+- **Poderes:** votaciones, viajes y contratación de personal del Congreso; declaraciones juradas; aportes de campaña.
+- **Obras:** avance físico frente a pagos, y ampliaciones de plazo.
+- **Uso:** portal público, avisos periódicos por región o entidad, Linux y macOS.
+- **Método:** buscar la metodología publicada de los índices de la Contraloría. Se buscó una vez y no apareció el detalle.

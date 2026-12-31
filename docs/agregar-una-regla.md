@@ -8,5 +8,9 @@ No hace falta tocar Rust. Crea dos archivos con el mismo nombre en `reglas/`, o 
 
 Los umbrales van en `[parametros]` y se usan como `{{nombre}}`. `detalle` es una frase con las cifras exactas.
 
-Luego añade en `crates/infra/tests/reglas.rs` un caso que deba alertar y otro que no, y ejecuta `corrup analizar`.
+Las reglas de `reglas/` van dentro del binario: recompila antes de `corrup analizar`. Con `--reglas-propias` no hace falta.
+
+Luego añade en `crates/infra/tests/reglas.rs` un caso que deba alertar y otro que no, y nómbrala en el README.
+
+Antes de fiarte de una columna, mira qué significa en el [ADR 0002](adr/0002-significado-de-los-datos.md) y qué trampas tiene en [conocimiento](conocimiento.md). `detalle` afirma algo sobre una empresa: escribe solo lo que el dato prueba. Si cambias lo que detecta o afirma, sube `version`.
 Toda regla nace `experimental`; pasa a `validada` cuando se mide su precisión sobre casos revisados a mano.

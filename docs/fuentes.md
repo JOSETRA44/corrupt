@@ -1,0 +1,42 @@
+# Fuentes
+
+«Conectada» significa que `corrup sync` la carga. Comprobado entre el 2026-12-28 y el 2026-12-30.
+
+| Fuente | Estado | Formato | Acceso |
+|---|---|---|---|
+| OECE, contrataciones abiertas | conectada | ZIP con JSON OCDS por mes, ~27 MB | Rechaza el identificador por defecto de herramientas como curl y también a GitHub Actions |
+| CONOSCE: sanciones | conectada | CSV | Sin restricciones, también desde la nube |
+| CONOSCE: conformación jurídica (socios) | conectada | CSV, ~230 MB | Igual |
+| CONOSCE: órdenes de compra | conectada | XLSX por mes | Igual |
+| SEACE: documentos | a pedido | PDF, ZIP, RAR, DOCX | Rechaza ráfagas: ver [incidente](incidentes/2026-12-30-seace-rechaza-descargas.md) |
+| SUNAT: consulta RUC | **bloqueada** | web | HTTP 403 a programas. No se elude |
+
+## OECE
+- Base: `https://contratacionesabiertas.oece.gob.pe/api/v1/file/seace_v3/{json|sha}/AAAA/MM/`.
+- La huella oficial es del **JSON interior**, no del ZIP.
+- Los meses cerrados también cambian: se compara la huella, no la fecha.
+- En la carga de 2024 a 2026 ningún OCID se repite entre meses.
+
+## CONOSCE
+- Base: `https://conosce.osce.gob.pe/buscador/assets/67ae6c4a/reportes`. El tramo `67ae6c4a` parece generado por el sitio y puede cambiar. Si todo CONOSCE falla a la vez, búscalo en el portal y usa `CORRUP_CONOSCE`.
+- Los CSV separan con `|`, no usan comillas y vienen en **Windows-1252**, no en UTF-8 ni latin-1.
+- Sanciones y socios son una foto de **hoy**: lo vencido desaparece. Si no se guarda, la historia se pierde.
+- Las órdenes de un mes siguen cambiando semanas después; por eso se vuelven a bajar hasta 45 días tras el cierre.
+- Hay archivos aún sin conectar en la misma base: postores, miembros de comité, consorcios, inhabilitaciones, penalidades, multas, entidades y `Diccionario.xlsx` con las columnas ([SPEC-0004](specs/SPEC-0004-mas-fuentes.md)).
+
+## SEACE
+- Los enlaces salen de la tabla `documento`: 1,23 millones en `prod1.seace.gob.pe` y 0,33 millones en `prod4.seace.gob.pe:9000` (contratos y anexos).
+- Títulos útiles, con cuántos ZIP o PDF hay de cada uno:
+
+| Título | Cantidad | Contiene |
+|---|---|---|
+| Documentos de Presentación de Propuestas | 176 185 | Reporte del sistema: RUC, nombre, fecha y hora de **cada oferta** |
+| Documentos de Calificación y Evaluación | 138 205 | Cuadros y reportes: admitidos, descalificados, puntaje, precio |
+| Documentos de Otorgamiento de Buena Pro | 216 908 | Acta y reporte, con los **integrantes del consorcio** ganador |
+| Archivos del contrato | 210 025 | El contrato, a menudo escaneado |
+| Archivos del adicional, de la ampliación, del complementario | ~44 000 | Lo que explica un monto que crece |
+
+- También hay RAR y DOCX (unas 63 000 bases): se guardan, pero no se leen.
+
+## Lo que ninguna fuente publica como dato
+Precio de las ofertas perdedoras, adendas, firmantes, fecha de creación de la empresa y sanciones ya cumplidas.

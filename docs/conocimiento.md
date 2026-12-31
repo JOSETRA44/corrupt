@@ -1,0 +1,38 @@
+# Lo que no se deduce del código
+
+Cada punto costó una medición o un fallo. Los significados de campos del OECE están en el [ADR 0002](adr/0002-significado-de-los-datos.md) y lo propio de cada fuente en [fuentes](fuentes.md).
+
+## Las compras peruanas
+- Un **proceso** (OCID) puede reunir **varias convocatorias**: si la primera queda desierta, la segunda sigue en el mismo OCID y las listas se mezclan.
+- Los **contratos menores** (hasta 8 UIT) no exigen concurso. La UIT cambia cada año: 5 150 (2024), 5 350 (2025), 5 500 (2026). **Cada enero hay que añadir la nueva** en `reglas/fraccionamiento.toml` y en su SQL: sin ella la regla calla, no falla ([DT-011](deuda-tecnica.md)).
+- La Ley 32069 rige desde el **22 de abril de 2025**. A lo anterior se le aplica la ley previa, con otros topes.
+- Llegar **justo al 25 %** de adicional es legal y muy frecuente. Una regla que avise ahí genera ruido.
+- El monto final puede sumar adicionales y **contratación complementaria**, que tiene su propio límite.
+- Muchas órdenes que derivan de un concurso están registradas con el tipo equivocado, como si no lo hubiera. Por eso `fraccionamiento` descarta por texto (`descarta`) y no solo por tipo.
+- La **misma orden** puede aparecer repetida con otro estado.
+- Los pagos mensuales de locación a personas naturales parecen fraccionamiento y no lo son.
+- Razones inocentes habituales de una sola oferta: mantenimiento de una marca concreta, telefonía, seguros y segundas convocatorias.
+- El código de un **consorcio** suele no ser un RUC. No se puede cruzar con socios ni sanciones; sus integrantes están en los documentos ([OBS-0002](observaciones/OBS-0002-consorcios-invisibles.md)).
+
+## Los documentos
+- Las **actas** casi siempre vienen en ZIP; los **contratos**, a menudo como imágenes escaneadas.
+- En los ZIP del SEACE hay dos clases de PDF: el **acta** que redacta la entidad (formato libre, a veces escaneada) y el **reporte** que genera el sistema (formato fijo, texto limpio). Para extraer datos, usa el reporte.
+- En esos reportes el texto sale pegado y desordenado: `18:20486751151` es una hora seguida de un RUC. Exigir un espacio antes del RUC pierde postores.
+- El OCR acierta en párrafos y falla en tablas, sellos y firmas. Un RUC leído por OCR se valida con su dígito verificador antes de usarlo.
+- Las firmas digitales visibles incluyen DNI. No los guardes ni los muestres.
+
+## DuckDB 2.0
+- La sintaxis de lambda es `lambda x: …`; la flecha `->` está retirada.
+- Los filtros de texto se adelantan y se aplican a **todas** las filas aunque los escribas después. Con 10,9 millones de órdenes agota la memoria: corta con una CTE `MATERIALIZED`.
+- En los cruces, empieza por la tabla que deja pocas filas. `socios-comunes` y `fraccionamiento` agotaron la memoria hasta cambiar el orden.
+- **Un solo proceso escribe.** Mientras corre `sync` o `analizar`, nadie más abre la base.
+- Los límites (2 GB de memoria, 1 GB de disco temporal) son a propósito: si una consulta los supera, reescríbela; no los subas.
+
+## Compilar y ejecutar
+- DuckDB y PDFium son DLL ya compiladas en `vendor/` (compilarlas tardaba demasiado). `build.rs` las copia junto al ejecutable **solo si cambiaron**, porque Windows no deja reemplazar una DLL en uso.
+- Si el servidor MCP está abierto en un cliente, el `.exe` queda bloqueado y la compilación falla al final. Ciérralo antes.
+- El OCR usa el de Windows (`Windows.Media.Ocr`) y necesita el paquete de **español**. En GitHub Actions no está, así que las pruebas de imagen usan inglés.
+- Las fichas de documentos llevan un número de versión (`LECTOR` en `documentos.rs`). Súbelo si mejoras la lectura: lo guardado se relee de la copia local, sin red.
+
+## Dónde vive cada cosa fuera del repositorio
+En `%LOCALAPPDATA%\corrup` (o `CORRUP_HOME`): `corrup.duckdb`, `documentos/` (original y ficha JSON, con el SHA-256 de la URL como nombre) y `fuentes/` (temporal: se vacía tras cargar). Todo se puede volver a generar, **menos los documentos que el SEACE retire**: esa copia es evidencia.

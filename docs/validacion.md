@@ -1,5 +1,7 @@
 # Validación de reglas
 
+Criterios y avance: [SPEC-0002](specs/SPEC-0002-validar-reglas.md). Muestras nuevas: `python -I -X utf8 scripts/validar.py regla <id> 30`.
+
 Una regla pasa a `validada` cuando se mide su precisión sobre una muestra al azar revisada a mano. Ninguna lo está todavía: hacen falta al menos 30 casos por regla.
 Cada fila dice qué afirmó la regla y qué dicen los documentos oficiales. No califica la conducta de nadie.
 
@@ -16,7 +18,7 @@ Se mide si **el dato** es cierto, no si hubo una irregularidad. Con ocho casos e
 
 | Regla | Dato confirmado | Qué se aprendió |
 |---|---|---|
-| postor-unico | 8 de 8 | Las actas muestran un solo postor. Hay explicaciones habituales: mantenimiento de una marca concreta, telefonía móvil, seguros y segundas convocatorias tras quedar desierta la primera. |
+| postor-unico | 8 de 8 | Las actas muestran un solo postor. Mide lo que señala, no lo que se le escapa, que es mucho: [OBS-0001](observaciones/OBS-0001-ofertas-del-oece-infladas.md). Hay explicaciones habituales: mantenimiento de una marca concreta, telefonía móvil, seguros y segundas convocatorias tras quedar desierta la primera. |
 | monto-crece (v1) | 6 de 8 completos, 2 en parte | En los 2 parciales se halló el adicional, pero no todas las contrataciones complementarias que completan la suma. 5 de 8 llegaban justo al 25 % permitido: por eso la v2 solo avisa si se supera. Falta repetir la muestra con la v2. |
 
 Casos de postor-unico: `2025-80751-1`, `2024-10502-93`, `2025-1303-2`, `1157638`, `1228787`, `1207355`, `2024-10247-616`, `1212716`.

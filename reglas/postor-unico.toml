@@ -1,5 +1,5 @@
 id = "postor-unico"
-version = 1
+version = 2
 titulo = "Una sola oferta en un proceso competitivo"
 pregunta = "¿Por qué solo una empresa presentó oferta?"
 madurez = "experimental"
@@ -15,6 +15,9 @@ como_verificar = [
   "Revisar el pliego de consultas: ¿alguien objetó los requisitos?",
   "Comparar con compras similares de otras entidades.",
 ]
-limites = ["El número de ofertas es el que informa el OECE; en procesos con varios ítems es el total del proceso, y si hubo varias convocatorias, el de la última."]
+limites = [
+  "Se le escapan muchos casos: el OECE suele contar más postores que ofertas hay en el reporte del SEACE (20 de 21 procesos revisados; en 12 hubo una sola oferta y la regla no avisó).",
+  "En procesos con varios ítems el número es el total del proceso, y si hubo varias convocatorias, el de la última.",
+]
 [parametros]
 metodos = "^(Licitación|Concurso|Subasta|Adjudicación Simplificada)"

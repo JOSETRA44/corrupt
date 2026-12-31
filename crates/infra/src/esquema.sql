@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS proceso (
 CREATE TABLE IF NOT EXISTS item (
   mes VARCHAR, ocid VARCHAR, descripcion VARCHAR, cubso VARCHAR, unspsc VARCHAR,
   cantidad DOUBLE, unidad VARCHAR, monto DOUBLE, moneda VARCHAR, estado VARCHAR);
--- Solo quienes ofertaron: el OECE anonimiza a los inscritos que no presentaron oferta.
+-- Empresas que el OECE identifica. NO equivale a «quienes ofertaron»: ver docs/observaciones/OBS-0001.
 CREATE TABLE IF NOT EXISTS postor (mes VARCHAR, ocid VARCHAR, proveedor_id VARCHAR, proveedor VARCHAR);
 CREATE TABLE IF NOT EXISTS adjudicacion (
   mes VARCHAR, ocid VARCHAR, adjudicacion_id VARCHAR, proveedor_id VARCHAR, proveedor VARCHAR,

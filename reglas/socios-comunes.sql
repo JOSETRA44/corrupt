@@ -24,8 +24,8 @@ SELECT v.ocid, p.entidad_id, p.entidad, v.id1 || '+' || v.id2 AS sujeto_id, v.n1
        v.personas::DOUBLE AS valor, 0.0 AS referencia,
        concat('Comparten ', v.personas, ' persona(s) (', v.roles, '). ',
               CASE WHEN v.gano THEN 'Una de ellas ganó' ELSE 'Ninguna figura como ganadora' END,
-              ' entre ', p.ofertas, ' ofertas.') AS detalle,
+              ' entre ', p.ofertas, ' postores según el OECE. Falta confirmar en el reporte del SEACE que ambas ofertaron.') AS detalle,
        p.monto_pen AS monto, p.publicado AS fecha
 FROM caso v JOIN proceso p USING (ocid) JOIN empresas e USING (ocid)
--- Si hay más empresas que ofertas, la lista mezcla convocatorias y no prueba que coincidieran.
+-- Si hay más empresas que postores declarados, la lista mezcla convocatorias y no prueba que coincidieran.
 WHERE e.identificadas = p.ofertas AND (v.gano OR p.ofertas <= {{pocas_ofertas}})

@@ -27,6 +27,8 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 | `concentracion` | 19 | Sin validar |
 | `proveedor-sancionado` | 18 | Sin validar; solo ve sanciones vigentes hoy |
 
+`fraccionamiento` conoce la UIT de 2027 (DS 325-2026-EF). Ante un año sin UIT falla y lo nombra, en vez de callar (DT-011).
+
 Desde DT-012 cada alerta tiene su propio `id` (incluye el detalle). `corrup alertas` ya no junta en una fila dos alertas de `fraccionamiento` del mismo par y fecha. Los `id` cambiaron respecto de los de antes del 2026-12-31.
 
 ## Qué sigue, en orden

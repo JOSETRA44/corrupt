@@ -4,7 +4,7 @@ Cada punto costó una medición o un fallo. Los significados de campos del OECE 
 
 ## Las compras peruanas
 - Un **proceso** (OCID) puede reunir **varias convocatorias**: si la primera queda desierta, la segunda sigue en el mismo OCID y las listas se mezclan.
-- Los **contratos menores** (hasta 8 UIT) no exigen concurso. La UIT cambia cada año: 5 150 (2024), 5 350 (2025), 5 500 (2026). **Cada enero hay que añadir la nueva** en `reglas/fraccionamiento.toml` y en su SQL: sin ella la regla calla, no falla ([DT-011](deuda-tecnica.md)).
+- Los **contratos menores** (hasta 8 UIT) no exigen concurso. La UIT cambia cada año: 5 150 (2024), 5 350 (2025), 5 500 (2026) y 5 700 (2027, DS 325-2026-EF). **Cada diciembre o enero hay que añadir la del año nuevo** en `reglas/fraccionamiento.toml` y en su SQL, citando el decreto. Sin ella, la regla falla con un error que nombra el año, en vez de quedarse callada (DT-011 pagada).
 - La Ley 32069 rige desde el **22 de abril de 2025**. A lo anterior se le aplica la ley previa, con otros topes.
 - Llegar **justo al 25 %** de adicional es legal y muy frecuente. Una regla que avise ahí genera ruido.
 - El monto final puede sumar adicionales y **contratación complementaria**, que tiene su propio límite.

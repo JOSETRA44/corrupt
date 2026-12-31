@@ -3,8 +3,12 @@
 WITH base AS NOT MATERIALIZED (
   SELECT entidad_ruc, entidad, proveedor_ruc, proveedor, objeto, numero, descripcion, monto, emision,
          date_trunc('month', emision) AS periodo,
-         {{uit_por_contrato}} * CASE year(emision) WHEN 2024 THEN {{uit_2024}} WHEN 2025 THEN {{uit_2025}}
-                                                   WHEN 2026 THEN {{uit_2026}} END AS tope
+         -- Un año sin UIT no es «sin alerta»: la regla falla y dice qué falta (DT-011).
+         -- Sin fecha no hay mes ni año: la orden queda fuera, como antes.
+         {{uit_por_contrato}} * CASE WHEN emision IS NULL THEN NULL ELSE CASE year(emision) WHEN 2024 THEN {{uit_2024}} WHEN 2025 THEN {{uit_2025}}
+                                                   WHEN 2026 THEN {{uit_2026}} WHEN 2027 THEN {{uit_2027}}
+           ELSE error(concat('fraccionamiento: falta la UIT de ', year(emision), '. Añade uit_', year(emision),
+                             ' en reglas/fraccionamiento.toml y su caso en fraccionamiento.sql, citando el decreto supremo.')) END END AS tope
   FROM orden
   WHERE tipo LIKE 'Contrataciones hasta 8 UIT%' AND estado <> 'Anulada' AND moneda = 'Nuevos Soles'
     AND (objeto = 'BIENES' OR proveedor_ruc LIKE '20%')
@@ -30,8 +34,10 @@ WITH base AS NOT MATERIALIZED (
 SELECT NULL::VARCHAR AS ocid, 'PE-RUC-' || entidad_ruc AS entidad_id, any_value(entidad) AS entidad,
        'PE-RUC-' || proveedor_ruc AS sujeto_id, any_value(proveedor) AS sujeto,
        sum(monto) AS valor, any_value(tope)::DOUBLE AS referencia,
+       -- La suma del detalle es exacta: la de coma flotante varía en el último bit entre corridas y, al redondear
+       -- justo en medio céntimo, cambiaba el texto y con él el id (DT-012).
        concat(count(*), ' órdenes sobre «', lower(tema), '» en ', strftime(periodo, '%m/%Y'), ' suman S/ ',
-              printf('%.2f', sum(monto)), '; el límite por contrato menor es S/ ', any_value(tope), '. Órdenes: ',
+              printf('%.2f', sum(monto::DECIMAL(38, 6))), '; el límite por contrato menor es S/ ', any_value(tope), '. Órdenes: ',
               array_to_string(list_slice(list(numero ORDER BY monto DESC, numero), 1, 5), ', '), '.') AS detalle,
        sum(monto) AS monto, max(emision) AS fecha
 FROM con_tema WHERE tema <> ''

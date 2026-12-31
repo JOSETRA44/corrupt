@@ -18,7 +18,7 @@ Reglas que se cumplen siempre. Las que tienen prueba se vigilan solas con `cargo
 | INV-12 | Toda herramienta MCP se declara de solo lectura | `toda_herramienta_se_explica_y_es_de_solo_lectura` |
 | INV-13 | Un RUC se valida con su dígito verificador | `rechaza_digito_errado_longitud_y_codigos_de_consorcio` |
 | INV-14 | Los enlaces, pruebas y reglas que cita la documentación existen | `los_enlaces_llevan_a_un_archivo`, `las_pruebas_citadas_existen`, `el_readme_nombra_todas_las_reglas` |
-| INV-20 | El SQL del agente no escribe, no lee archivos ni el entorno, no adjunta bases, no carga extensiones ni cambia su configuración | `el_sql_del_agente_no_escribe_ni_lee_archivos` (31 intentos por la vía real), `la_conexion_de_lectura_rechaza_escribir_leer_archivos_y_extensiones` (sentencias crudas), `sin_las_protecciones_los_ataques_si_funcionan` (control) |
+| INV-20 | El SQL del agente no escribe, no lee archivos ni el entorno, no adjunta bases, no carga extensiones ni cambia su configuración | `el_sql_del_agente_no_escribe_ni_lee_archivos` (31 intentos por la vía real; solo pasa un SELECT), `la_conexion_de_lectura_rechaza_escribir_leer_archivos_y_extensiones` (sentencias crudas), `sin_las_protecciones_los_ataques_si_funcionan` (control) |
 | INV-15 | Mismos datos, mismo `id`: el orden de las filas no cambia ninguna alerta, y dos alertas no comparten `id` | `el_id_distingue_alertas_del_mismo_par_y_fecha`, `el_id_no_depende_del_orden_de_los_datos` |
 
 ## Sin prueba automática

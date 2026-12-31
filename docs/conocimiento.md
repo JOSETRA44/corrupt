@@ -31,6 +31,7 @@ Cada punto costó una medición o un fallo. Los significados de campos del OECE 
 - En los cruces, empieza por la tabla que deja pocas filas. `socios-comunes` y `fraccionamiento` agotaron la memoria hasta cambiar el orden.
 - **Un solo proceso escribe.** Mientras corre `sync` o `analizar`, nadie más abre la base.
 - Los límites (2 GB de memoria, 1 GB de disco temporal) son a propósito: si una consulta los supera, reescríbela; no los subas.
+- **Una llamada ejecuta todas sus sentencias**, aunque se prepare: `SELECT 1) t; DROP …; SELECT (…` cuela un `DROP` dentro de cualquier envoltorio `SELECT * FROM (…)`. Por eso `corrup_sql` pasa antes la consulta por `json_serialize_sql` y exige un único SELECT. La conexión de solo lectura no basta: deja crear objetos temporales.
 - Lo que va al detalle o al sujeto de una alerta entra en su `id`, así que debe salir igual en cada corrida. `any_value` y `arg_max` con empate se quedan con la fila que llegó primero. Desempata con una clave compuesta, como `arg_max(proveedor_id, (monto, proveedor_id))`, o usa `min`. Una suma `DOUBLE` cambia con el orden de los hilos y, al imprimirse, puede saltar un céntimo: si la muestras, suma en `DECIMAL(38, 6)`. Una regla nueva entra en `el_id_no_depende_del_orden_de_los_datos` con sus empates (DT-012, DT-013).
 
 ## Compilar y ejecutar

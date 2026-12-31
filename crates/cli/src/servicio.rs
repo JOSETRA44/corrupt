@@ -173,9 +173,21 @@ impl Servicio {
         Ok(solicitud_md(&self.expediente(id)?, &DatosSolicitud { documentos }))
     }
 
+    /// INV-20: DuckDB ejecuta todas las sentencias de una llamada, así que una consulta que cierre el paréntesis del
+    /// envoltorio colaría otras. Antes de ejecutar, el propio parser de DuckDB debe ver un único SELECT completo.
     pub fn sql(&self, consulta: &str, limite: u32) -> Resultado<Vec<Fila>> {
         let c = consulta.trim().trim_end_matches(';');
-        self.db()?.filas(&format!("SELECT * FROM (\n{c}\n) LIMIT {}", limite.clamp(1, 10_000)), &[])
+        let envuelta = format!("SELECT * FROM (\n{c}\n) LIMIT {}", limite.clamp(1, 10_000));
+        let a = self.db()?;
+        let arbol = a.filas("SELECT json_serialize_sql(?::VARCHAR) AS j", &[envuelta.as_str()])?;
+        let j = arbol.first().map(|f| &f["j"]);
+        let una = j.is_some_and(|j| j["error"] == false && j["statements"].as_array().is_some_and(|s| s.len() == 1));
+        if !una {
+            let motivo = j.and_then(|j| j["error_message"].as_str()).unwrap_or("hay más de una sentencia");
+            return Err(Falla::new(Codigo::Usage, format!("solo se admite una consulta SELECT: {motivo}"),
+                "Escribe un único SELECT, sin «;» entre sentencias. Para pivotar usa SELECT … FROM tabla PIVOT (…)."));
+        }
+        a.filas(&envuelta, &[])
     }
 }
 
@@ -245,6 +257,11 @@ mod tests {
         let s = Servicio { rutas, reglas_propias: None };
 
         assert_eq!(s.sql("SELECT count(*) AS n FROM proceso", 10).unwrap()[0]["n"], 1, "una consulta de lectura debe funcionar");
+        for q in ["WITH a AS MATERIALIZED (SELECT ocid FROM proceso) SELECT * FROM a;", "FROM proceso SELECT ocid -- comentario",
+            "SELECT ocid, row_number() OVER (PARTITION BY entidad_id ORDER BY publicado) r FROM proceso QUALIFY r = 1",
+            "SELECT * FROM proceso PIVOT (count(*) FOR categoria IN ('goods', 'works'))", "SELECT 'a;b)' AS t UNION ALL SELECT '('"] {
+            assert!(s.sql(q, 10).is_ok_and(|f| !f.is_empty()), "una consulta legítima debe funcionar: {q}");
+        }
 
         // Cierra los dos paréntesis que envuelven la consulta, mete otra sentencia y termina en una que devuelve texto,
         // como espera `filas`: si se rechaza, es por la protección y no por el tipo del resultado.

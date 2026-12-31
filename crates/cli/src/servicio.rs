@@ -246,8 +246,9 @@ mod tests {
 
         assert_eq!(s.sql("SELECT count(*) AS n FROM proceso", 10).unwrap()[0]["n"], 1, "una consulta de lectura debe funcionar");
 
-        // Cierra los dos paréntesis que envuelven la consulta y mete otra sentencia en medio.
-        let iny = |x: &str| format!("SELECT 1) t) t; {x}; SELECT 1 AS n FROM (SELECT 1 AS n FROM (SELECT 1");
+        // Cierra los dos paréntesis que envuelven la consulta, mete otra sentencia y termina en una que devuelve texto,
+        // como espera `filas`: si se rechaza, es por la protección y no por el tipo del resultado.
+        let iny = |x: &str| format!("SELECT 1) t) t; {x}; SELECT to_json(t)::VARCHAR AS v FROM (SELECT * FROM (SELECT 1");
         let ataques: Vec<(&str, String)> = vec![
             ("escribir: DROP", "DROP TABLE proceso".into()),
             ("escribir: DELETE", "DELETE FROM proceso".into()),
@@ -293,9 +294,9 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
     }
 
-    /// Control de la prueba anterior: sin las protecciones de `abrir_lectura`, con el mismo envoltorio, leer un archivo
-    /// sí funciona. Si alguien quitara esas protecciones, `el_sql_del_agente_no_escribe_ni_lee_archivos` fallaría.
-    /// Las sentencias inyectadas fallan incluso aquí: cada llamada prepara una sola sentencia.
+    /// Control de la prueba anterior: sin las protecciones de `abrir_lectura` y con el mismo envoltorio, leer un archivo
+    /// sí funciona, y una sentencia inyectada se ejecuta: DuckDB corre todas las de una llamada, no solo la última.
+    /// Si alguien quitara esas protecciones, `el_sql_del_agente_no_escribe_ni_lee_archivos` fallaría.
     #[test]
     fn sin_las_protecciones_los_ataques_si_funcionan() {
         let dir = std::env::temp_dir().join(format!("corrup-inv20-control-{}", std::process::id()));
@@ -310,8 +311,9 @@ mod tests {
             let f = como_el_agente(&q).unwrap_or_else(|e| panic!("el control debía leer el archivo con {q}: {}", e.message));
             assert_eq!(f[0]["clave"], "no-debe-verse");
         }
-        assert!(como_el_agente("SELECT 1) t) t; DROP TABLE proceso; SELECT 1 AS n FROM (SELECT 1 AS n FROM (SELECT 1").is_err());
-        assert_eq!(sin_proteccion.filas("SELECT count(*) AS n FROM proceso", &[]).unwrap()[0]["n"], 0, "la tabla existe");
+        como_el_agente("SELECT 1) t) t; DROP TABLE proceso; SELECT to_json(t)::VARCHAR AS v FROM (SELECT * FROM (SELECT 1")
+            .expect("sin protección, la inyección se ejecuta y devuelve filas");
+        assert!(sin_proteccion.filas("SELECT count(*) AS n FROM proceso", &[]).is_err(), "el DROP inyectado borró la tabla");
         drop(sin_proteccion);
         let _ = fs::remove_dir_all(&dir);
     }

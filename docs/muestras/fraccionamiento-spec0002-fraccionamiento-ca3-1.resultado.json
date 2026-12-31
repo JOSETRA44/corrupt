@@ -1,0 +1,419 @@
+{
+ "sello": {
+  "regla": "fraccionamiento",
+  "semilla": "spec0002-fraccionamiento-ca3-1",
+  "controles": 40,
+  "señuelos": 10,
+  "universo_sin_alerta": 23344,
+  "celdas_con_alerta_de_la_ultima": 9546,
+  "precision_referencia": 0.95,
+  "mitad": "prueba: substr(md5('corrup-particion|' || entidad_id || '|' || sujeto_id || '|' || strftime(periodo, '%m/%Y')), 1, 1) >= '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "excluidas_por_revisadas": 47,
+  "versiones": {
+   "v1": {
+    "sha256": "3843301482789aa7ca40ae4e62b94376a835b73897f7ce1fa82ecf98d9924eca"
+   },
+   "v2": {
+    "sha256": "354e97c3570e4eba7e8bb10c66a7365fed35c74ac8b166a5ed46cb59c96a2ef7"
+   }
+  },
+  "sha256_hoja": "67e1ce5819295fad9a3431766a4aa3d08ffd23f38b45aa46e47d2c555ad6198a",
+  "sha256_llave": "acc1122e2cf2dc041ba2dd6d958004624fde1bab1b26e13e8d2cf5bebf63daed",
+  "sellado": "2026-12-31T05:56:57+00:00"
+ },
+ "tipos": {
+  "control": {
+   "n": 40,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 26,
+    "explicación inocente": 0,
+    "pregunta en pie": 14
+   },
+   "pregunta_en_pie": [
+    14,
+    40,
+    0.206,
+    0.517
+   ]
+  },
+  "señuelo": {
+   "n": 10,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 2,
+    "explicación inocente": 2,
+    "pregunta en pie": 6
+   },
+   "pregunta_en_pie": [
+    6,
+    10,
+    0.262,
+    0.878
+   ]
+  }
+ },
+ "casos": [
+  {
+   "caso": "K001",
+   "clave": "b7490bb422",
+   "tipo": "señuelo",
+   "caja": 3,
+   "nota": "seis traslados por emergencia a distintos destinos el mismo día; emergencia declarada"
+  },
+  {
+   "caso": "K002",
+   "clave": "ba8713a004",
+   "tipo": "señuelo",
+   "caja": 2,
+   "nota": "pagos de adquisiciones anteriores en cumplimiento de otros documentos; no son compras nuevas"
+  },
+  {
+   "caso": "K003",
+   "clave": "7c5bc77d13",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "servicios distintos; solo dos del mismo local"
+  },
+  {
+   "caso": "K004",
+   "clave": "e3a6ddf63d",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos; ningún grupo de tres supera el tope"
+  },
+  {
+   "caso": "K005",
+   "clave": "fad586b92b",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "útiles de oficina para muchas unidades suman menos que el tope; solo con formatos impresos lo superaría"
+  },
+  {
+   "caso": "K006",
+   "clave": "4770bf81ac",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "vestuario en cinco órdenes supera el tope con una cerca del límite; la regla lo parte en temas distintos"
+  },
+  {
+   "caso": "K007",
+   "clave": "3bb2974357",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "dispositivos médicos distintos"
+  },
+  {
+   "caso": "K008",
+   "clave": "9939e22221",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes para obras con dos códigos distintos; solo dos órdenes citan la misma obra"
+  },
+  {
+   "caso": "K009",
+   "clave": "9f34b40405",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "tres analgésicos opioides el mismo día suman más del doble del tope; proveedor estatal posiblemente único no visible como explicación"
+  },
+  {
+   "caso": "K010",
+   "clave": "497cc76a45",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "servicios distintos; las dos capacitaciones no llegan al tope"
+  },
+  {
+   "caso": "K011",
+   "clave": "0f55849f3c",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "incentivos y bebidas; ningún grupo de tres de lo mismo"
+  },
+  {
+   "caso": "K012",
+   "clave": "4d5d06353f",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "señales y reductores de velocidad son servicios distintos; solo dos de señales"
+  },
+  {
+   "caso": "K013",
+   "clave": "ccb4fb7a91",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos"
+  },
+  {
+   "caso": "K014",
+   "clave": "052715723b",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "dos órdenes idénticas de bolsas de residuos superan el tope pero son dos; el resto son bienes distintos"
+  },
+  {
+   "caso": "K015",
+   "clave": "089eecb447",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "alquileres distintos; solo dos citan la misma feria"
+  },
+  {
+   "caso": "K016",
+   "clave": "748258c254",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "compras que citan contratos previos"
+  },
+  {
+   "caso": "K017",
+   "clave": "84780d50b4",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos"
+  },
+  {
+   "caso": "K018",
+   "clave": "5a57a3b438",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "nueve órdenes de equipos de protección personal en el mes suman mucho más que el tope; la regla las parte por singular y plural y por sinónimos"
+  },
+  {
+   "caso": "K019",
+   "clave": "eb318dc677",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "tres órdenes de bienes impresos superan el tope"
+  },
+  {
+   "caso": "K020",
+   "clave": "01dcdc65f9",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos aunque dos órdenes rozan el tope; solo dos de suturas"
+  },
+  {
+   "caso": "K021",
+   "clave": "0749f57778",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "seis servicios para la misma obra en el mes suman cuatro veces el tope con varias órdenes cerca del límite"
+  },
+  {
+   "caso": "K022",
+   "clave": "c4b831bf1e",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos aunque dos rozan el tope"
+  },
+  {
+   "caso": "K023",
+   "clave": "7aebc399ab",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos sin obra común en las tres"
+  },
+  {
+   "caso": "K024",
+   "clave": "59d0f3491b",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "servicios distintos"
+  },
+  {
+   "caso": "K025",
+   "clave": "0d6ca14cf9",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "nueve órdenes de combustible en el mes"
+  },
+  {
+   "caso": "K026",
+   "clave": "d4b06a71fb",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "siete órdenes de materiales para la misma obra en el mes"
+  },
+  {
+   "caso": "K027",
+   "clave": "8683ac6dec",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos"
+  },
+  {
+   "caso": "K028",
+   "clave": "f6a9b20f6d",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "ladrillo y triplay para la misma obra en tres órdenes en una semana"
+  },
+  {
+   "caso": "K029",
+   "clave": "a2efecbc74",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "impermeabilización de techos de estaciones de bombeo en cuatro órdenes; dos justo en el tope"
+  },
+  {
+   "caso": "K030",
+   "clave": "9912f9e33b",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "siete obras de acondicionamiento o mantenimiento de establecimientos el mismo día cada una justo bajo el tope"
+  },
+  {
+   "caso": "K031",
+   "clave": "7490960664",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "insumos de limpieza (perfumador y desinfectante) en cinco órdenes en el mes"
+  },
+  {
+   "caso": "K032",
+   "clave": "32f95b4be1",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos"
+  },
+  {
+   "caso": "K033",
+   "clave": "edd96e82f6",
+   "tipo": "señuelo",
+   "caja": 3,
+   "nota": "defensa legal de tres beneficiarios identificados el mismo día"
+  },
+  {
+   "caso": "K034",
+   "clave": "7e77515e9b",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "servicio de impresiones en cuatro órdenes el mismo día cada una cerca del tope"
+  },
+  {
+   "caso": "K035",
+   "clave": "c9eadad431",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "promotores artísticos y sonido para la misma actividad en cuatro órdenes"
+  },
+  {
+   "caso": "K036",
+   "clave": "d1f43d9b63",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "papel toalla en once órdenes supera el tope por sí solo; más material de limpieza"
+  },
+  {
+   "caso": "K037",
+   "clave": "e0b722d52f",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "tres bienes para el mismo proyecto productivo superan el tope"
+  },
+  {
+   "caso": "K038",
+   "clave": "b172372400",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "solo dos órdenes citan la misma construcción"
+  },
+  {
+   "caso": "K039",
+   "clave": "75118649bd",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "tres seguros de la flota municipal en el mes superan el tope"
+  },
+  {
+   "caso": "K040",
+   "clave": "64a77e91b8",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "repuestos de maquinaria agrícola en tres órdenes superan el tope"
+  },
+  {
+   "caso": "K041",
+   "clave": "2258d17082",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "alimentos y colchones; los alimentos no llegan al tope"
+  },
+  {
+   "caso": "K042",
+   "clave": "28cf6d74f5",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "dispositivos médicos en cuatro órdenes en dos semanas"
+  },
+  {
+   "caso": "K043",
+   "clave": "5a0a5b85af",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "guantes para examen en tres órdenes el mismo día; unas iniciales delante del objeto parten el tema"
+  },
+  {
+   "caso": "K044",
+   "clave": "860c37e0b2",
+   "tipo": "señuelo",
+   "caja": 2,
+   "nota": "las descripciones solo dan códigos y unidades; no dicen qué se compró"
+  },
+  {
+   "caso": "K045",
+   "clave": "2a46206002",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "vestuario y accesorios de protección en cinco órdenes superan el tope"
+  },
+  {
+   "caso": "K046",
+   "clave": "914f1e3bcd",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos"
+  },
+  {
+   "caso": "K047",
+   "clave": "bcde5df139",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos"
+  },
+  {
+   "caso": "K048",
+   "clave": "cea58c0cac",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos"
+  },
+  {
+   "caso": "K049",
+   "clave": "90a66f8124",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "servicios distintos de mantenimiento e instalación sin obra común citada"
+  },
+  {
+   "caso": "K050",
+   "clave": "b2d8805023",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos para actividades distintas"
+  }
+ ],
+ "sensibilidad_estimada": [
+  0.526,
+  0.429,
+  0.653
+ ],
+ "escapes_estimados": [
+  8170,
+  4809,
+  12069
+ ]
+}

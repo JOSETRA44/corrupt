@@ -1,0 +1,535 @@
+{
+ "sello": {
+  "regla": "fraccionamiento",
+  "semilla": "spec0002-fraccionamiento-1",
+  "n_por_version": 40,
+  "casos_distintos": 47,
+  "mitad": "prueba: substr(md5('corrup-particion|' || entidad_id || '|' || sujeto_id || '|' || strftime(periodo, '%m/%Y')), 1, 1) >= '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "versiones": {
+   "v1": {
+    "sha256": "3843301482789aa7ca40ae4e62b94376a835b73897f7ce1fa82ecf98d9924eca",
+    "alertas": 25369,
+    "alertas_mitad_prueba": 12785
+   },
+   "v2": {
+    "sha256": "4a3a413b79c1ad3bbbc91c33a0a650902eb1ca6448f361d79575acc47a98c6d5",
+    "alertas": 23104,
+    "alertas_mitad_prueba": 11572
+   }
+  },
+  "sha256_hoja": "ba904f1287a0b1c4039de19b7872a08c747162a0716868b67a889f530ba14a67",
+  "sha256_llave": "724d3b2cd19fe958cbd68b4ebf7de850613a9e46d24b983ba2d2f56846db111e",
+  "sellado": "2026-12-31T05:31:36+00:00"
+ },
+ "versiones": {
+  "v1": {
+   "n": 40,
+   "cajas": {
+    "dato incorrecto": 1,
+    "regla mal aplicada": 6,
+    "explicación inocente": 0,
+    "pregunta en pie": 33
+   },
+   "afirmacion_sostenida": [
+    33,
+    40,
+    0.672,
+    0.927
+   ],
+   "pregunta_en_pie": [
+    33,
+    40,
+    0.672,
+    0.927
+   ],
+   "ve_las_preguntas_en_pie_de_v2": [
+    37,
+    38
+   ]
+  },
+  "v2": {
+   "n": 40,
+   "cajas": {
+    "dato incorrecto": 1,
+    "regla mal aplicada": 1,
+    "explicación inocente": 0,
+    "pregunta en pie": 38
+   },
+   "afirmacion_sostenida": [
+    38,
+    40,
+    0.831,
+    0.994
+   ],
+   "pregunta_en_pie": [
+    38,
+    40,
+    0.831,
+    0.994
+   ],
+   "ve_las_preguntas_en_pie_de_v1": [
+    33,
+    33
+   ]
+  }
+ },
+ "casos": [
+  {
+   "caso": "C001",
+   "clave": "f32df201fb",
+   "versiones": [
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "cinco órdenes de combustible el mismo día al mismo proveedor"
+  },
+  {
+   "caso": "C002",
+   "clave": "4023182aaa",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "mismo medicamento por delegación a compra local en dos días; ítems críticos sin emergencia declarada"
+  },
+  {
+   "caso": "C003",
+   "clave": "57e4641c05",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "insumos de laboratorio el mismo día con el mismo informe de requerimiento"
+  },
+  {
+   "caso": "C004",
+   "clave": "26b91f840d",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "tres órdenes el mismo día para la misma obra de plataforma deportiva"
+  },
+  {
+   "caso": "C005",
+   "clave": "85b3b1270d",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "medicamento con el mismo expediente el mismo día"
+  },
+  {
+   "caso": "C006",
+   "clave": "b8bea40007",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "mantenimiento preventivo de equipos médicos distintos; mismo tipo de servicio y cada orden cerca del tope"
+  },
+  {
+   "caso": "C007",
+   "clave": "590e35ad7d",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "ocho órdenes de combustible en el mes"
+  },
+  {
+   "caso": "C008",
+   "clave": "ea5eb950fa",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "reactivos e insumos de laboratorio de la misma marca para dos centros; área usuaria distinta no rompe la necesidad"
+  },
+  {
+   "caso": "C009",
+   "clave": "0dea621378",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "tres reactivos de tamizaje de sangre el mismo día"
+  },
+  {
+   "caso": "C010",
+   "clave": "5f94c4630b",
+   "versiones": [
+    "v1"
+   ],
+   "caja": 4,
+   "nota": "combustible para tres oficinas en el mes; área usuaria distinta no rompe la necesidad"
+  },
+  {
+   "caso": "C011",
+   "clave": "5f5a35252d",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "oclusores percutáneos con requerimientos numerados; no identifica pacientes"
+  },
+  {
+   "caso": "C012",
+   "clave": "2aebdadea1",
+   "versiones": [
+    "v1"
+   ],
+   "caja": 2,
+   "nota": "«cumplimiento de metas» no dice qué se compró"
+  },
+  {
+   "caso": "C013",
+   "clave": "7483b939ab",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "mismo servicio de publicación en ocho órdenes; posible proveedor obligado no visible como explicación en el registro"
+  },
+  {
+   "caso": "C014",
+   "clave": "2a168a0a7b",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "32 órdenes de sillas giratorias el mismo día para distintas unidades"
+  },
+  {
+   "caso": "C015",
+   "clave": "c063541db9",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "medicamentos delegados a compra local con varios requerimientos en el mes"
+  },
+  {
+   "caso": "C016",
+   "clave": "be5aea4d09",
+   "versiones": [
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "seis órdenes de insumos médicos el mismo día cada una cerca del tope"
+  },
+  {
+   "caso": "C017",
+   "clave": "8848dae8de",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "mantenimiento rutinario del mismo camino en cinco órdenes; cita un «saldo» pero ningún contrato"
+  },
+  {
+   "caso": "C018",
+   "clave": "8ef55a4572",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "once órdenes de reactivos de la misma marca y el mismo servicio usuario en una semana"
+  },
+  {
+   "caso": "C019",
+   "clave": "1901377b99",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "mantenimiento rutinario de caminos por tramos en once órdenes"
+  },
+  {
+   "caso": "C020",
+   "clave": "38f6707369",
+   "versiones": [
+    "v1"
+   ],
+   "caja": 2,
+   "nota": "«suministro y material para el funcionamiento» no dice qué se compró"
+  },
+  {
+   "caso": "C021",
+   "clave": "ede09e64a9",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "tres órdenes idénticas de mantenimiento de instalaciones en el mes"
+  },
+  {
+   "caso": "C022",
+   "clave": "3dc01a5779",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "transporte de material electoral por rutas en siete órdenes el mismo día"
+  },
+  {
+   "caso": "C023",
+   "clave": "d5c5548165",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "seis servicios de liquidación de obra en dos días; el registro no muestra que sean obras distintas"
+  },
+  {
+   "caso": "C024",
+   "clave": "34f64f1b12",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "gigantografías el mismo día para tres difusiones; mismo bien"
+  },
+  {
+   "caso": "C025",
+   "clave": "59932f1770",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 1,
+   "nota": "dos pedidos repetidos tres veces cada uno con el mismo monto en días seguidos; sin las repeticiones la suma no pasa el tope"
+  },
+  {
+   "caso": "C026",
+   "clave": "3eca238e7b",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "seis órdenes de medicinas en el mes; descripción escueta pero dice el tipo de bien"
+  },
+  {
+   "caso": "C027",
+   "clave": "176637f469",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "bolsas de nutrición parenteral de tres tamaños el mismo día"
+  },
+  {
+   "caso": "C028",
+   "clave": "325809339a",
+   "versiones": [
+    "v1"
+   ],
+   "caja": 2,
+   "nota": "fórmula de trámite delante de bienes distintos (protección personal; winche; herramientas; balanza; señalización) para proyectos distintos"
+  },
+  {
+   "caso": "C029",
+   "clave": "71d30cf09d",
+   "versiones": [
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "mismo medicamento en cuatro órdenes el mismo día"
+  },
+  {
+   "caso": "C030",
+   "clave": "e65f923b5a",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "ocho órdenes de combustible diésel en el mes"
+  },
+  {
+   "caso": "C031",
+   "clave": "6cdc97b371",
+   "versiones": [
+    "v1"
+   ],
+   "caja": 2,
+   "nota": "recibos de energía eléctrica de la empresa de distribución; servicio público"
+  },
+  {
+   "caso": "C032",
+   "clave": "71e73f3651",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "17 órdenes de seguro complementario de trabajo de riesgo en el mes"
+  },
+  {
+   "caso": "C033",
+   "clave": "d2ea247ca8",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "siete órdenes idénticas de hemodiálisis el mismo día; no identifica pacientes"
+  },
+  {
+   "caso": "C034",
+   "clave": "b5859b6577",
+   "versiones": [
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "servicio de alimentación para diez actividades en el mes; mismo tipo de servicio"
+  },
+  {
+   "caso": "C035",
+   "clave": "b5ce98bed3",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 2,
+   "nota": "pasajes aéreos comprados por la plataforma de la central de compras; compra derivada mal clasificada"
+  },
+  {
+   "caso": "C036",
+   "clave": "8bb19cc416",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "cemento el mismo día para seis obras; mismo bien"
+  },
+  {
+   "caso": "C037",
+   "clave": "0a247c8e13",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "diésel para cinco dependencias en una semana"
+  },
+  {
+   "caso": "C038",
+   "clave": "eb25da6e38",
+   "versiones": [
+    "v1"
+   ],
+   "caja": 4,
+   "nota": "tóner de la misma marca en cinco órdenes en dos días"
+  },
+  {
+   "caso": "C039",
+   "clave": "72b21d9469",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "reparación de ocho vehículos en el mes; mismo tipo de servicio"
+  },
+  {
+   "caso": "C040",
+   "clave": "e32a4e9cc5",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "insumos médicos con varios oficios en el mes"
+  },
+  {
+   "caso": "C041",
+   "clave": "bb8b19cbd7",
+   "versiones": [
+    "v1"
+   ],
+   "caja": 2,
+   "nota": "la descripción es solo el número de un informe; no dice qué se compró"
+  },
+  {
+   "caso": "C042",
+   "clave": "9d7df1e927",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "14 órdenes de insumos de laboratorio en el mes cada una cerca del tope"
+  },
+  {
+   "caso": "C043",
+   "clave": "fffb612b17",
+   "versiones": [
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "mantenimiento correctivo de tres ascensores del mismo edificio en una semana cada uno cerca del tope"
+  },
+  {
+   "caso": "C044",
+   "clave": "dedb4b1545",
+   "versiones": [
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "insumos para fórmulas magistrales en siete órdenes en dos días"
+  },
+  {
+   "caso": "C045",
+   "clave": "c82656239e",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "medicinas para pacientes de varios programas; no identifica pacientes"
+  },
+  {
+   "caso": "C046",
+   "clave": "9cb76f0ede",
+   "versiones": [
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "internet para varios establecimientos en nueve órdenes el mismo día"
+  },
+  {
+   "caso": "C047",
+   "clave": "099f306ec1",
+   "versiones": [
+    "v1",
+    "v2"
+   ],
+   "caja": 4,
+   "nota": "cemento en tres órdenes en el mes"
+  }
+ ]
+}

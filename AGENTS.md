@@ -30,6 +30,8 @@ cargo clippy --release --workspace --all-targets -- -D warnings
 target\release\corrup estado -f json                            # qué datos hay
 python -I -X utf8 scripts/probar_mcp.py                         # MCP de punta a punta, sin red
 python -I -X utf8 scripts/validar.py                            # muestras para medir reglas
+python -I -X utf8 scripts/medir.py                              # muestras selladas sin el binario (cualquier sistema)
+python -I -X utf8 scripts/pruebas/probar_validar.py            # prueba validar.py con un sustituto del binario
 ```
 
 Usa siempre `--release`: mezclar perfiles duplica el espacio ocupado.
@@ -39,7 +41,7 @@ Usa siempre `--release`: mezclar perfiles duplica el espacio ocupado.
 - **Una regla con muchas alertas no es una regla buena.** Las ocho son experimentales.
 - **Cambiar un `.sql` o `.toml` no cambia nada** hasta recompilar (van dentro del binario) y ejecutar `corrup analizar`.
 - **Cero alertas no significa que todo esté bien**: puede faltar la fuente. Mira `corrup estado`.
-- **No lances varios `corrup documento` a la vez**: cada proceso lleva su propio límite de ritmo y juntos provocan el bloqueo ([incidente](docs/incidentes/2026-12-30-seace-rechaza-descargas.md)).
+- **Mejor un `corrup documento` a la vez**: desde DT-001 la pausa por sitio se comparte entre procesos, pero el cortacircuito no (DT-017). Si uno ve un rechazo, los demás siguen pidiendo ([incidente](docs/incidentes/2026-12-30-seace-rechaza-descargas.md)).
 - **La nube no puede cargar datos del OECE**: rechaza a GitHub Actions. Allí solo corren las pruebas.
 
 ## Prohibido

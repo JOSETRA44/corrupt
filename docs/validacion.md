@@ -21,6 +21,31 @@ Se mide si **el dato** es cierto, no si hubo una irregularidad. Con ocho casos e
 | postor-unico | 8 de 8 | Las actas muestran un solo postor. Mide lo que señala, no lo que se le escapa, que es mucho: [OBS-0001](observaciones/OBS-0001-ofertas-del-oece-infladas.md). Hay explicaciones habituales: mantenimiento de una marca concreta, telefonía móvil, seguros y segundas convocatorias tras quedar desierta la primera. |
 | monto-crece (v1) | 6 de 8 completos, 2 en parte | En los 2 parciales se halló el adicional, pero no todas las contrataciones complementarias que completan la suma. 5 de 8 llegaban justo al 25 % permitido: por eso la v2 solo avisa si se supera. Falta repetir la muestra con la v2. |
 
+**Desde DT-012 (2026-12-31), el `id` de alerta incluye el detalle.** Por eso `validar.py regla` ya no reproduce el orden `md5('muestra1' || id)` de estas dos muestras. Los OCID de abajo siguen siendo el registro válido de lo que se revisó; lo que se pierde es poder regenerarlas con ese comando. Las muestras de SPEC-0002 no dependen del `id`: las fases 1 a 3 usan su propia clave y sus mitades (entidad × proveedor × mes), y la fase 4 usa OCID y detalle. Siguen valiendo.
+
 Casos de postor-unico: `2025-80751-1`, `2024-10502-93`, `2025-1303-2`, `1157638`, `1228787`, `1207355`, `2024-10247-616`, `1212716`.
 Casos de monto-crece: `1140268`, `1160861`, `1176784`, `2024-2000-325`, `1142024`, `2024-10199-71`; en parte, `1125175` y `2024-21-31`.
 Todos llevan el prefijo `ocds-dgv273-seacev3-`.
+
+## Muestra sellada, 2026-12-31: `fraccionamiento`
+Semilla `spec0002-fraccionamiento-1`, 40 alertas al azar por versión de la **mitad de prueba** (la de ajuste no se usó para medir), sellada antes de revisar ([sello](muestras/fraccionamiento-spec0002-fraccionamiento-1.sello.json), [resultado](muestras/fraccionamiento-spec0002-fraccionamiento-1.resultado.json)). Protocolo y cajas en [SPEC-0002, fase 1](specs/SPEC-0002-validar-reglas.md#fase-1). Se repite con `python -I -X utf8 scripts/medir.py sellar fraccionamiento <semilla> 40 <carpeta v1> reglas`.
+
+| Versión | Alertas | La afirmación se sostiene | Intervalo exacto del 95 % |
+|---|---|---|---|
+| v1 | 25 369 | 33 de 40 | 67–93 % |
+| v2 | 23 104 | 38 de 40 | 83–99 % |
+
+La v2 mantiene alerta en las 33 preguntas en pie de la muestra de la v1. Revisó un agente leyendo solo las descripciones de CONOSCE; falta que una persona repita al menos 20 casos.
+
+## Lo que no ve, 2026-12-31: `fraccionamiento`
+Semilla `spec0002-fraccionamiento-ca3-1`: 40 celdas al azar de las 23 344 de la mitad de prueba que ninguna versión alerta, y 10 señuelos con alerta, en una misma hoja ciega ([sello](muestras/fraccionamiento-spec0002-fraccionamiento-ca3-1.sello.json), [resultado](muestras/fraccionamiento-spec0002-fraccionamiento-ca3-1.resultado.json)). En 14 de 40 había una pregunta en pie (IC95 21–52 %): unos 8 170 escapes y una sensibilidad estimada del 53 % (43–65 %). Protocolo en [SPEC-0002, fase 2](specs/SPEC-0002-validar-reglas.md#fase-2).
+
+## Candidata v3, 2026-12-31: `fraccionamiento`
+Dos muestras selladas de la mitad de prueba ([sello y resultado de alertas nuevas](muestras/fraccionamiento-spec0002-fraccionamiento-v3-alertas-1.resultado.json), [de celdas](muestras/fraccionamiento-spec0002-fraccionamiento-v3-celdas-1.resultado.json)):
+- Las alertas nuevas se sostienen en 30 de 30 (IC95 88–100 %).
+- En 20 de 40 celdas sin alerta había una pregunta en pie (IC95 34–66 %).
+
+No pasó la regla de decisión, y la v2 sigue vigente ([fase 3](specs/SPEC-0002-validar-reglas.md#fase-3)).
+
+## Pendiente: `monto-crece` v2
+Fijada el 2026-12-31 con la semilla `spec0002-monto-crece-v2-1`: 30 casos de la mitad de prueba, excluidos los 8 de la v1. Se ejecuta con `scripts/validar.py sellar` donde el OECE responda ([SPEC-0002, fase 4](specs/SPEC-0002-validar-reglas.md#fase-4)). Aquí no se pudo: el OECE responde 403.

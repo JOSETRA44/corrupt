@@ -5,14 +5,16 @@ use reqwest::{blocking::Client, header, StatusCode, Url};
 use std::{
     collections::HashMap,
     fs::{self, File, OpenOptions},
-    io::{self, Read},
-    path::Path,
+    io::{self, Read, Seek, SeekFrom, Write},
+    path::{Path, PathBuf},
     sync::Mutex,
     thread::sleep,
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 const PAUSA: Duration = Duration::from_millis(700);
+/// Un turno compartido nunca está más adelante que esto: más allá, el reloj se atrasó o el archivo se dañó.
+const ADELANTO_MAXIMO: Duration = Duration::from_secs(60);
 const AGENTE: &str = concat!("corrup/", env!("CARGO_PKG_VERSION"), " (open-data research tool)");
 
 #[derive(Default)]
@@ -24,6 +26,8 @@ struct Sitio {
 pub struct Cliente {
     http: Client,
     sitios: Mutex<HashMap<String, Sitio>>,
+    /// Carpeta con un archivo de turnos por sitio, común a todos los procesos del equipo (DT-001).
+    ritmo: Option<PathBuf>,
 }
 
 impl Cliente {
@@ -34,7 +38,13 @@ impl Cliente {
             .timeout(Duration::from_secs(900))
             .build()
             .map_err(Falla::interna)?;
-        Ok(Self { http, sitios: Mutex::default() })
+        Ok(Self { http, sitios: Mutex::default(), ritmo: None })
+    }
+
+    /// Cliente cuyo ritmo por sitio comparten todos los procesos que usen la misma `carpeta` (DT-001).
+    pub fn compartido(carpeta: &Path) -> Resultado<Self> {
+        fs::create_dir_all(carpeta).map_err(Falla::interna)?;
+        Ok(Self { ritmo: Some(carpeta.to_path_buf()), ..Self::new()? })
     }
 
     pub fn texto(&self, url: &str) -> Resultado<String> {
@@ -138,7 +148,9 @@ impl Cliente {
             let ahora = Instant::now();
             let turno = s.ultimo.map_or(ahora, |t| (t + PAUSA).max(ahora));
             s.ultimo = Some(turno);
-            turno - ahora
+            let local = turno - ahora;
+            // Con carpeta compartida manda el turno del equipo; si el archivo falla, al menos el de este proceso.
+            self.ritmo.as_deref().and_then(|d| turno_del_equipo(d, sitio).ok()).map_or(local, |e| e.max(local))
         };
         sleep(espera);
         Ok(())
@@ -168,10 +180,159 @@ impl Cliente {
     }
 }
 
+fn ms_desde_1970() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX))
+}
+
+/// Reserva el siguiente turno del sitio para todo el equipo y devuelve cuánto esperar.
+/// El archivo guarda el último turno reservado (milisegundos desde 1970). Mientras se lee y se escribe está
+/// bloqueado; el sistema operativo suelta el bloqueo al cerrar el archivo o si el proceso muere.
+fn turno_del_equipo(carpeta: &Path, sitio: &str) -> io::Result<Duration> {
+    let nombre: String = sitio.chars().map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' }).collect();
+    let mut f = OpenOptions::new().create(true).truncate(false).read(true).write(true)
+        .open(carpeta.join(format!("{nombre}.turno")))?;
+    f.lock()?;
+    let mut anotado = String::new();
+    f.read_to_string(&mut anotado)?;
+    let (ahora, pausa, tope) = (ms_desde_1970(), PAUSA.as_millis() as u64, ADELANTO_MAXIMO.as_millis() as u64);
+    let previo = anotado.trim().parse::<u64>().ok().filter(|&t| t <= ahora.saturating_add(tope));
+    let turno = previo.map_or(ahora, |t| t.saturating_add(pausa).max(ahora));
+    let texto = turno.to_string();
+    f.seek(SeekFrom::Start(0))?;
+    f.write_all(texto.as_bytes())?;
+    f.set_len(texto.len() as u64)?;
+    Ok(Duration::from_millis(turno - ahora))
+}
+
 fn bloqueo(url: &str, que: &str) -> Falla {
     Falla::new(
         Codigo::Auth,
         format!("{url}: el sitio {que}"),
         "Ábrelo en tu navegador, guarda el archivo y regístralo con: corrup documento <URL> --archivo <RUTA>",
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{process::Command, time::{SystemTime, UNIX_EPOCH}};
+
+    const SITIO: &str = "sitio.prueba";
+    const HOLGURA: Duration = Duration::from_millis(60);
+
+    fn ms() -> u128 {
+        SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis()
+    }
+
+    /// Otro proceso: lo lanzan las pruebas de abajo con el propio binario de pruebas. Sin la variable, no hace nada.
+    #[test]
+    fn proceso_hijo() {
+        let Some(dir) = std::env::var_os("CORRUP_PRUEBA_RITMO") else { return };
+        // Sin carpeta compartida, como antes de DT-001: cada proceso lleva su propio ritmo.
+        let c = if std::env::var_os("CORRUP_PRUEBA_RITMO_SOLO").is_some() { Cliente::new() } else { Cliente::compartido(Path::new(&dir)) }.unwrap();
+        if std::env::var_os("CORRUP_PRUEBA_RITMO_MUERE").is_some() {
+            // Muere con el archivo de turnos bloqueado, sin soltarlo a mano.
+            let mut f = OpenOptions::new().create(true).truncate(false).read(true).write(true)
+                .open(Path::new(&dir).join(format!("{SITIO}.turno"))).unwrap();
+            f.lock().unwrap();
+            io::Write::write_all(&mut f, ms().to_string().as_bytes()).unwrap();
+            std::process::exit(3);
+        }
+        for _ in 0..4 {
+            c.turno(SITIO).unwrap();
+            println!("TURNO {}", ms());
+        }
+    }
+
+    fn hijos(dir: &Path, n: usize, muere: bool) -> Vec<std::process::Child> {
+        hijos_con(dir, n, muere, false)
+    }
+
+    fn hijos_con(dir: &Path, n: usize, muere: bool, solo: bool) -> Vec<std::process::Child> {
+        (0..n).map(|_| {
+            let mut c = Command::new(std::env::current_exe().unwrap());
+            c.args(["--exact", "http::tests::proceso_hijo", "--nocapture", "--test-threads=1"])
+                .env("CORRUP_PRUEBA_RITMO", dir).stdout(std::process::Stdio::piped());
+            if muere { c.env("CORRUP_PRUEBA_RITMO_MUERE", "1"); }
+            if solo { c.env("CORRUP_PRUEBA_RITMO_SOLO", "1"); }
+            c.spawn().unwrap()
+        }).collect()
+    }
+
+    /// Turnos de dos procesos lanzados a la vez, ordenados; y la menor separación entre dos seguidos.
+    fn turnos_de_dos(solo: bool) -> (Vec<u128>, u128) {
+        let dir = tempfile::tempdir().unwrap();
+        let mut turnos: Vec<u128> = hijos_con(dir.path(), 2, false, solo).into_iter().flat_map(|h| {
+            let salida = h.wait_with_output().unwrap();
+            assert!(salida.status.success(), "un proceso hijo falló");
+            String::from_utf8_lossy(&salida.stdout).lines()
+                // libtest escribe «test … ...» sin salto de línea antes de la primera: se busca dentro de la línea.
+                .filter_map(|l| l.split_once("TURNO ").and_then(|(_, t)| t.trim().parse().ok())).collect::<Vec<u128>>()
+        }).collect();
+        assert_eq!(turnos.len(), 8, "cada hijo pide cuatro turnos");
+        turnos.sort_unstable();
+        let minimo = turnos.windows(2).map(|w| w[1] - w[0]).min().unwrap();
+        (turnos, minimo)
+    }
+
+    /// DT-001: dos procesos a la vez contra el mismo sitio no pueden ir más rápido que uno solo.
+    #[test]
+    fn dos_procesos_comparten_el_ritmo() {
+        let (turnos, minimo) = turnos_de_dos(false);
+        assert!(minimo + HOLGURA.as_millis() >= PAUSA.as_millis(),
+            "entre dos solicitudes al mismo sitio pasaron {minimo} ms; el mínimo es {} ms: {turnos:?}", PAUSA.as_millis());
+    }
+
+    /// Un solo proceso se comporta como antes: el primer turno es inmediato y los siguientes, cada PAUSA.
+    #[test]
+    fn un_proceso_respeta_la_pausa() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = Cliente::compartido(dir.path()).unwrap();
+        let inicio = Instant::now();
+        c.turno(SITIO).unwrap();
+        assert!(inicio.elapsed() < Duration::from_millis(300), "el primer turno no espera");
+        let mut antes = Instant::now();
+        for _ in 0..2 {
+            c.turno(SITIO).unwrap();
+            assert!(antes.elapsed() + HOLGURA >= PAUSA, "dos turnos seguidos sin pausa");
+            antes = Instant::now();
+        }
+        c.turno("otro.sitio").unwrap();
+        assert!(antes.elapsed() < Duration::from_millis(300), "cada sitio lleva su propio ritmo");
+    }
+
+    /// Un proceso que muere a mitad de un turno no deja el equipo bloqueado.
+    #[test]
+    fn un_proceso_muerto_no_bloquea_el_equipo() {
+        let dir = tempfile::tempdir().unwrap();
+        for h in hijos(dir.path(), 1, true) {
+            assert_eq!(h.wait_with_output().unwrap().status.code(), Some(3));
+        }
+        let c = Cliente::compartido(dir.path()).unwrap();
+        let inicio = Instant::now();
+        c.turno(SITIO).unwrap();
+        assert!(inicio.elapsed() < PAUSA + Duration::from_millis(500), "esperó {:?}", inicio.elapsed());
+    }
+
+    /// Un turno anotado muy en el futuro (reloj atrasado después, o archivo dañado) no frena al equipo.
+    #[test]
+    fn un_reloj_atrasado_o_un_archivo_danado_no_bloquean() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = Cliente::compartido(dir.path()).unwrap();
+        for contenido in [(ms() + 3_600_000).to_string(), "basura".to_owned()] {
+            fs::write(dir.path().join(format!("{SITIO}.turno")), contenido).unwrap();
+            let inicio = Instant::now();
+            c.turno(SITIO).unwrap();
+            assert!(inicio.elapsed() < Duration::from_secs(2), "esperó {:?}", inicio.elapsed());
+            std::thread::sleep(PAUSA);
+        }
+    }
+
+    /// Control de la prueba anterior: sin carpeta compartida (como antes de DT-001), dos procesos a la vez sí piden
+    /// más rápido que la pausa. Si la medida no viera este choque, `dos_procesos_comparten_el_ritmo` no probaría nada.
+    #[test]
+    fn sin_carpeta_compartida_dos_procesos_si_chocan() {
+        let (turnos, minimo) = turnos_de_dos(true);
+        assert!(minimo + HOLGURA.as_millis() < PAUSA.as_millis(), "sin compartir, los turnos debían chocar: {turnos:?}");
+    }
 }

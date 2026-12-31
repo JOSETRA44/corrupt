@@ -1,9 +1,9 @@
 id = "proveedor-nuevo"
-version = 1
+version = 2
 titulo = "Proveedor con registro societario muy reciente"
 pregunta = "¿Tenía experiencia suficiente una empresa registrada hace tan poco?"
 madurez = "experimental"
-requiere = ["socio"]
+requiere = ["oece", "socio"]
 peso = 2
 norma = "Ley 32069, requisitos de calificación del postor"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024); FUNES (Ojo Público)"
@@ -15,7 +15,10 @@ como_verificar = [
   "Consultar en SUNAT la fecha de inscripción del RUC.",
   "Revisar en la oferta cómo acreditó su experiencia.",
 ]
-limites = ["Usa la fecha más antigua de la conformación vigente en el RNP, que NO es la fecha de creación de la empresa. SUNAT bloquea la consulta automática."]
+limites = [
+  "Usa la fecha más antigua de la conformación vigente en el RNP, que NO es la fecha de creación de la empresa. SUNAT bloquea la consulta automática.",
+  "La lista de socios es la de hoy: quien dejó la empresa antes no figura, y su registro podía ser más antiguo.",
+]
 [parametros]
 dias = 180
 monto_minimo = 200000

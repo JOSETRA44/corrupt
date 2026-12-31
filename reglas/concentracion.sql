@@ -1,10 +1,12 @@
 WITH g AS (
-  SELECT p.entidad_id, any_value(p.entidad) AS entidad, a.proveedor_id, any_value(a.proveedor) AS proveedor,
-         count(DISTINCT p.ocid) AS ganados, sum(a.monto) AS monto, arg_max(p.ocid, a.monto) AS ocid, max(a.fecha) AS fecha
+  -- Sumas exactas y empates resueltos por el ocid: el orden de las filas no cambia el porcentaje ni el proceso mostrado.
+  SELECT p.entidad_id, min(p.entidad) AS entidad, a.proveedor_id, min(a.proveedor) AS proveedor,
+         count(DISTINCT p.ocid) AS ganados, sum(a.monto::DECIMAL(38, 6)) AS monto,
+         arg_max(p.ocid, (a.monto, p.ocid)) FILTER (a.monto IS NOT NULL) AS ocid, max(a.fecha) AS fecha
   FROM adjudicacion a JOIN proceso p USING (ocid)
   WHERE regexp_matches(p.metodo, {{metodos}}) AND a.moneda = 'PEN' GROUP BY p.entidad_id, a.proveedor_id
 ), t AS (
-  SELECT p.entidad_id, count(DISTINCT p.ocid) AS procesos, sum(a.monto) AS total
+  SELECT p.entidad_id, count(DISTINCT p.ocid) AS procesos, sum(a.monto::DECIMAL(38, 6)) AS total
   FROM adjudicacion a JOIN proceso p USING (ocid)
   WHERE regexp_matches(p.metodo, {{metodos}}) AND a.moneda = 'PEN' GROUP BY p.entidad_id
 )

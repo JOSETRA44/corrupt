@@ -3,6 +3,7 @@ version = 1
 titulo = "Una entidad que casi siempre le compra al mismo proveedor"
 pregunta = "¿Por qué un proveedor concentra las compras competitivas de esta entidad?"
 madurez = "experimental"
+requiere = ["oece"]
 peso = 2
 norma = "Ley 32069, principio de competencia"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024); índice de riesgo DIGIWHIST"

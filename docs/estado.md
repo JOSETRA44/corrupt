@@ -1,6 +1,6 @@
 # Estado y rumbo
 
-Actualizado el 2026-12-30. Si cambias algo de aquí, cambia también la fecha.
+Actualizado el 2026-12-31. Si cambias algo de aquí, cambia también la fecha.
 
 ## Qué funciona
 
@@ -8,7 +8,7 @@ Actualizado el 2026-12-30. Si cambias algo de aquí, cambia también la fecha.
 |---|---|---|
 | 1. Bases | hecha | Constitución, capas, pruebas, CI |
 | 2. Datos | hecha | OECE mensual; sanciones, socios y órdenes de CONOSCE |
-| 3. Reglas | **experimentales** | Ocho reglas; ninguna llega a los 30 casos revisados |
+| 3. Reglas | **experimentales** | Ocho reglas; solo `fraccionamiento` tiene 30 o más casos revisados ([fase 1](specs/SPEC-0002-validar-reglas.md#fase-1)) |
 | 4. Documentos | a medias | Lee PDF, ZIP y escaneados. Aún no extrae ofertas, adendas ni firmantes como datos |
 | 5. Agente | hecha | Diez herramientas MCP de solo lectura |
 | 6. Solicitudes de información | a medias | Redacta el borrador; no envía ni sigue el plazo |
@@ -20,16 +20,26 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 |---|---|---|
 | `postor-unico` | 1 622 | Lo que señala es cierto (8 de 8), pero se le escapa la mayoría: OBS-0001 |
 | `socios-comunes` | 5 506 | **Dudosa**: no prueba que ambas ofertaran (OBS-0001) |
-| `monto-crece` | 2 220 | La v1 acertó 6 de 8 por completo; la v2 no se ha muestreado |
-| `fraccionamiento` | 25 369 | Sin validar |
+| `monto-crece` | 2 220 | La v1 acertó 6 de 8 por completo. La v2 sigue sin medir: necesita el OECE y los documentos del SEACE. Su muestra está fijada y lista ([fase 4](specs/SPEC-0002-validar-reglas.md#fase-4)) |
+| `fraccionamiento` | 23 104 (v2) | Precisa pero poco sensible: la afirmación se sostiene en 38 de 40 al azar (IC95 83–99 %), pero solo ve ~53 % (IC95 43–65 %) de las celdas con pregunta ([fase 2](specs/SPEC-0002-validar-reglas.md#fase-2)) |
 | `plazo-corto` | 3 753 | Sin validar; marca por diseño a los más rápidos de cada grupo |
-| `proveedor-nuevo` | 2 115 | Sin validar; usa un sustituto de la fecha de creación |
+| `proveedor-nuevo` | 2 115 (v1) | Sin validar (v2 desde DT-015: el texto aclara que la lista de socios es la vigente). Usa un sustituto de la fecha de creación |
 | `concentracion` | 19 | Sin validar |
-| `proveedor-sancionado` | 18 | Sin validar; solo ve sanciones vigentes hoy |
+| `proveedor-sancionado` | 18 (v1) | Sin validar (v2 desde DT-014: describe cada sanción vigente ese día). La lista trae las vigentes y las cumplidas hace pocos años; las más antiguas no se ven |
+
+`fraccionamiento` conoce la UIT de 2027 (DS 325-2026-EF). Ante un año sin UIT falla y lo nombra, en vez de callar (DT-011).
+
+Desde DT-012 cada alerta tiene su propio `id` (incluye el detalle). `corrup alertas` ya no junta en una fila dos alertas de `fraccionamiento` del mismo par y fecha. Los `id` cambiaron respecto de los de antes del 2026-12-31. Desde DT-013 eso vale en las ocho reglas: un empate ya no lo decide el orden de las filas, y `socios-comunes` no duplica una alerta cuando un RUC figura con dos nombres. Lo prueba `el_id_no_depende_del_orden_de_los_datos`. En los casos con empate, el `id` o el sujeto pueden diferir de los de antes. Cuántos son no se midió: falta el OECE.
+
+`corrup_sql` solo admite un SELECT (INV-20): antes, una consulta que cerrara el envoltorio colaba otras sentencias, y solo la configuración de solo lectura frenaba lo peligroso. Tres pruebas lo vigilan en CI. Desde DT-016, una columna llamada `t` ya no rompe la consulta.
+
+Desde DT-001, varios `corrup` a la vez respetan juntos la pausa por sitio. El cortacircuito todavía no se comparte (DT-017).
 
 ## Qué sigue, en orden
+SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-12-31): necesita el equipo de la dueña o su navegador. Lo mismo vale para medir cualquier regla salvo `fraccionamiento`: todas leen tablas del OECE. `fraccionamiento` sí corre con solo las órdenes de CONOSCE (DT-003 pagada): `corrup analizar` ya no la marca «no disponible» por falta del OECE. La medida de `monto-crece` v2 está lista para ejecutarse en ese equipo.
+
 1. [SPEC-0001](specs/SPEC-0001-ofertas-reales.md): contar ofertas reales con los reportes del SEACE. Corrige dos reglas y abre la puerta a comparar precios.
-2. [SPEC-0002](specs/SPEC-0002-validar-reglas.md): medir la precisión de cada regla, empezando por `fraccionamiento`.
+2. [SPEC-0002](specs/SPEC-0002-validar-reglas.md): medir la precisión de cada regla. `fraccionamiento` ya está medida en precisión (fase 1) y en lo que no ve (fase 2). Se probó una v3 que agrupa plurales y obras: lo nuevo se sostuvo en 30 de 30 y contiene todas las celdas de la v2, pero no pasó la regla de decisión fijada (fase 3). Sigue la v2: la dueña decidió (2026-12-31) no hacer la medida emparejada de la v3 ni reabrir la mitad de prueba (DEC-0006). Falta que una persona repita 20 casos.
 3. [SPEC-0003](specs/SPEC-0003-seguimiento-de-solicitudes.md): enviar solicitudes con aprobación y seguir su plazo.
 4. [SPEC-0004](specs/SPEC-0004-mas-fuentes.md): más fuentes, de compras y de otros dominios.
 

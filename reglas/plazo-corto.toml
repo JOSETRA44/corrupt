@@ -3,6 +3,7 @@ version = 1
 titulo = "Adjudicación mucho más rápida que sus pares"
 pregunta = "¿Tuvieron los competidores tiempo suficiente para preparar una oferta?"
 madurez = "experimental"
+requiere = ["oece"]
 peso = 2
 norma = "Ley 32069, principios de publicidad y libre concurrencia"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024)"

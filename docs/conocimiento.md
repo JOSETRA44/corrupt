@@ -4,15 +4,19 @@ Cada punto costó una medición o un fallo. Los significados de campos del OECE 
 
 ## Las compras peruanas
 - Un **proceso** (OCID) puede reunir **varias convocatorias**: si la primera queda desierta, la segunda sigue en el mismo OCID y las listas se mezclan.
-- Los **contratos menores** (hasta 8 UIT) no exigen concurso. La UIT cambia cada año: 5 150 (2024), 5 350 (2025), 5 500 (2026). **Cada enero hay que añadir la nueva** en `reglas/fraccionamiento.toml` y en su SQL: sin ella la regla calla, no falla ([DT-011](deuda-tecnica.md)).
+- Los **contratos menores** (hasta 8 UIT) no exigen concurso. La UIT cambia cada año: 5 150 (2024), 5 350 (2025), 5 500 (2026) y 5 700 (2027, DS 325-2026-EF). **Cada diciembre o enero hay que añadir la del año nuevo** en `reglas/fraccionamiento.toml` y en su SQL, citando el decreto. Sin ella, la regla falla con un error que nombra el año, en vez de quedarse callada (DT-011 pagada).
 - La Ley 32069 rige desde el **22 de abril de 2025**. A lo anterior se le aplica la ley previa, con otros topes.
 - Llegar **justo al 25 %** de adicional es legal y muy frecuente. Una regla que avise ahí genera ruido.
 - El monto final puede sumar adicionales y **contratación complementaria**, que tiene su propio límite.
 - Muchas órdenes que derivan de un concurso están registradas con el tipo equivocado, como si no lo hubiera. Por eso `fraccionamiento` descarta por texto (`descarta`) y no solo por tipo.
 - La **misma orden** puede aparecer repetida con otro estado.
 - Los pagos mensuales de locación a personas naturales parecen fraccionamiento y no lo son.
+- En las descripciones de las órdenes, las primeras palabras suelen ser de **trámite** («OFICIO N° …», «ANEXO 5 … META 197», «la presente orden tiene por objeto…») o de **destino** («… para el hospital …»), no del objeto. Agrupar por ellas une compras distintas ([SPEC-0002](specs/SPEC-0002-validar-reglas.md#fase-1)).
+- Los recibos de agua y luz llegan como «servicio de energía eléctrica correspondiente al mes…», no solo como «consumo» o «suministro».
 - Razones inocentes habituales de una sola oferta: mantenimiento de una marca concreta, telefonía, seguros y segundas convocatorias.
 - El código de un **consorcio** suele no ser un RUC. No se puede cruzar con socios ni sanciones; sus integrantes están en los documentos ([OBS-0002](observaciones/OBS-0002-consorcios-invisibles.md)).
+
+- Los XLSX de órdenes de CONOSCE traen saltos de línea y retornos de carro **dentro** de las descripciones (unas 9 000 por mes). Quien los pase a CSV debe fijar el fin de línea; el detector de DuckDB se confunde.
 
 ## Los documentos
 - Las **actas** casi siempre vienen en ZIP; los **contratos**, a menudo como imágenes escaneadas.
@@ -27,6 +31,8 @@ Cada punto costó una medición o un fallo. Los significados de campos del OECE 
 - En los cruces, empieza por la tabla que deja pocas filas. `socios-comunes` y `fraccionamiento` agotaron la memoria hasta cambiar el orden.
 - **Un solo proceso escribe.** Mientras corre `sync` o `analizar`, nadie más abre la base.
 - Los límites (2 GB de memoria, 1 GB de disco temporal) son a propósito: si una consulta los supera, reescríbela; no los subas.
+- **Una llamada ejecuta todas sus sentencias**, aunque se prepare: `SELECT 1) t; DROP …; SELECT (…` cuela un `DROP` dentro de cualquier envoltorio `SELECT * FROM (…)`. Por eso `corrup_sql` pasa antes la consulta por `json_serialize_sql` y exige un único SELECT. La conexión de solo lectura no basta: deja crear objetos temporales.
+- Lo que va al detalle o al sujeto de una alerta entra en su `id`, así que debe salir igual en cada corrida. `any_value` y `arg_max` con empate se quedan con la fila que llegó primero. Desempata con una clave compuesta, como `arg_max(proveedor_id, (monto, proveedor_id))`, o usa `min`. Una suma `DOUBLE` cambia con el orden de los hilos y, al imprimirse, puede saltar un céntimo: si la muestras, suma en `DECIMAL(38, 6)`. Una regla nueva entra en `el_id_no_depende_del_orden_de_los_datos` con sus empates (DT-012, DT-013).
 
 ## Compilar y ejecutar
 - DuckDB y PDFium son DLL ya compiladas en `vendor/` (compilarlas tardaba demasiado). `build.rs` las copia junto al ejecutable **solo si cambiaron**, porque Windows no deja reemplazar una DLL en uso.

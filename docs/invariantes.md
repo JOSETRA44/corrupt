@@ -7,7 +7,7 @@ Reglas que se cumplen siempre. Las que tienen prueba se vigilan solas con `cargo
 | INV-01 | Un bloqueo o captcha detiene el acceso; no se reintenta | `no_insiste_ante_un_bloqueo`, `distingue_un_captcha_de_un_pdf` |
 | INV-02 | Tras varios fallos seguidos se deja descansar al sitio | `el_cortacircuito_abre_y_se_repone`, `respeta_retry_after_razonable` |
 | INV-03 | Toda regla trae explicaciones inocentes y formula una pregunta | `la_constitucion_exige_explicaciones_y_pregunta` |
-| INV-04 | Toda regla corre sin datos, y una sin su fuente dice «no disponible» | `todas_las_reglas_corren_sobre_datos_vacios`, `sin_su_fuente_una_regla_no_esta_disponible` |
+| INV-04 | Toda regla corre sin datos; una sin su fuente dice «no disponible», y cada regla declara todas las fuentes que lee y solo esas exige | `todas_las_reglas_corren_sobre_datos_vacios`, `sin_su_fuente_una_regla_no_esta_disponible`, `fraccionamiento_corre_sin_oece`, `toda_regla_declara_las_fuentes_que_lee`, `toda_regla_declara_al_menos_una_fuente` |
 | INV-05 | Volver a analizar no duplica alertas | `reevaluar_no_duplica` |
 | INV-06 | Lo cargado coincide con la huella oficial; si no, se conserva lo anterior | `carga_reemplaza_y_verifica` |
 | INV-07 | Un formato desconocido es un error, no cero filas | `un_formato_desconocido_es_un_error` |
@@ -18,13 +18,14 @@ Reglas que se cumplen siempre. Las que tienen prueba se vigilan solas con `cargo
 | INV-12 | Toda herramienta MCP se declara de solo lectura | `toda_herramienta_se_explica_y_es_de_solo_lectura` |
 | INV-13 | Un RUC se valida con su dígito verificador | `rechaza_digito_errado_longitud_y_codigos_de_consorcio` |
 | INV-14 | Los enlaces, pruebas y reglas que cita la documentación existen | `los_enlaces_llevan_a_un_archivo`, `las_pruebas_citadas_existen`, `el_readme_nombra_todas_las_reglas` |
+| INV-20 | El SQL del agente no escribe, no lee archivos ni el entorno, no adjunta bases, no carga extensiones ni cambia su configuración | `el_sql_del_agente_no_escribe_ni_lee_archivos` (31 intentos por la vía real; solo pasa un SELECT), `la_conexion_de_lectura_rechaza_escribir_leer_archivos_y_extensiones` (sentencias crudas), `sin_las_protecciones_los_ataques_si_funcionan` (control) |
+| INV-15 | Mismos datos, mismo `id`: el orden de las filas no cambia ninguna alerta, y dos alertas no comparten `id` | `el_id_distingue_alertas_del_mismo_par_y_fecha`, `el_id_no_depende_del_orden_de_los_datos` |
 
 ## Sin prueba automática
 Se comprueban a mano; convertirlas en prueba es deuda.
 
 | Id | Regla | Cómo comprobarla |
 |---|---|---|
-| INV-20 | El SQL del agente no escribe ni lee archivos | `scripts/probar_mcp.py` (4 intentos que deben fallar). Necesita la base local |
 | INV-21 | Las dependencias apuntan hacia adentro | `cargo tree -p corrup-dominio` no muestra ningún otro crate `corrup-*` |
 | INV-22 | Ninguna regla nombra a una entidad, empresa, persona o partido | Leer `reglas/` |
 | INV-23 | Ningún commit acredita a un agente de IA | `git log --format=%B` sin líneas `Co-Authored-By` |

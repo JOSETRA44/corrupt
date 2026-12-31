@@ -6,6 +6,6 @@
 
 **Qué se hizo.** Se dejó de pedir. No se cambió de identidad ni de dirección. El análisis siguió con las copias locales.
 
-**Qué lo evita ahora.** `scripts/validar.py` va de uno en uno, se detiene al primer rechazo y tiene `--solo-local`. La causa de fondo sigue abierta: DT-001.
+**Qué lo evita ahora.** `scripts/validar.py` va de uno en uno, se detiene al primer rechazo y tiene `--solo-local`. Desde DT-001 (2026-12-31), la pausa por sitio se comparte entre los procesos del equipo. El cortacircuito sigue siendo de cada proceso (DT-017).
 
 **Para quien siga.** Prueba primero **un** documento. Si lo rechaza, espera; mientras tanto, el usuario puede abrirlo en su navegador y registrarlo con `corrup documento <URL> --archivo <RUTA>`.

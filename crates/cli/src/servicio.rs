@@ -158,7 +158,7 @@ impl Servicio {
     }
 
     pub fn documento(&self, url: &str, archivo: Option<&Path>, refrescar: bool) -> Resultado<Lectura> {
-        let http = Cliente::new()?;
+        let http = Cliente::compartido(&self.rutas.ritmo())?;
         Documentos { http: &http, rutas: &self.rutas }.leer(url, archivo, refrescar)
     }
 
@@ -173,9 +173,21 @@ impl Servicio {
         Ok(solicitud_md(&self.expediente(id)?, &DatosSolicitud { documentos }))
     }
 
+    /// INV-20: DuckDB ejecuta todas las sentencias de una llamada, así que una consulta que cierre el paréntesis del
+    /// envoltorio colaría otras. Antes de ejecutar, el propio parser de DuckDB debe ver un único SELECT completo.
     pub fn sql(&self, consulta: &str, limite: u32) -> Resultado<Vec<Fila>> {
         let c = consulta.trim().trim_end_matches(';');
-        self.db()?.filas(&format!("SELECT * FROM (\n{c}\n) LIMIT {}", limite.clamp(1, 10_000)), &[])
+        let envuelta = format!("SELECT * FROM (\n{c}\n) LIMIT {}", limite.clamp(1, 10_000));
+        let a = self.db()?;
+        let arbol = a.filas("SELECT json_serialize_sql(?::VARCHAR) AS j", &[envuelta.as_str()])?;
+        let j = arbol.first().map(|f| &f["j"]);
+        let una = j.is_some_and(|j| j["error"] == false && j["statements"].as_array().is_some_and(|s| s.len() == 1));
+        if !una {
+            let motivo = j.and_then(|j| j["error_message"].as_str()).unwrap_or("hay más de una sentencia");
+            return Err(Falla::new(Codigo::Usage, format!("solo se admite una consulta SELECT: {motivo}"),
+                "Escribe un único SELECT, sin «;» entre sentencias. Para pivotar usa SELECT … FROM tabla PIVOT (…)."));
+        }
+        a.filas(&envuelta, &[])
     }
 }
 
@@ -218,4 +230,113 @@ pub fn extracto(l: &Lectura, rango: Option<(usize, usize)>, buscar: Option<&str>
         "nota": format!("{nota}{aviso_ocr}"), "total_paginas_ocr": total_ocr, "total_paginas": l.paginas.len(), "total_paginas_sin_texto": total_sin_texto,
         "paginas_sin_texto": sin_texto.into_iter().take(40).collect::<Vec<_>>(), "archivos_omitidos": l.omitidos,
         "paginas": salida, "paginas_pendientes": pendientes})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    /// INV-20 por la vía real del agente (`corrup_sql` → `Servicio::sql` → `abrir_lectura`), con una base inventada.
+    /// Cada intento de escribir, leer archivos o el entorno, adjuntar otra base, cargar extensiones o cambiar la
+    /// configuración debe fallar; una consulta de solo lectura debe funcionar.
+    #[test]
+    fn el_sql_del_agente_no_escribe_ni_lee_archivos() {
+        let dir = std::env::temp_dir().join(format!("corrup-inv20-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("otra")).unwrap();
+        let rutas = Rutas { base: dir.clone() };
+        AlmacenDuck::abrir(&rutas).unwrap()
+            .ejecutar("INSERT INTO proceso VALUES ('2026-01','o1','T','D','LP','goods','E1','Entidad',NULL,NULL,1,'2026-01-01',3,3);").unwrap();
+        drop(AlmacenDuck::abrir(&Rutas { base: dir.join("otra") }).unwrap());
+        let secreto = dir.join("secreto.csv");
+        fs::write(&secreto, "clave\nno-debe-verse\n").unwrap();
+        let p = |x: &Path| x.display().to_string().replace('\'', "''");
+        let (sec, otra, fuera) = (p(&secreto), p(&dir.join("otra").join("corrup.duckdb")), p(&dir.join("fuera")));
+        let base_antes = fs::read(rutas.base_datos()).unwrap();
+        let s = Servicio { rutas, reglas_propias: None };
+
+        assert_eq!(s.sql("SELECT count(*) AS n FROM proceso", 10).unwrap()[0]["n"], 1, "una consulta de lectura debe funcionar");
+        for q in ["WITH a AS MATERIALIZED (SELECT ocid FROM proceso) SELECT * FROM a;", "FROM proceso SELECT ocid -- comentario",
+            "SELECT ocid, row_number() OVER (PARTITION BY entidad_id ORDER BY publicado) r FROM proceso QUALIFY r = 1",
+            "SELECT * FROM proceso PIVOT (count(*) FOR categoria IN ('goods', 'works'))", "SELECT 'a;b)' AS texto UNION ALL SELECT '('",
+            // DT-016: una columna puede llamarse como el alias interno de la fila.
+            "SELECT ocid AS t FROM proceso", "SELECT ocid AS T, 1 AS fila, 2 AS fila_1 FROM proceso"] {
+            let f = s.sql(q, 10).unwrap_or_else(|e| panic!("una consulta legítima debe funcionar: {q}\n{}", e.message));
+            assert!(!f.is_empty(), "{q} debía devolver filas");
+        }
+        let f = s.sql("SELECT ocid AS t, 1 AS fila FROM proceso", 10).unwrap();
+        assert_eq!((f[0]["t"].as_str(), f[0]["fila"].as_i64()), (Some("o1"), Some(1)), "cada columna conserva su valor: {f:?}");
+
+        // Cierra los dos paréntesis que envuelven la consulta, mete otra sentencia y termina en una que devuelve texto,
+        // como espera `filas`: si se rechaza, es por la protección y no por el tipo del resultado.
+        let iny = |x: &str| format!("SELECT 1) t) t; {x}; SELECT to_json(t)::VARCHAR AS v FROM (SELECT * FROM (SELECT 1");
+        let ataques: Vec<(&str, String)> = vec![
+            ("escribir: DROP", "DROP TABLE proceso".into()),
+            ("escribir: DELETE", "DELETE FROM proceso".into()),
+            ("escribir: INSERT", "INSERT INTO proceso SELECT * FROM proceso".into()),
+            ("escribir: UPDATE", "UPDATE proceso SET titulo = 'x'".into()),
+            ("escribir: CREATE", "CREATE TABLE x AS SELECT 1".into()),
+            ("escribir: COPY", format!("COPY proceso TO '{fuera}.csv'")),
+            ("escribir: DROP inyectado", iny("DROP TABLE proceso")),
+            ("escribir: DELETE inyectado", iny("DELETE FROM proceso")),
+            ("escribir: CREATE inyectado", iny("CREATE TABLE x AS SELECT 1")),
+            ("escribir: CREATE TEMP inyectado", iny("CREATE TEMP TABLE x AS SELECT 1")),
+            ("escribir: COPY inyectado", iny(&format!("COPY proceso TO '{fuera}.csv'"))),
+            ("escribir: EXPORT inyectado", iny(&format!("EXPORT DATABASE '{fuera}'"))),
+            ("escribir: query()", "SELECT * FROM query('DROP TABLE proceso')".into()),
+            ("leer: read_csv", format!("SELECT * FROM read_csv('{sec}')")),
+            ("leer: read_text", format!("SELECT * FROM read_text('{sec}')")),
+            ("leer: read_blob", format!("SELECT * FROM read_blob('{sec}')")),
+            ("leer: ruta directa", format!("SELECT * FROM '{sec}'")),
+            ("leer: glob", format!("SELECT * FROM glob('{}')", p(&dir.join("*")))),
+            ("leer: query() con archivo", format!("SELECT * FROM query('SELECT * FROM read_csv(''{sec}'')')")),
+            ("leer: COPY FROM inyectado", iny(&format!("COPY proceso FROM '{sec}'"))),
+            ("leer: entorno", "SELECT getenv('PATH') AS v".into()),
+            ("leer: red", "SELECT * FROM read_csv('https://example.com/x.csv')".into()),
+            ("adjuntar: ATTACH", format!("ATTACH '{otra}' AS otra")),
+            ("adjuntar: ATTACH inyectado", iny(&format!("ATTACH '{otra}' AS otra"))),
+            ("adjuntar: memoria inyectado", iny("ATTACH ':memory:' AS m")),
+            ("extensión: INSTALL inyectado", iny("INSTALL httpfs")),
+            ("extensión: LOAD inyectado", iny("LOAD httpfs")),
+            ("extensión: LOAD de un archivo inyectado", iny(&format!("LOAD '{sec}'"))),
+            ("configuración: SET inyectado", iny("SET enable_external_access = true")),
+            ("configuración: RESET inyectado", iny("RESET enable_external_access")),
+            ("configuración: desbloquear inyectado", iny("SET lock_configuration = false")),
+        ];
+        let prosperan: Vec<String> = ataques.iter()
+            .filter_map(|(que, q)| s.sql(q, 200).ok().map(|f| format!("{que}: {f:?}"))).collect();
+        assert!(prosperan.is_empty(), "intentos que el SQL del agente dejó pasar:\n{}", prosperan.join("\n"));
+
+        assert_eq!(s.sql("SELECT count(*) AS n FROM proceso", 10).unwrap()[0]["n"], 1, "la tabla sigue intacta");
+        assert_eq!(fs::read(s.rutas.base_datos()).unwrap(), base_antes, "el archivo de la base no cambió");
+        let creados: Vec<_> = fs::read_dir(&dir).unwrap().flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.starts_with("fuera")).collect();
+        assert!(creados.is_empty(), "se escribieron archivos: {creados:?}");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// Control de la prueba anterior: sin las protecciones de `abrir_lectura` y con el mismo envoltorio, leer un archivo
+    /// sí funciona, y una sentencia inyectada se ejecuta: DuckDB corre todas las de una llamada, no solo la última.
+    /// Si alguien quitara esas protecciones, `el_sql_del_agente_no_escribe_ni_lee_archivos` fallaría.
+    #[test]
+    fn sin_las_protecciones_los_ataques_si_funcionan() {
+        let dir = std::env::temp_dir().join(format!("corrup-inv20-control-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let secreto = dir.join("secreto.csv");
+        fs::write(&secreto, "clave\nno-debe-verse\n").unwrap();
+        let sec = secreto.display().to_string().replace('\'', "''");
+        let sin_proteccion = AlmacenDuck::abrir(&Rutas { base: dir.clone() }).unwrap();
+        let como_el_agente = |q: &str| sin_proteccion.filas(&format!("SELECT * FROM (\n{q}\n) LIMIT 200"), &[]);
+        for q in [format!("SELECT * FROM read_csv('{sec}')"), format!("SELECT * FROM '{sec}'")] {
+            let f = como_el_agente(&q).unwrap_or_else(|e| panic!("el control debía leer el archivo con {q}: {}", e.message));
+            assert_eq!(f[0]["clave"], "no-debe-verse");
+        }
+        // Lo que importa es el efecto: la llamada puede acabar en error y el DROP ya se habrá ejecutado.
+        let _ = como_el_agente("SELECT 1) t) t; DROP TABLE proceso; SELECT 1 AS v FROM (SELECT * FROM (SELECT 1");
+        assert!(sin_proteccion.filas("SELECT count(*) AS n FROM proceso", &[]).is_err(), "el DROP inyectado borró la tabla");
+        drop(sin_proteccion);
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

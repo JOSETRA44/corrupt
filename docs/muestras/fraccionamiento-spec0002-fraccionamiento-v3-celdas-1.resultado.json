@@ -1,0 +1,416 @@
+{
+ "sello": {
+  "regla": "fraccionamiento",
+  "semilla": "spec0002-fraccionamiento-v3-celdas-1",
+  "controles": 40,
+  "señuelos": 10,
+  "universo_sin_alerta": 23778,
+  "celdas_con_alerta_de_la_ultima": 10675,
+  "precision_referencia": 0.95,
+  "mitad": "prueba: substr(md5('corrup-particion|' || entidad_id || '|' || sujeto_id || '|' || strftime(periodo, '%m/%Y')), 1, 1) >= '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "excluidas_por_revisadas": 97,
+  "versiones": {
+   "v3": {
+    "sha256": "6b16428a7db3d4b37dcb8c533650e04bf23f646dcf97e7932a5c1aae559615a0"
+   }
+  },
+  "sha256_hoja": "27e3ada68b625e62c1afc4934d46bb934fcee1394d729193d9ef33fcc4222253",
+  "sha256_llave": "2606ea2f57bebcd62c51762a0809d8507b23f2d703b235ddeb7080d7951a50e8",
+  "sellado": "2026-12-31T06:21:26+00:00"
+ },
+ "tipos": {
+  "control": {
+   "n": 40,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 20,
+    "explicación inocente": 0,
+    "pregunta en pie": 20
+   },
+   "pregunta_en_pie": [
+    20,
+    40,
+    0.338,
+    0.662
+   ]
+  },
+  "señuelo": {
+   "n": 10,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 1,
+    "explicación inocente": 0,
+    "pregunta en pie": 9
+   },
+   "pregunta_en_pie": [
+    9,
+    10,
+    0.555,
+    0.997
+   ]
+  }
+ },
+ "casos": [
+  {
+   "caso": "K001",
+   "clave": "f99569f689",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos"
+  },
+  {
+   "caso": "K002",
+   "clave": "5c4c319e3f",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "material médico en cuatro órdenes; dos justo bajo el tope"
+  },
+  {
+   "caso": "K003",
+   "clave": "d67b4e3b63",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "combustible en tres órdenes en el mes cada una cerca del tope; una errata («ara» por «para») parte el tema"
+  },
+  {
+   "caso": "K004",
+   "clave": "7aadf11b23",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "material médico delegado en cinco órdenes; cuatro justo bajo el tope el mismo día"
+  },
+  {
+   "caso": "K005",
+   "clave": "2715c56337",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos para proyectos distintos"
+  },
+  {
+   "caso": "K006",
+   "clave": "206a575f1e",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos"
+  },
+  {
+   "caso": "K007",
+   "clave": "ae1b911b23",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "equipos y accesorios de cómputo en varias órdenes superan el tope; caso límite"
+  },
+  {
+   "caso": "K008",
+   "clave": "fce6dc5246",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "materiales para actividades distintas; ningún grupo de lo mismo supera el tope"
+  },
+  {
+   "caso": "K009",
+   "clave": "443041f073",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "alimentación de pacientes hospitalizados en tres órdenes el mismo día; no identifica pacientes"
+  },
+  {
+   "caso": "K010",
+   "clave": "2d84c373ff",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "recibos de la distribuidora eléctrica descritos solo como «servicios»"
+  },
+  {
+   "caso": "K011",
+   "clave": "8873bc5101",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "medicamentos distintos en cinco órdenes en el mes superan el tope"
+  },
+  {
+   "caso": "K012",
+   "clave": "07b860feea",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "insumos de laboratorio no llegan al tope sin dos órdenes que no dicen qué compraron"
+  },
+  {
+   "caso": "K013",
+   "clave": "1088af37c2",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "seguro complementario de trabajo de riesgo en tres órdenes en una semana"
+  },
+  {
+   "caso": "K014",
+   "clave": "1ab4921d4b",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "servicios distintos para tramos con nombres distintos"
+  },
+  {
+   "caso": "K015",
+   "clave": "0ebe679b6d",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "materiales para mantenimiento de parques en tres órdenes superan el tope"
+  },
+  {
+   "caso": "K016",
+   "clave": "aca03ea772",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos"
+  },
+  {
+   "caso": "K017",
+   "clave": "49cae58889",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "compras para el mismo proyecto de inversión citado en cada orden superan el tope; la palabra «PIP» no está entre las que marcan obra"
+  },
+  {
+   "caso": "K018",
+   "clave": "05e703405d",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "siete reactivos de laboratorio el mismo día superan el tope"
+  },
+  {
+   "caso": "K019",
+   "clave": "c63b4927a7",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "nueve órdenes idénticas de hemodiálisis el mismo día; no identifica pacientes"
+  },
+  {
+   "caso": "K020",
+   "clave": "9565a9a67b",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "medicamentos delegados en siete órdenes en el mes"
+  },
+  {
+   "caso": "K021",
+   "clave": "643984ac30",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "cuatro compras de agregados para la misma obra; el nombre de la obra aparece cortado de forma distinta"
+  },
+  {
+   "caso": "K022",
+   "clave": "6707bfa888",
+   "tipo": "señuelo",
+   "caja": 2,
+   "nota": "las descripciones solo citan informes técnicos; no dicen qué se compró"
+  },
+  {
+   "caso": "K023",
+   "clave": "0fbad12df3",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "servicios distintos"
+  },
+  {
+   "caso": "K024",
+   "clave": "9e6aa2d286",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "medicamentos y material médico en 16 órdenes; varias justo bajo el tope"
+  },
+  {
+   "caso": "K025",
+   "clave": "948087915e",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos; solo dos de poliestireno"
+  },
+  {
+   "caso": "K026",
+   "clave": "51fc7c7d42",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "equipos de protección y vestuario en cinco órdenes superan el tope por poco; caso límite"
+  },
+  {
+   "caso": "K027",
+   "clave": "8c53168d67",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "material médico en seis órdenes en el mes; una justo bajo el tope"
+  },
+  {
+   "caso": "K028",
+   "clave": "234b869019",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "material y dispositivos médicos en siete órdenes en el mes"
+  },
+  {
+   "caso": "K029",
+   "clave": "29a64d08d3",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "equipos de protección para dos obras distintas en dos órdenes; el resto son bienes distintos"
+  },
+  {
+   "caso": "K030",
+   "clave": "9b854997b1",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "servicio de alimentación de comisarías pagado por mes en cuatro órdenes"
+  },
+  {
+   "caso": "K031",
+   "clave": "69ba723995",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "«prestación de servicios a los pacientes» no dice qué se compró"
+  },
+  {
+   "caso": "K032",
+   "clave": "c55b04ae33",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "tres análisis de agua el mismo día cada uno justo bajo el tope"
+  },
+  {
+   "caso": "K033",
+   "clave": "7c3740c860",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "internet dedicado en tres órdenes para distintas unidades supera el tope; dos palabras distintas parten el tema"
+  },
+  {
+   "caso": "K034",
+   "clave": "2a1e27b9f4",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "«cumplimiento de metas programadas» no dice qué se compró"
+  },
+  {
+   "caso": "K035",
+   "clave": "717f074705",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "medicamentos en once órdenes en el mes"
+  },
+  {
+   "caso": "K036",
+   "clave": "85f18bbc5f",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "las descripciones solo citan memorandos; no dicen qué se compró"
+  },
+  {
+   "caso": "K037",
+   "clave": "aa5c281886",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "leche evaporada en tres órdenes en el mes"
+  },
+  {
+   "caso": "K038",
+   "clave": "a469eb629d",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "una obra y un mantenimiento distintos; lo del mantenimiento no llega al tope"
+  },
+  {
+   "caso": "K039",
+   "clave": "1028e6ef82",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "equipos de medición hidrométrica en tres órdenes superan el tope; caso límite"
+  },
+  {
+   "caso": "K040",
+   "clave": "28156567d2",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "maderas para proyectos distintos no llegan al tope"
+  },
+  {
+   "caso": "K041",
+   "clave": "12c667b733",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "material médico y medicamentos en cuatro órdenes el mismo día cada una cerca del tope"
+  },
+  {
+   "caso": "K042",
+   "clave": "6a7de6d7f5",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "alimentos para el mismo comedor en tres órdenes en el mes; una cerca del tope"
+  },
+  {
+   "caso": "K043",
+   "clave": "0b66a3b751",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "combustible en ocho órdenes en el mes"
+  },
+  {
+   "caso": "K044",
+   "clave": "034183636c",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "tres compras para la misma actividad de mantenimiento; una cerca del tope; «actividad» no está entre las palabras que marcan obra"
+  },
+  {
+   "caso": "K045",
+   "clave": "b0b97f22ca",
+   "tipo": "control",
+   "caja": 4,
+   "nota": "medicamentos y material médico delegados en tres órdenes en el mes"
+  },
+  {
+   "caso": "K046",
+   "clave": "0a8f09920c",
+   "tipo": "señuelo",
+   "caja": 4,
+   "nota": "combustible en siete órdenes en el mes"
+  },
+  {
+   "caso": "K047",
+   "clave": "2e2a9872d4",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "solo dos órdenes de madera; ferretería es otra cosa"
+  },
+  {
+   "caso": "K048",
+   "clave": "9628b67ed0",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "bienes distintos"
+  },
+  {
+   "caso": "K049",
+   "clave": "e0deec245d",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "víveres para el mismo hogar no llegan al tope"
+  },
+  {
+   "caso": "K050",
+   "clave": "b9ba4782b8",
+   "tipo": "control",
+   "caja": 2,
+   "nota": "las descripciones solo citan cartas"
+  }
+ ],
+ "sensibilidad_estimada": [
+  0.46,
+  0.392,
+  0.558
+ ],
+ "escapes_estimados": [
+  11889,
+  8037,
+  15741
+ ]
+}

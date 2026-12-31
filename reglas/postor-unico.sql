@@ -1,5 +1,7 @@
 WITH ganador AS (
-  SELECT ocid, arg_max(proveedor_id, coalesce(monto, 0)) AS id, arg_max(proveedor, coalesce(monto, 0)) AS nombre,
+  -- En un empate de monto decide el id (y luego el nombre), no el orden de las filas: mismos datos, mismo id.
+  SELECT ocid, arg_max(proveedor_id, (coalesce(monto, 0), proveedor_id)) AS id,
+         arg_max(proveedor, (coalesce(monto, 0), proveedor_id, proveedor)) AS nombre,
          sum(monto) FILTER (moneda = 'PEN') AS monto, min(fecha) AS fecha
   FROM adjudicacion GROUP BY ocid
 ), pares AS (

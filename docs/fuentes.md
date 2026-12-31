@@ -20,9 +20,10 @@
 ## CONOSCE
 - Base: `https://conosce.osce.gob.pe/buscador/assets/67ae6c4a/reportes`. El tramo `67ae6c4a` parece generado por el sitio y puede cambiar. Si todo CONOSCE falla a la vez, búscalo en el portal y usa `CORRUP_CONOSCE`.
 - Los CSV separan con `|`, no usan comillas y vienen en **Windows-1252**, no en UTF-8 ni latin-1.
-- Sanciones y socios son una foto de **hoy**: lo vencido desaparece. Si no se guarda, la historia se pierde.
+- Sanciones y socios son una foto de **hoy**. La de sanciones trae también las cumplidas en los últimos años: la del 2026-12-26 tenía 6 886 de 9 802 filas ya vencidas, la más antigua terminada el 2022-12-26. Lo anterior desaparece. Un `FECHA_FIN` vacío (1 104 filas) no dice si la sanción es definitiva. Si no se guarda la foto, la historia se pierde.
 - Las órdenes de un mes siguen cambiando semanas después; por eso se vuelven a bajar hasta 45 días tras el cierre.
 - Hay archivos aún sin conectar en la misma base: postores, miembros de comité, consorcios, inhabilitaciones, penalidades, multas, entidades y `Diccionario.xlsx` con las columnas ([SPEC-0004](specs/SPEC-0004-mas-fuentes.md)).
+- `Diccionario.xlsx` está en la raíz de `reportes/`, pero no da rutas. La página `/buscador/` no lista archivos. No adivines rutas: pide el enlace a quien use el portal.
 
 ## SEACE
 - Los enlaces salen de la tabla `documento`: 1,23 millones en `prod1.seace.gob.pe` y 0,33 millones en `prod4.seace.gob.pe:9000` (contratos y anexos).

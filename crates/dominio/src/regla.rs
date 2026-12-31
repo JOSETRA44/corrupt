@@ -51,7 +51,7 @@ pub struct Regla {
     pub referencia: String,
     pub explicaciones_inocentes: Vec<String>,
     pub como_verificar: Vec<String>,
-    /// Fuentes sin las cuales la regla no puede opinar, además de los procesos del OECE.
+    /// Fuentes sin las cuales la regla no puede opinar: todas las que lee, `oece` incluida si toca sus tablas.
     #[serde(default)]
     pub requiere: Vec<String>,
     #[serde(default)]
@@ -89,6 +89,9 @@ impl Regla {
         if self.explicaciones_inocentes.is_empty() || self.como_verificar.is_empty() {
             return error("faltan explicaciones inocentes o pasos de verificación (Constitución II.3)");
         }
+        if self.requiere.is_empty() {
+            return error("declara en «requiere» las fuentes que lee: sin ellas diría «sin alerta» en vez de «no disponible» (Constitución I.2)");
+        }
         if !self.pregunta.trim_end().ends_with('?') {
             return error("la pregunta debe terminar en «?» (Constitución II.2)");
         }
@@ -105,7 +108,7 @@ mod tests {
             id: "x".into(), version: 1, titulo: "t".into(), pregunta: "¿p?".into(),
             madurez: Madurez::Experimental, peso: 1, norma: "n".into(), referencia: "r".into(),
             explicaciones_inocentes: vec!["e".into()], como_verificar: vec!["v".into()],
-            requiere: vec![], limites: vec![], sql: sql.into(),
+            requiere: vec!["oece".into()], limites: vec![], sql: sql.into(),
             parametros: parametros.iter().map(|(k, v)| ((*k).to_owned(), v.clone())).collect(),
         }
     }
@@ -133,6 +136,15 @@ mod tests {
         assert!(r.validar().is_err());
         r.pregunta = "¿p?".into();
         r.explicaciones_inocentes.clear();
+        assert!(r.validar().is_err());
+    }
+
+    /// Sin fuentes declaradas, la regla correría aunque faltaran sus datos (Constitución I.2).
+    #[test]
+    fn toda_regla_declara_al_menos_una_fuente() {
+        let mut r = regla("SELECT 1", &[]);
+        assert!(r.validar().is_ok());
+        r.requiere.clear();
         assert!(r.validar().is_err());
     }
 }

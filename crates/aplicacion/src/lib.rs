@@ -33,9 +33,10 @@ pub trait Almacen {
     /// Fuentes que la regla necesita y no están cargadas: sin ellas, «0 alertas» sería engañoso.
     fn faltantes(&self, regla: &Regla) -> Resultado<Vec<String>> {
         let mut faltan = vec![];
-        for f in std::iter::once("oece").chain(regla.requiere.iter().map(String::as_str)) {
-            if self.filas("SELECT 1 AS x FROM archivo_fuente WHERE split_part(nombre, '-', 1) = $1 LIMIT 1", &[f])?.is_empty() {
-                faltan.push(f.to_owned());
+        // Solo lo que la regla declara: fraccionamiento corre con órdenes sin el OECE (DT-003).
+        for f in &regla.requiere {
+            if self.filas("SELECT 1 AS x FROM archivo_fuente WHERE split_part(nombre, '-', 1) = $1 LIMIT 1", &[f.as_str()])?.is_empty() {
+                faltan.push(f.clone());
             }
         }
         Ok(faltan)

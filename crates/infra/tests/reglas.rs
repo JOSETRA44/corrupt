@@ -84,6 +84,29 @@ fn proveedor_sancionado() {
     assert_eq!(evaluar("proveedor-sancionado", &d), son(&["PE-RUC-vigente", "PE-RUC-definitiva"]));
 }
 
+/// DT-014: el detalle dice de cada sanción que regía ese día solo lo que la lista trae. Una sin fecha de fin no recibe
+/// la fecha de otra, y una ya cumplida antes de la buena pro no se menciona.
+#[test]
+fn proveedor_sancionado_describe_cada_sancion_sin_mezclarlas() {
+    let s = |r: &str, res: &str, i: &str, f: &str| format!("INSERT INTO sancion VALUES ('{r}','P','{i}',{f},'{res}','M');");
+    let d = [proceso("o", LP, 3, "2026-01-01"),
+        gana("o", "fechada", 1.0, "2026-02-01"), s("fechada", "R-1", "2026-01-15", "'2026-12-31'"), s("fechada", "R-0", "2020-01-01", "'2021-01-01'"),
+        gana("o", "abierta", 1.0, "2026-02-01"), s("abierta", "R-2", "2010-01-01", "NULL"),
+        gana("o", "mixta", 1.0, "2026-02-01"), s("mixta", "R-4", "2026-01-15", "'2026-12-31'"), s("mixta", "R-3", "2010-01-01", "NULL")].concat();
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(&d).unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "proveedor-sancionado").unwrap();
+    a.evaluar(&r).unwrap();
+    let detalles: BTreeSet<(String, String)> = a.filas("SELECT sujeto_id, detalle FROM alerta", &[]).unwrap().iter()
+        .map(|f| (f["sujeto_id"].as_str().unwrap().to_owned(), f["detalle"].as_str().unwrap().to_owned())).collect();
+    let esperado: BTreeSet<(String, String)> = [
+        ("PE-RUC-fechada", "Buena pro el 2026-02-01; ese día regía 1 sanción: R-1, desde 2026-01-15 hasta 2026-12-31."),
+        ("PE-RUC-abierta", "Buena pro el 2026-02-01; ese día regía 1 sanción: R-2, desde 2010-01-01, sin fecha de fin en la lista."),
+        ("PE-RUC-mixta", "Buena pro el 2026-02-01; ese día regían 2 sanciones: R-3, desde 2010-01-01, sin fecha de fin en la lista; R-4, desde 2026-01-15 hasta 2026-12-31."),
+    ].iter().map(|(s, d)| ((*s).to_owned(), (*d).to_owned())).collect();
+    assert_eq!(detalles, esperado);
+}
+
 #[test]
 fn monto_crece() {
     let caso = |r: &str, cat: &str, fin: &str| format!(
@@ -135,6 +158,59 @@ fn fraccionamiento() {
     assert_eq!(evaluar("fraccionamiento", &d), son(&["PE-RUC-20A"]));
 }
 
+/// SPEC-0002, fase 1: el tema sale del objeto, no del destino, de la fórmula de trámite ni de los códigos.
+#[test]
+fn fraccionamiento_lee_el_objeto_y_no_el_tramite() {
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    let con = |prov: &str, desc: &dyn Fn(usize) -> String| (0..3).map(|i| format!(
+        "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','{prov}-{i}','{}','SERVICIOS','Emitida','{menor}',20000,'Nuevos Soles','{prov}','P','2026-03-{:02}');", desc(i), i + 1))
+        .collect::<String>();
+    let d = [
+        // El objeto es vago; el destino no lo vuelve una misma compra.
+        con("20I", &|_| "ADQUISICIÓN DE MATERIAL MÉDICO PARA EL HOSPITAL REGIONAL".into()),
+        // Recibos de un servicio público: no hay concurso que evitar.
+        con("20J", &|_| "SERVICIO DE ENERGÍA ELÉCTRICA CORRESPONDIENTE AL MES DE FEBRERO".into()),
+        // No dice qué se compró.
+        con("20K", &|_| "CUMPLIMIENTO DE METAS PROGRAMADAS".into()),
+        // La misma fórmula delante de bienes distintos.
+        con("20L", &|i| format!("LA PRESENTE ORDEN DE COMPRA TIENE POR OBJETO LA ADQUISICIÓN DE {} PARA LA OBRA", ["AGREGADOS", "CEMENTO", "FIERRO"][i])),
+        // El mismo código de documento delante de servicios distintos.
+        con("20M", &|i| format!("ANEXO 5 N° 201{i}***META 197***{}", ["ALQUILER DE GRUPO ELECTRÓGENO", "PASAJES TERRESTRES", "FUMIGACIÓN"][i])),
+        // Detrás del código, el mismo servicio: sí es una pregunta.
+        con("20N", &|i| format!("ANEXO 5 N° 201{i}***META 197***ALQUILER DE AVIONETA")),
+    ].concat();
+    assert_eq!(evaluar("fraccionamiento", &d), son(&["PE-RUC-20N"]));
+}
+
+/// SPEC-0002, fase 3: ve variantes en plural y compras distintas para la misma obra, sin duplicar alertas.
+/// Describe la v3 candidata (docs/candidatas/fraccionamiento-v3), que no pasó la regla de decisión: la vigente es la v2.
+#[test]
+#[ignore = "v3 candidata descartada en SPEC-0002 fase 3; se activa si se adopta"]
+fn fraccionamiento_une_plurales_y_compras_de_una_misma_obra() {
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    let con = |prov: &str, monto: u32, descs: &[String]| descs.iter().enumerate().map(|(i, d)| format!(
+        "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','{prov}-{i}','{d}','BIENES','Emitida','{menor}',{monto},'Nuevos Soles','{prov}','P','2026-03-{:02}');", i + 1))
+        .collect::<String>();
+    let obra = "PARA LA OBRA MEJORAMIENTO DEL CAMINO VECINAL DEL SECTOR ALTO";
+    let para = |cosas: &[&str]| cosas.iter().map(|x| format!("ADQUISICIÓN DE {x} {obra}")).collect::<Vec<_>>();
+    let d = [
+        // Singular y plural son la misma necesidad.
+        con("20P", 20000, &["ADQUISICIÓN DE EQUIPO DE PROTECCIÓN PERSONAL".into(), "ADQUISICIÓN DE EQUIPOS DE PROTECCIÓN PERSONAL".into(),
+            "ADQUISICIÓN DE EQUIPOS DE PROTECCIÓN PERSONAL".into()]),
+        // Tres bienes distintos para la misma obra.
+        con("20Q", 20000, &para(&["CEMENTO", "FIERRO CORRUGADO", "AGREGADOS"])),
+        // Dos órdenes no bastan, aunque superen el tope.
+        con("20R", 30000, &para(&["CEMENTO", "FIERRO CORRUGADO"])),
+        // Un solo tema y una sola obra: una alerta, no dos.
+        con("20S", 20000, &para(&["CEMENTO", "CEMENTO", "CEMENTO"])),
+    ].concat();
+    assert_eq!(evaluar("fraccionamiento", &d), son(&["PE-RUC-20P", "PE-RUC-20Q", "PE-RUC-20S"]));
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(&d).unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "fraccionamiento").unwrap();
+    assert_eq!(a.evaluar(&r).unwrap(), 3, "cada proveedor debe tener una sola alerta");
+}
+
 #[test]
 fn proveedor_nuevo() {
     let socio = |r: &str, desde: &str| format!("INSERT INTO socio VALUES ('{r}','x{r}','N','SOCIO','{desde}');");
@@ -146,6 +222,137 @@ fn proveedor_nuevo() {
     assert_eq!(evaluar("proveedor-nuevo", &d), son(&["PE-RUC-20nuevo"]));
 }
 
+/// DT-015: la lista de socios es la de hoy; el detalle no afirma que no hubo socios más antiguos.
+#[test]
+fn proveedor_nuevo_dice_que_la_lista_de_socios_es_la_vigente() {
+    let d = [proceso("o", LP, 3, "2026-01-01"), gana("o", "20nuevo", 300000.0, "2026-02-01"),
+        "INSERT INTO socio VALUES ('20nuevo','x','N','SOCIO','2025-12-01');".to_owned()].concat();
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(&d).unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "proveedor-nuevo").unwrap();
+    a.evaluar(&r).unwrap();
+    let f = a.filas("SELECT detalle FROM alerta", &[]).unwrap();
+    assert_eq!(f.len(), 1);
+    assert_eq!(f[0]["detalle"].as_str(), Some("Entre los socios y representantes que figuran en la lista vigente del RNP, el registro más antiguo es del 2025-12-01, 62 días antes de la buena pro; quien dejó la empresa antes no figura."));
+}
+
+/// DT-012: dos alertas del mismo par con la misma fecha tienen id distinto, y el mismo dato da el mismo id.
+#[test]
+fn el_id_distingue_alertas_del_mismo_par_y_fecha() {
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    let d: String = ["ADQUISICIÓN DE TÓNER PARA IMPRESORA", "ADQUISICIÓN DE PAPEL BOND A4"].iter().enumerate()
+        .flat_map(|(k, desc)| (0..3).map(move |i| format!(
+            "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','{k}-{i}','{desc}','BIENES','Emitida','{menor}',20000,'Nuevos Soles','20Z','P','2026-03-{:02}');", i + 1)))
+        .collect();
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(&d).unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "fraccionamiento").unwrap();
+    let ids = |a: &mut AlmacenDuck| {
+        a.evaluar(&r).unwrap();
+        a.filas("SELECT id FROM alerta ORDER BY id", &[]).unwrap().iter().map(|f| f["id"].as_str().unwrap().to_owned()).collect::<Vec<_>>()
+    };
+    let primera = ids(&mut a);
+    assert_eq!(primera.len(), 2, "dos temas del mismo par y mes son dos alertas");
+    assert_ne!(primera[0], primera[1], "mismo par y misma fecha, pero alertas distintas: el id debe distinguirlas");
+    assert_eq!(ids(&mut a), primera, "el mismo dato debe dar el mismo id en cada corrida");
+}
+
+/// DT-011: órdenes de un mes de 2027 o de 2028 con la UIT de ese año.
+fn ordenes_de(anio: u32) -> String {
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    (0..3).map(|i| format!(
+        "INSERT INTO orden VALUES ('{anio}-01','20505208626','E','LIMA','{anio}-{i}','ADQUISICIÓN DE TÓNER PARA IMPRESORA','BIENES','Emitida','{menor}',20000,'Nuevos Soles','20Y','P','{anio}-01-{:02}');", i + 1))
+        .collect()
+}
+
+/// DT-011: la UIT de 2027 (DS 325-2026-EF, S/ 5 700) da un tope de S/ 45 600.
+#[test]
+fn fraccionamiento_conoce_la_uit_de_2027() {
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(&ordenes_de(2027)).unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "fraccionamiento").unwrap();
+    assert_eq!(a.evaluar(&r).unwrap(), 1, "tres órdenes de S/ 20 000 en enero de 2027 superan el tope");
+    let f = a.filas("SELECT referencia FROM alerta", &[]).unwrap();
+    assert_eq!(f[0]["referencia"].as_f64(), Some(45600.0));
+}
+
+/// DT-011: un año sin UIT no es «sin alerta»: la regla falla y dice qué año y qué falta.
+#[test]
+fn un_anio_sin_uit_es_un_error_que_lo_nombra() {
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(&ordenes_de(2028)).unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "fraccionamiento").unwrap();
+    let e = a.evaluar(&r).expect_err("un año sin UIT debe ser un error, no cero alertas");
+    assert!(e.message.contains("UIT de 2028") && e.message.contains("uit_2028"), "el error debe nombrar el año y qué falta: {}", e.message);
+}
+
+/// Datos inventados para cada regla, con los empates que la vuelven sensible al orden de las filas.
+fn con_empates(regla: &str) -> Vec<String> {
+    let adj = |o: &str, a: &str, prov: &str, monto: f64, fecha: &str| format!(
+        "INSERT INTO adjudicacion VALUES ('2026-01','{o}','{a}','PE-RUC-{prov}','P{prov}',{monto},'PEN','{fecha}');");
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    match regla {
+        // Dos ganadores con el mismo monto: ¿a cuál señala?
+        "postor-unico" => vec![proceso("pu", LP, 1, "2026-01-01"), adj("pu", "a1", "20A", 10.0, "2026-02-01"), adj("pu", "a2", "20B", 10.0, "2026-02-01")],
+        "plazo-corto" => (0..60).flat_map(|i| [proceso(&format!("n{i}"), LP, 3, "2026-01-01"), adj(&format!("n{i}"), "a", &format!("20N{i}"), 1.0, "2026-02-10")])
+            .chain([proceso("pc", LP, 3, "2026-01-01"), adj("pc", "a1", "20C", 5.0, "2026-01-08"), adj("pc", "a2", "20D", 5.0, "2026-01-08")]).collect(),
+        // Una adjudicación con dos proveedores (consorcio).
+        "monto-crece" => vec![proceso("mc", LP, 3, "2026-01-01"), adj("mc", "a1", "20E", 100.0, "2026-02-01"), adj("mc", "a1", "20F", 100.0, "2026-02-01"),
+            "INSERT INTO contrato VALUES ('2026-01','mc','c1','a1','C1',100,'PEN',130,'2026-01-01',NULL,NULL);".into()],
+        // El proveedor gana cinco procesos por el mismo monto (¿cuál es «el mayor»?) y su nombre aparece de dos formas.
+        "concentracion" => (0..9).flat_map(|i| [proceso(&format!("c{i}"), LP, 3, "2026-01-01"), match i {
+            0 => "INSERT INTO adjudicacion VALUES ('2026-01','c0','a-c0','PE-RUC-20G','P20G SAC',100,'PEN','2026-02-01');".into(),
+            1..5 => gana(&format!("c{i}"), "20G", 100.0, "2026-02-01"),
+            _ => gana(&format!("c{i}"), "20H", 100.0, "2026-02-01"),
+        }]).collect(),
+        // Dos resoluciones que empiezan el mismo día.
+        "proveedor-sancionado" => vec![proceso("ps", LP, 3, "2026-01-01"), gana("ps", "20J", 100.0, "2026-02-01"),
+            "INSERT INTO sancion VALUES ('20J','P','2026-01-01','2026-12-31','R-1','M');".into(),
+            "INSERT INTO sancion VALUES ('20J','P','2026-01-01','2026-12-31','R-2','M');".into()],
+        // El mismo RUC escrito con dos nombres en la lista de postores.
+        "socios-comunes" => vec![proceso("sc", LP, 2, "2026-01-01"),
+            "INSERT INTO postor VALUES ('2026-01','sc','PE-RUC-20K','Empresa K');".into(),
+            "INSERT INTO postor VALUES ('2026-01','sc','PE-RUC-20K','EMPRESA K SAC');".into(),
+            "INSERT INTO postor VALUES ('2026-01','sc','PE-RUC-20L','L');".into(), gana("sc", "20K", 10.0, "2026-02-01"),
+            "INSERT INTO socio VALUES ('20K','x','N','SOCIO','2020-01-01');".into(), "INSERT INTO socio VALUES ('20L','x','N','SOCIO','2020-01-01');".into()],
+        // Dos ítems del mismo proveedor, con su nombre escrito de dos formas.
+        "proveedor-nuevo" => vec![proceso("pn", LP, 3, "2026-01-01"), gana("pn", "20M", 300000.0, "2026-02-01"),
+            adj("pn", "a2", "20M", 1000.0, "2026-02-01").replace("'P20M'", "'P20M SAC'"),
+            "INSERT INTO socio VALUES ('20M','xm','N','SOCIO','2025-12-01');".into()],
+        // Montos cuya suma en coma flotante, impresa con dos decimales, depende del orden (…,92 o …,93).
+        "fraccionamiento" => [23323.549, 19463.965, 23612.411].iter().enumerate().map(|(i, m)| format!(
+            "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','o{i}','ADQUISICIÓN DE TÓNER PARA IMPRESORA','BIENES','Emitida','{menor}',{m},'Nuevos Soles','20Z','P','2026-03-0{}');", i + 1)).collect(),
+        otra => panic!("{otra}: añade sus datos con empates a con_empates"),
+    }
+}
+
+/// DT-012 promete «mismos datos, mismo id»: cada regla debe dar las mismas alertas, con el mismo id y el mismo texto,
+/// cargue las filas en un orden o en el inverso, y nunca dos alertas con el mismo id.
+#[test]
+fn el_id_no_depende_del_orden_de_los_datos() {
+    let mut fallas = Vec::new();
+    for r in cargar_reglas(None).unwrap() {
+        let datos = con_empates(&r.id);
+        let alertas = |orden: Vec<&String>| {
+            let mut a = AlmacenDuck::en_memoria().unwrap();
+            a.ejecutar(&orden.into_iter().map(String::as_str).collect::<String>()).unwrap();
+            a.evaluar(&r).unwrap();
+            a.filas("SELECT id, ocid, sujeto_id, sujeto, detalle FROM alerta ORDER BY ALL", &[]).unwrap()
+                .iter().map(|f| ["id", "ocid", "sujeto_id", "sujeto", "detalle"].map(|c| f[c].to_string())).collect::<Vec<_>>()
+        };
+        let (directo, inverso) = (alertas(datos.iter().collect()), alertas(datos.iter().rev().collect()));
+        assert!(!directo.is_empty(), "{}: los datos con empates deben dar al menos una alerta", r.id);
+        if directo != inverso {
+            fallas.push(format!("{}: el orden de las filas cambia la alerta\n  {directo:?}\n  {inverso:?}", r.id));
+        }
+        let ids: BTreeSet<_> = directo.iter().map(|f| &f[0]).collect();
+        if ids.len() != directo.len() {
+            fallas.push(format!("{}: {} alertas con {} id distintos {directo:?}", r.id, directo.len(), ids.len()));
+        }
+    }
+    assert!(fallas.is_empty(), "{}", fallas.join("\n"));
+}
+
 #[test]
 fn reevaluar_no_duplica() {
     let mut a = AlmacenDuck::en_memoria().unwrap();
@@ -153,6 +360,41 @@ fn reevaluar_no_duplica() {
     let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "postor-unico").unwrap();
     assert_eq!((a.evaluar(&r).unwrap(), a.evaluar(&r).unwrap()), (1, 1));
     assert_eq!(a.filas("SELECT * FROM alerta", &[]).unwrap().len(), 1);
+}
+
+/// DT-003: una regla exige las fuentes que lee, ni más ni menos.
+#[test]
+fn fraccionamiento_corre_sin_oece() {
+    let a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar("INSERT INTO archivo_fuente VALUES ('ordenes-2026-03','u','h',now()::TIMESTAMP,1)").unwrap();
+    let reglas = cargar_reglas(None).unwrap();
+    let regla = |id: &str| reglas.iter().find(|r| r.id == id).unwrap();
+    assert!(a.faltantes(regla("fraccionamiento")).unwrap().is_empty(), "con solo órdenes, fraccionamiento debe correr");
+    // Las que leen tablas del OECE siguen sin correr y dicen qué falta.
+    assert_eq!(a.faltantes(regla("monto-crece")).unwrap(), ["oece"]);
+    assert_eq!(a.faltantes(regla("proveedor-sancionado")).unwrap(), ["oece", "sancion"]);
+}
+
+/// Cada tabla que lee el SQL de una regla tiene su fuente en `requiere`: declarar de menos no debilita el aviso.
+#[test]
+fn toda_regla_declara_las_fuentes_que_lee() {
+    let fuente = |tabla: &str| match tabla {
+        "proceso" | "adjudicacion" | "contrato" | "postor" | "item" | "documento" => Some("oece"),
+        "orden" => Some("ordenes"),
+        "socio" => Some("socio"),
+        "sancion" => Some("sancion"),
+        _ => None,
+    };
+    for r in cargar_reglas(None).unwrap() {
+        let palabras: Vec<String> = r.sql.to_lowercase().split(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .filter(|p| !p.is_empty()).map(str::to_owned).collect();
+        let leidas: BTreeSet<&str> = palabras.windows(2).filter(|w| w[0] == "from" || w[0] == "join")
+            .filter_map(|w| fuente(&w[1])).collect();
+        assert!(!leidas.is_empty(), "{}: no encontré qué tablas lee", r.id);
+        for f in leidas {
+            assert!(r.requiere.iter().any(|x| x == f), "{} lee tablas de «{f}» y no lo declara en requiere", r.id);
+        }
+    }
 }
 
 #[test]

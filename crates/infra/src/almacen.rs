@@ -182,7 +182,8 @@ impl Almacen for AlmacenDuck {
             self.con.execute("DELETE FROM alerta WHERE regla = ?", [&r.id]).map_err(sql)?;
             let n = self.con.execute(
                 &format!("INSERT INTO alerta
-                    SELECT left(md5(concat_ws('|', '{id}', ocid, entidad_id, sujeto_id, fecha)), 12), '{id}', {v}, {p},
+                    -- El detalle distingue dos alertas del mismo par y fecha (DT-012); con los mismos datos, el mismo id.
+                    SELECT left(md5(concat_ws('|', '{id}', ocid, entidad_id, sujeto_id, fecha, detalle)), 12), '{id}', {v}, {p},
                            ocid, entidad_id, entidad, sujeto_id, sujeto, valor, referencia, detalle, monto, fecha,
                            now()::TIMESTAMP
                     FROM ({consulta})", id = r.id.replace('\'', ""), v = r.version, p = r.peso), [])
@@ -195,8 +196,76 @@ impl Almacen for AlmacenDuck {
         let consulta = consulta.trim().trim_end_matches(';');
         let falla = |e: duckdb::Error| Falla::new(Codigo::Usage, format!("consulta no válida: {e}"),
             "Mira las tablas y columnas con: corrup estado");
-        let mut st = self.con.prepare(&format!("SELECT to_json(t)::VARCHAR FROM (\n{consulta}\n) t")).map_err(falla)?;
+        // DT-016: el alias de la fila no puede llamarse como una columna de la consulta, o la columna lo tapa.
+        // Se leen los nombres con LIMIT 0 y se elige uno libre (DuckDB no distingue mayúsculas).
+        let columnas: Vec<String> = {
+            let mut st = self.con.prepare(&format!("SELECT * FROM (\n{consulta}\n) LIMIT 0")).map_err(falla)?;
+            let _ = st.query(params_from_iter(parametros)).map_err(falla)?; // solo para leer los nombres
+            st.column_names().into_iter().map(|c| c.to_lowercase()).collect()
+        };
+        let alias = (0..).map(|i| if i == 0 { "fila".to_owned() } else { format!("fila_{i}") })
+            .find(|a| !columnas.contains(a)).expect("siempre hay un nombre libre");
+        let mut st = self.con.prepare(&format!("SELECT to_json(\"{alias}\")::VARCHAR FROM (\n{consulta}\n) \"{alias}\""))
+            .map_err(falla)?;
         let filas = st.query_map(params_from_iter(parametros), |r| r.get::<_, String>(0)).map_err(falla)?;
         filas.map(|f| serde_json::from_str(&f.map_err(falla)?).map_err(Falla::interna)).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// DT-016: `filas` envuelve la consulta y le pone un alias a la fila; ninguna columna puede taparlo.
+    #[test]
+    fn filas_no_confunde_una_columna_con_la_fila() {
+        let a = AlmacenDuck::en_memoria().unwrap();
+        let casos: [(&str, &[&str], &str); 3] = [
+            ("SELECT 'x' AS t", &[], r#"{"t":"x"}"#),
+            ("SELECT ? AS t, 2 AS fila, 3 AS FILA_1", &["p"], r#"{"t":"p","fila":2,"FILA_1":3}"#),
+            ("SELECT 1 AS a WHERE false", &[], ""),
+        ];
+        for (q, parametros, esperado) in casos {
+            let f = a.filas(q, parametros).unwrap_or_else(|e| panic!("{q}: {}", e.message));
+            let texto = f.iter().map(|x| serde_json::to_string(x).unwrap()).collect::<String>();
+            assert_eq!(texto, esperado, "{q}");
+        }
+    }
+
+    /// INV-20, segunda defensa: aunque una sentencia cruda llegara a la conexión de `abrir_lectura` (sin el
+    /// `SELECT * FROM (…)` que la envuelve), la base es de solo lectura, los archivos y la red están cerrados y la
+    /// configuración, bloqueada. Lo único que se admite (objetos temporales, CHECKPOINT, VACUUM) no toca el archivo.
+    #[test]
+    fn la_conexion_de_lectura_rechaza_escribir_leer_archivos_y_extensiones() {
+        let dir = tempfile::tempdir().unwrap();
+        let rutas = Rutas { base: dir.path().to_path_buf() };
+        AlmacenDuck::abrir(&rutas).unwrap()
+            .ejecutar("INSERT INTO proceso VALUES ('2026-01','o1','T','D','LP','goods','E1','Entidad',NULL,NULL,1,'2026-01-01',3,3);").unwrap();
+        let secreto = dir.path().join("secreto.csv");
+        std::fs::write(&secreto, "clave\nno-debe-verse\n").unwrap();
+        let p = |x: &Path| x.display().to_string().replace('\'', "''");
+        let (sec, fuera) = (p(&secreto), p(&dir.path().join("fuera")));
+        let antes = std::fs::read(rutas.base_datos()).unwrap();
+        let a = AlmacenDuck::abrir_lectura(&rutas).unwrap();
+        let crudos = [
+            "DROP TABLE proceso".to_owned(), "DELETE FROM proceso".into(), "INSERT INTO proceso SELECT * FROM proceso".into(),
+            "UPDATE proceso SET titulo = 'x'".into(), "CREATE TABLE x AS SELECT 1".into(), "CREATE MACRO m() AS 1".into(),
+            format!("COPY proceso TO '{fuera}.csv'"), format!("COPY proceso FROM '{sec}'"), format!("EXPORT DATABASE '{fuera}'"),
+            format!("SELECT * FROM read_csv('{sec}')"), format!("SELECT * FROM read_text('{sec}')"),
+            "CREATE PERSISTENT SECRET s (TYPE s3, KEY_ID 'a', SECRET 'b')".into(),
+            format!("ATTACH '{fuera}.duckdb' AS otra"), "ATTACH ':memory:' AS m".into(),
+            "INSTALL httpfs".into(), "LOAD httpfs".into(), format!("LOAD '{sec}'"),
+            "SET enable_external_access = true".into(), "RESET enable_external_access".into(),
+            "SET lock_configuration = false".into(), format!("SET temp_directory = '{fuera}'"),
+        ];
+        let prosperan: Vec<&String> = crudos.iter().filter(|q| a.con.execute_batch(q).is_ok()).collect();
+        assert!(prosperan.is_empty(), "sentencias que la conexión de lectura dejó pasar: {prosperan:#?}");
+        for q in ["CREATE TEMP TABLE x AS SELECT 1", "CREATE TEMP VIEW v AS SELECT 1", "CHECKPOINT", "VACUUM"] {
+            a.con.execute_batch(q).unwrap();
+        }
+        assert_eq!(a.filas("SELECT count(*) AS n FROM proceso", &[]).unwrap()[0]["n"], 1, "una lectura funciona");
+        drop(a);
+        assert_eq!(std::fs::read(rutas.base_datos()).unwrap(), antes, "el archivo de la base no cambió");
+        assert!(!std::fs::read_dir(dir.path()).unwrap().flatten().any(|e| e.file_name().to_string_lossy().starts_with("fuera")));
     }
 }

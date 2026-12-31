@@ -28,4 +28,8 @@ impl Rutas {
     pub fn documentos(&self) -> PathBuf {
         self.base.join("documentos")
     }
+    /// Turnos por sitio que comparten todos los procesos de `corrup` del equipo (DT-001).
+    pub fn ritmo(&self) -> PathBuf {
+        self.base.join("ritmo")
+    }
 }

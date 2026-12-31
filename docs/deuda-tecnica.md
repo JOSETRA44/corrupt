@@ -4,7 +4,6 @@ Lo pendiente a sabiendas. Al pagar una deuda, bórrala de aquí y anótala en `C
 
 | Id | Deuda | Qué cuesta no pagarla |
 |---|---|---|
-| DT-001 | El límite de ritmo vive en cada proceso, no en el equipo | Varios `corrup` a la vez provocan bloqueos. Ya pasó |
 | DT-002 | `proceso.ofertas` y `procesos_ofertados` conservan un nombre que promete lo que no es | Quien lea el esquema repetirá OBS-0001. Se corrige con SPEC-0001 |
 | DT-005 | OCR solo en Windows | En otros sistemas los escaneados quedan sin leer |
 | DT-006 | RAR y DOCX se guardan sin leer | Unas 63 000 bases fuera de alcance |
@@ -12,3 +11,4 @@ Lo pendiente a sabiendas. Al pagar una deuda, bórrala de aquí y anótala en `C
 | DT-008 | Nada avisa si una fuente cambia de formato o dirección hasta que falla un `sync` | Se puede perder la foto de sanciones de esos días |
 | DT-009 | Sanciones y socios reemplazan la foto anterior | No se puede saber qué estaba vigente en el pasado |
 | DT-010 | Las versiones del OECE no se conservan, aunque la Constitución (I.3) pide guardar la anterior | No se ve qué cambió una entidad después de publicar |
+| DT-017 | El cortacircuito (pausa tras varias fallas seguidas) sigue viviendo en cada proceso; desde DT-001 el ritmo por sitio ya se comparte | Si un proceso ve fallas y se detiene, otro que corra a la vez sigue pidiendo al mismo sitio |

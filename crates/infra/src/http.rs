@@ -5,14 +5,16 @@ use reqwest::{blocking::Client, header, StatusCode, Url};
 use std::{
     collections::HashMap,
     fs::{self, File, OpenOptions},
-    io::{self, Read},
-    path::Path,
+    io::{self, Read, Seek, SeekFrom, Write},
+    path::{Path, PathBuf},
     sync::Mutex,
     thread::sleep,
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 const PAUSA: Duration = Duration::from_millis(700);
+/// Un turno compartido nunca está más adelante que esto: más allá, el reloj se atrasó o el archivo se dañó.
+const ADELANTO_MAXIMO: Duration = Duration::from_secs(60);
 const AGENTE: &str = concat!("corrup/", env!("CARGO_PKG_VERSION"), " (open-data research tool)");
 
 #[derive(Default)]
@@ -24,6 +26,8 @@ struct Sitio {
 pub struct Cliente {
     http: Client,
     sitios: Mutex<HashMap<String, Sitio>>,
+    /// Carpeta con un archivo de turnos por sitio, común a todos los procesos del equipo (DT-001).
+    ritmo: Option<PathBuf>,
 }
 
 impl Cliente {
@@ -34,13 +38,13 @@ impl Cliente {
             .timeout(Duration::from_secs(900))
             .build()
             .map_err(Falla::interna)?;
-        Ok(Self { http, sitios: Mutex::default() })
+        Ok(Self { http, sitios: Mutex::default(), ritmo: None })
     }
 
     /// Cliente cuyo ritmo por sitio comparten todos los procesos que usen la misma `carpeta` (DT-001).
     pub fn compartido(carpeta: &Path) -> Resultado<Self> {
         fs::create_dir_all(carpeta).map_err(Falla::interna)?;
-        Self::new()
+        Ok(Self { ritmo: Some(carpeta.to_path_buf()), ..Self::new()? })
     }
 
     pub fn texto(&self, url: &str) -> Resultado<String> {
@@ -144,7 +148,9 @@ impl Cliente {
             let ahora = Instant::now();
             let turno = s.ultimo.map_or(ahora, |t| (t + PAUSA).max(ahora));
             s.ultimo = Some(turno);
-            turno - ahora
+            let local = turno - ahora;
+            // Con carpeta compartida manda el turno del equipo; si el archivo falla, al menos el de este proceso.
+            self.ritmo.as_deref().and_then(|d| turno_del_equipo(d, sitio).ok()).map_or(local, |e| e.max(local))
         };
         sleep(espera);
         Ok(())
@@ -172,6 +178,30 @@ impl Cliente {
             }
         }
     }
+}
+
+fn ms_desde_1970() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX))
+}
+
+/// Reserva el siguiente turno del sitio para todo el equipo y devuelve cuánto esperar.
+/// El archivo guarda el último turno reservado (milisegundos desde 1970). Mientras se lee y se escribe está
+/// bloqueado; el sistema operativo suelta el bloqueo al cerrar el archivo o si el proceso muere.
+fn turno_del_equipo(carpeta: &Path, sitio: &str) -> io::Result<Duration> {
+    let nombre: String = sitio.chars().map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' }).collect();
+    let mut f = OpenOptions::new().create(true).truncate(false).read(true).write(true)
+        .open(carpeta.join(format!("{nombre}.turno")))?;
+    f.lock()?;
+    let mut anotado = String::new();
+    f.read_to_string(&mut anotado)?;
+    let (ahora, pausa, tope) = (ms_desde_1970(), PAUSA.as_millis() as u64, ADELANTO_MAXIMO.as_millis() as u64);
+    let previo = anotado.trim().parse::<u64>().ok().filter(|&t| t <= ahora.saturating_add(tope));
+    let turno = previo.map_or(ahora, |t| t.saturating_add(pausa).max(ahora));
+    let texto = turno.to_string();
+    f.seek(SeekFrom::Start(0))?;
+    f.write_all(texto.as_bytes())?;
+    f.set_len(texto.len() as u64)?;
+    Ok(Duration::from_millis(turno - ahora))
 }
 
 fn bloqueo(url: &str, que: &str) -> Falla {

@@ -222,6 +222,20 @@ fn proveedor_nuevo() {
     assert_eq!(evaluar("proveedor-nuevo", &d), son(&["PE-RUC-20nuevo"]));
 }
 
+/// DT-015: la lista de socios es la de hoy; el detalle no afirma que no hubo socios más antiguos.
+#[test]
+fn proveedor_nuevo_dice_que_la_lista_de_socios_es_la_vigente() {
+    let d = [proceso("o", LP, 3, "2026-01-01"), gana("o", "20nuevo", 300000.0, "2026-02-01"),
+        "INSERT INTO socio VALUES ('20nuevo','x','N','SOCIO','2025-12-01');".to_owned()].concat();
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(&d).unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "proveedor-nuevo").unwrap();
+    a.evaluar(&r).unwrap();
+    let f = a.filas("SELECT detalle FROM alerta", &[]).unwrap();
+    assert_eq!(f.len(), 1);
+    assert_eq!(f[0]["detalle"].as_str(), Some("Entre los socios y representantes que figuran en la lista vigente del RNP, el registro más antiguo es del 2025-12-01, 62 días antes de la buena pro; quien dejó la empresa antes no figura."));
+}
+
 /// DT-012: dos alertas del mismo par con la misma fecha tienen id distinto, y el mismo dato da el mismo id.
 #[test]
 fn el_id_distingue_alertas_del_mismo_par_y_fecha() {
@@ -301,7 +315,9 @@ fn con_empates(regla: &str) -> Vec<String> {
             "INSERT INTO postor VALUES ('2026-01','sc','PE-RUC-20K','EMPRESA K SAC');".into(),
             "INSERT INTO postor VALUES ('2026-01','sc','PE-RUC-20L','L');".into(), gana("sc", "20K", 10.0, "2026-02-01"),
             "INSERT INTO socio VALUES ('20K','x','N','SOCIO','2020-01-01');".into(), "INSERT INTO socio VALUES ('20L','x','N','SOCIO','2020-01-01');".into()],
+        // Dos ítems del mismo proveedor, con su nombre escrito de dos formas.
         "proveedor-nuevo" => vec![proceso("pn", LP, 3, "2026-01-01"), gana("pn", "20M", 300000.0, "2026-02-01"),
+            adj("pn", "a2", "20M", 1000.0, "2026-02-01").replace("'P20M'", "'P20M SAC'"),
             "INSERT INTO socio VALUES ('20M','xm','N','SOCIO','2025-12-01');".into()],
         // Montos cuya suma en coma flotante, impresa con dos decimales, depende del orden (…,92 o …,93).
         "fraccionamiento" => [23323.549, 19463.965, 23612.411].iter().enumerate().map(|(i, m)| format!(

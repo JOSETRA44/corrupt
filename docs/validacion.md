@@ -34,3 +34,6 @@ Semilla `spec0002-fraccionamiento-1`, 40 alertas al azar por versión de la **mi
 | v2 | 23 104 | 38 de 40 | 83–99 % |
 
 La v2 mantiene alerta en las 33 preguntas en pie de la muestra de la v1. Revisó un agente leyendo solo las descripciones de CONOSCE; falta que una persona repita al menos 20 casos.
+
+## Lo que no ve, 2026-12-31: `fraccionamiento`
+Semilla `spec0002-fraccionamiento-ca3-1`: 40 celdas al azar de las 23 344 de la mitad de prueba que ninguna versión alerta, y 10 señuelos con alerta, en una misma hoja ciega ([sello](muestras/fraccionamiento-spec0002-fraccionamiento-ca3-1.sello.json), [resultado](muestras/fraccionamiento-spec0002-fraccionamiento-ca3-1.resultado.json)). En 14 de 40 había una pregunta en pie (IC95 21–52 %): unos 8 170 escapes y una sensibilidad estimada del 53 % (43–65 %). Protocolo en [SPEC-0002, fase 2](specs/SPEC-0002-validar-reglas.md#fase-2).

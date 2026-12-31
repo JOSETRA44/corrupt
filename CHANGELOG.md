@@ -5,6 +5,7 @@
 - `fraccionamiento` (v2) toma el tema del objeto de la orden, no del destino («… para el hospital»), de la fórmula de trámite («la presente orden tiene por objeto…») ni de los códigos de documento; ya no cuenta recibos de agua y luz, actualizaciones de órdenes ni reconocimientos de deuda. En una muestra sellada de 40 alertas, lo que afirma se sostiene en 38 (IC95 83–99 %), frente a 33 de la v1 (67–93 %), y conserva las 33 preguntas en pie de la v1. Alertas de 2024-01 a 2026-11: 25 369 → 23 104 (SPEC-0002, fase 1).
 - `postor-unico` y `socios-comunes` (v2) ya no llaman «ofertas» a los postores que cuenta el OECE: en 20 de 21 procesos revisados son más que las ofertas reales. La detección no cambia todavía (OBS-0001).
 ### Añadido
+- Medida de lo que `fraccionamiento` no ve (SPEC-0002, fase 2): en 14 de 40 celdas sin alerta tomadas al azar había una pregunta en pie (IC95 21–52 %); la sensibilidad estimada de la v2 es 53 % (43–65 %). `medir.py sellar-celdas` y `abrir-celdas`.
 - `scripts/medir.py`: carga las órdenes de CONOSCE sin el binario y en cualquier sistema, ejecuta el SQL de `reglas/` tal cual (reproduce las 25 369 alertas del binario), y saca muestras selladas por mitades fijas de ajuste y prueba, con hoja ciega, llave aparte e intervalo exacto.
 - DT-012: el `id` de alerta se repite dentro de una misma regla.
 - Documentación para continuar el proyecto: `AGENTS.md`, método por especificaciones, conocimiento, fuentes, invariantes, observaciones, incidentes y specs.

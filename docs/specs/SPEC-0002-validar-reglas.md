@@ -1,6 +1,6 @@
 # SPEC-0002: medir la precisión de cada regla
 
-Estado: aprobada como criterio en la Constitución (II.4); en curso (fase 1 hecha) · 2026-12-31
+Estado: aprobada como criterio en la Constitución (II.4); en curso (fases 1 y 2 hechas) · 2026-12-31
 
 ## Problema
 Las ocho reglas son experimentales. Sin una medida, nadie puede saber cuánto confiar en una alerta.
@@ -8,7 +8,7 @@ Las ocho reglas son experimentales. Sin una medida, nadie puede saber cuánto co
 ## Criterios de aceptación
 - [ ] CA-1. Cada regla tiene al menos 30 casos al azar revisados con documentos, con su semilla anotada en [`validacion.md`](../validacion.md).
 - [ ] CA-2. Se publica la precisión con su intervalo del 95 %, no solo el porcentaje.
-- [ ] CA-3. Se mide también **lo que la regla no ve**, sobre casos al azar que no alertaron.
+- [ ] CA-3. Se mide también **lo que la regla no ve**, sobre casos al azar que no alertaron. Hecho para `fraccionamiento` ([fase 2](#fase-2)).
 - [ ] CA-4. La ficha muestra la medida, y la regla pasa a `validada` o se corrige.
 - [ ] CA-5. Un cambio de versión invalida la medida anterior.
 
@@ -18,7 +18,7 @@ Las ocho reglas son experimentales. Sin una medida, nadie puede saber cuánto co
 | `postor-unico` | 8 | Acierta, pero pierde muchos. Espera a SPEC-0001 |
 | `monto-crece` | 8 (v1) | Repetir con la v2 |
 | `socios-comunes` | 1 | Espera a SPEC-0001 |
-| `fraccionamiento` | 40 por versión (47 distintos) | v2: la afirmación se sostiene en 38 de 40 (IC95 83–99 %). Ver [fase 1](#fase-1) |
+| `fraccionamiento` | 47 alertas y 50 celdas | v2: la afirmación se sostiene en 38 de 40 (IC95 83–99 %), pero ve ~53 % (IC95 43–65 %) de las celdas con pregunta. Ver [fase 1](#fase-1) y [fase 2](#fase-2) |
 | Las otras cuatro | 0 | |
 
 ## Pistas
@@ -160,10 +160,10 @@ La proporción de celdas sin alerta en las que, aun así, hay una pregunta en pi
 - **Para qué sirve después.** Las notas de los escapes describen patrones, sin nombres. Una v3 debe redescubrirlos en la mitad de ajuste: no se ajusta con estos casos.
 
 ### Criterios de aceptación de la fase
-- [ ] F2-1. El sello (semilla, universo, versiones con su SHA-256 y huellas de hoja y llave) se publica en un commit anterior al del resultado.
-- [ ] F2-2. Ningún control tiene alerta de la v1 ni de la v2, y todos los señuelos tienen alerta de la v2. Lo comprueba `medir.py` al sellar y aborta si falla.
-- [ ] F2-3. 40 controles y 10 señuelos revisados, con los escapes y su intervalo, y la sensibilidad estimada con el suyo.
-- [ ] F2-4. La ficha de la regla y `estado.md` muestran lo que la regla no ve.
+- [x] F2-1. El sello (semilla, universo, versiones con su SHA-256 y huellas de hoja y llave) se publica en un commit anterior al del resultado.
+- [x] F2-2. Ningún control tiene alerta de la v1 ni de la v2, y todos los señuelos tienen alerta de la v2. Lo comprueba `medir.py` al sellar y aborta si falla.
+- [x] F2-3. 40 controles y 10 señuelos revisados, con los escapes y su intervalo, y la sensibilidad estimada con el suyo.
+- [x] F2-4. La ficha de la regla y `estado.md` muestran lo que la regla no ve.
 
 ### Fuera de alcance
 - Cambiar la regla. Si los escapes muestran un patrón grande, se abre una v3 con su propia medida.
@@ -171,4 +171,26 @@ La proporción de celdas sin alerta en las que, aun así, hay una pregunta en pi
 - Lo que no está en CONOSCE: órdenes no registradas y necesidades repartidas entre proveedores distintos.
 
 ### Evidencia
-Pendiente.
+**F2-1, sello antes de revisar.** Commit `6f36d34`, [`…ca3-1.sello.json`](../muestras/fraccionamiento-spec0002-fraccionamiento-ca3-1.sello.json). Resultado: [`…ca3-1.resultado.json`](../muestras/fraccionamiento-spec0002-fraccionamiento-ca3-1.resultado.json). El SHA-256 de la v2 difiere del de la fase 1 porque la ficha ganó una línea de `limites`; el SQL no cambió (`git diff 0f1baf4 HEAD -- reglas/fraccionamiento.sql` vacío).
+
+**F2-2.** `medir.py sellar-celdas` comprobó que el filtro `candidato` es el mismo en v1 y v2, que ninguno de los 40 controles tiene alerta y que los 10 señuelos sí la tienen. Excluyó las 47 celdas revisadas en la fase 1.
+
+**F2-3, medida.**
+
+| | Casos | Pregunta en pie | IC95 exacto | Explicación inocente | Sin pregunta |
+|---|---|---|---|---|---|
+| Controles (sin alerta) | 40 | **14 (35 %)** | 21–52 % | 0 | 26 |
+| Señuelos (con alerta de la v2) | 10 | 6 | 26–88 % | 2 | 2 |
+
+- **Escapes estimados** en la mitad de prueba: 0,35 × 23 344 ≈ **8 170 celdas** (4 809–12 069).
+- **Sensibilidad estimada de la v2: 53 %** (43–65 %): de las celdas con una pregunta en pie, la regla ve más o menos la mitad. El intervalo no incluye la incertidumbre de la precisión (0,95; IC 83–99 %); con ella sería algo más ancho.
+- **Señuelos.** La afirmación se sostiene en 8 de 10, coherente con la fase 1. Los dos que no se sostienen son patrones nuevos de la v2: pagos de adquisiciones anteriores («cert. para pago … en cumplimiento a …») y descripciones que solo traen códigos y unidades.
+
+**Por qué se escapan.** Patrones de las 14 notas, sin nombres y para redescubrir en la mitad de ajuste:
+1. **Variantes de la misma necesidad con temas distintos** (9): singular y plural («equipo» y «equipos de protección»), sinónimos («vestuario», «vestuario de seguridad», «indumentaria»), seguros distintos del mismo parque de vehículos, repuestos y dispositivos con nombres distintos, medicamentos de la misma familia, mantenimiento de varios establecimientos con distintos nombres de obra.
+2. **Bienes o servicios distintos para la misma obra o proyecto** (4): la regla agrupa por tema, nunca por obra. Ejemplos: seis servicios para una misma obra, que suman cuatro veces el tope; siete órdenes de materiales para un mismo proyecto.
+3. **Iniciales o códigos sin cifras delante del objeto** (1): «MCAB-», «MCABR-» y «MCABRE-» parten en tres temas el mismo guante.
+
+**Lo que esta medida no dice.** Revisó un agente con la hoja ciega, leyendo solo las descripciones (en K029 consultó la descripción completa en la copia local, porque la hoja la cortaba). Los controles y los señuelos se mostraron igual, pero una celda que agrupa bien un mismo tema se reconoce. Con 40 controles, el intervalo de la sensibilidad es ancho.
+
+**Qué implica.** La regla es precisa pero poco sensible: un 0 en una entidad no dice que no haya compras partidas (Constitución I.2). Subir la sensibilidad sin perder precisión es una v3: agrupar variantes de la misma necesidad (raíz de la palabra, plural) y, aparte, órdenes que citan la misma obra. Hay que medirla con semillas nuevas en las dos direcciones, precisión y escapes, y ajustarla solo con la mitad de ajuste.

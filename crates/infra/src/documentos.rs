@@ -151,7 +151,7 @@ fn del_zip(bytes: &[u8], cupo: &mut usize) -> Resultado<(Vec<Pagina>, Vec<String
     let malo = |e: zip::result::ZipError| Falla::new(Codigo::Api, format!("ZIP ilegible: {e}"), "Ábrelo en tu equipo para comprobar si está dañado.");
     let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(malo)?;
     // Sin motor, cada PDF parecería dañado: es un fallo del programa y debe decirse.
-    if z.file_names().any(|n| n.to_lowercase().ends_with(".pdf")) {
+    if z.file_names().any(|n| n.as_ref().is_ok_and(|n| n.to_lowercase().ends_with(".pdf"))) {
         motor()?;
     }
     let (mut paginas, mut omitidos, mut quedan) = (vec![], vec![], MAX_BYTES);

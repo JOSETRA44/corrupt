@@ -159,6 +159,33 @@ fn fraccionamiento_lee_el_objeto_y_no_el_tramite() {
     assert_eq!(evaluar("fraccionamiento", &d), son(&["PE-RUC-20N"]));
 }
 
+/// SPEC-0002, fase 3: ve variantes en plural y compras distintas para la misma obra, sin duplicar alertas.
+#[test]
+fn fraccionamiento_une_plurales_y_compras_de_una_misma_obra() {
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    let con = |prov: &str, monto: u32, descs: &[String]| descs.iter().enumerate().map(|(i, d)| format!(
+        "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','{prov}-{i}','{d}','BIENES','Emitida','{menor}',{monto},'Nuevos Soles','{prov}','P','2026-03-{:02}');", i + 1))
+        .collect::<String>();
+    let obra = "PARA LA OBRA MEJORAMIENTO DEL CAMINO VECINAL DEL SECTOR ALTO";
+    let para = |cosas: &[&str]| cosas.iter().map(|x| format!("ADQUISICIÓN DE {x} {obra}")).collect::<Vec<_>>();
+    let d = [
+        // Singular y plural son la misma necesidad.
+        con("20P", 20000, &["ADQUISICIÓN DE EQUIPO DE PROTECCIÓN PERSONAL".into(), "ADQUISICIÓN DE EQUIPOS DE PROTECCIÓN PERSONAL".into(),
+            "ADQUISICIÓN DE EQUIPOS DE PROTECCIÓN PERSONAL".into()]),
+        // Tres bienes distintos para la misma obra.
+        con("20Q", 20000, &para(&["CEMENTO", "FIERRO CORRUGADO", "AGREGADOS"])),
+        // Dos órdenes no bastan, aunque superen el tope.
+        con("20R", 30000, &para(&["CEMENTO", "FIERRO CORRUGADO"])),
+        // Un solo tema y una sola obra: una alerta, no dos.
+        con("20S", 20000, &para(&["CEMENTO", "CEMENTO", "CEMENTO"])),
+    ].concat();
+    assert_eq!(evaluar("fraccionamiento", &d), son(&["PE-RUC-20P", "PE-RUC-20Q", "PE-RUC-20S"]));
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(&d).unwrap();
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "fraccionamiento").unwrap();
+    assert_eq!(a.evaluar(&r).unwrap(), 3, "cada proveedor debe tener una sola alerta");
+}
+
 #[test]
 fn proveedor_nuevo() {
     let socio = |r: &str, desde: &str| format!("INSERT INTO socio VALUES ('{r}','x{r}','N','SOCIO','{desde}');");

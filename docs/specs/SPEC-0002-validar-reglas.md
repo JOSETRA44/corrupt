@@ -194,3 +194,33 @@ La proporción de celdas sin alerta en las que, aun así, hay una pregunta en pi
 **Lo que esta medida no dice.** Revisó un agente con la hoja ciega, leyendo solo las descripciones (en K029 consultó la descripción completa en la copia local, porque la hoja la cortaba). Los controles y los señuelos se mostraron igual, pero una celda que agrupa bien un mismo tema se reconoce. Con 40 controles, el intervalo de la sensibilidad es ancho.
 
 **Qué implica.** La regla es precisa pero poco sensible: un 0 en una entidad no dice que no haya compras partidas (Constitución I.2). Subir la sensibilidad sin perder precisión es una v3: agrupar variantes de la misma necesidad (raíz de la palabra, plural) y, aparte, órdenes que citan la misma obra. Hay que medirla con semillas nuevas en las dos direcciones, precisión y escapes, y ajustarla solo con la mitad de ajuste.
+
+<a id="fase-3"></a>
+## Fase 3: una v3 que vea más sin perder precisión (2026-12-31)
+
+### Por qué
+La fase 2 mostró que la v2 ve ~53 % (IC95 43–65 %) de las celdas con pregunta. De los 14 escapes, 9 son variantes de la misma necesidad con otro nombre y 4 son compras distintas para la misma obra. Agrupar más puede subir la sensibilidad y bajar la precisión: hay que medir las dos.
+
+### Qué cambia (v3, candidata)
+1. **Raíz singular.** Cada palabra del tema pierde su plural: «equipos» → «equipo», «materiales» → «material». El tema sigue siendo de dos palabras.
+2. **Grupos por obra.** Un tipo nuevo de alerta: al menos 3 órdenes menores del mismo proveedor en el mes que citan la misma obra o proyecto (CUI o el nombre que sigue a «obra», «proyecto» o «IOARR»), que juntas superan el tope y abarcan **al menos dos temas distintos**. Así solo aparece cuando aporta algo sobre los grupos por tema.
+3. Todo lo demás, igual a la v2. Se ajusta solo con la mitad de ajuste; luego se congela con un commit **antes** de sellar.
+
+### Protocolo de medida
+- **Precisión de lo nuevo.** De la mitad de prueba, 30 alertas de la v3 que **no son idénticas** a un grupo de la v2 (nuevas o cambiadas), al azar con semilla `spec0002-fraccionamiento-v3-alertas-1`, fuera de las celdas ya revisadas. Se usan las cajas de la fase 1. Así se mide `p_nuevo`. Para las alertas idénticas a la v2 vale la precisión de la fase 1 (38/40). La precisión de la v3 es la mezcla ponderada por cuántas hay de cada clase.
+- **Escapes.** De la mitad de prueba, 40 celdas candidatas sin alerta de la v3, al azar con semilla `spec0002-fraccionamiento-v3-celdas-1`, más 10 señuelos con alerta de la v3, fuera de las celdas ya revisadas. Se usan las cajas y la estimación de la fase 2.
+- **Regla de decisión, fijada aquí.** La v3 reemplaza a la v2 solo si se cumplen las tres:
+  1. `p_nuevo` ≥ 80 % (punto) y su intervalo inferior ≥ 60 %;
+  2. la precisión mezclada de la v3 ≥ 90 % (punto);
+  3. la sensibilidad estimada de la v3 supera a la de la v2 (53 %) y la proporción de escapes en celdas sin alerta baja del 35 % (punto).
+
+  Si falla alguna, la v2 se queda y el resultado negativo se publica igual. No se prueba otra candidata sobre esta mitad de prueba.
+
+### Criterios de aceptación de la fase
+- [ ] F3-1. Una prueba en `reglas.rs` falla con la v2 y pasa con la v3: variantes en plural se agrupan; tres compras distintas para la misma obra alertan; dos órdenes de la misma obra no alertan; un grupo por obra de un solo tema no se duplica.
+- [ ] F3-2. `medir.py` reconstruye los grupos de la v3, por tema y por obra, y cuadra con el total de alertas.
+- [ ] F3-3. Sellos publicados antes de los resultados, con ambas medidas y sus intervalos.
+- [ ] F3-4. Se aplica la regla de decisión tal como está escrita, y la ficha, el estado y el CHANGELOG lo dicen.
+
+### Evidencia
+Pendiente.

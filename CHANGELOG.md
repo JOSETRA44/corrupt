@@ -2,6 +2,7 @@
 
 ## [Sin publicar]
 ### Corregido
+- DT-007, cerrada sin código: los umbrales que usan las reglas eran los mismos antes de la Ley 32069. Son 8 UIT para contratos menores y la prohibición de fraccionar (`fraccionamiento`), y 25 % de adicionales en bienes y servicios y 15 % en obras (`monto-crece`). Las citas son, en el TUO de la Ley 30225 (DS 082-2019-EF, vigente hasta el 21-04-2025), los arts. 5.1.a, 20, 34.3 y 34.4; en la Ley 32069 (desde el 22-04-2025), los arts. 34.1, 50.1, 64.1 y 64.2. La tabla está en `conocimiento.md`. No cambia ninguna alerta, y la medida de `fraccionamiento` v2 (SPEC-0002, fase 1) vale igual para 2024 y 2025. Se anota DT-019: desde la Ley 32069, el 15 % rige para obras de solo construcción.
 - DT-010 (Constitución I.3): recargar un mes del OECE ya no borra la versión anterior. `version_oece` guarda, por cada recarga, las filas que salieron («baja») y las que entraron («alta») en cualquiera de las seis tablas del mes, como JSON, con la fecha y las huellas de la versión anterior y la nueva.
   - **Diseño:** es el más simple que cumple I.3 sin duplicar la base. La versión anterior se reconstruye exacta (la vigente, sin las altas, con las bajas); copiar la versión entera, o llevar historia por fila como DT-009, habría duplicado los datos del OECE.
   - **Qué no se guarda:** la primera carga de un mes no anota nada, una recarga sin cambios tampoco, y los archivos crudos se siguen borrando.

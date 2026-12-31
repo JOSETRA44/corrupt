@@ -1,5 +1,5 @@
 //! Cliente HTTP prudente: se identifica, limita su ritmo por sitio, reanuda y no insiste ante bloqueos.
-use corrup_aplicacion::resiliencia::{decidir, parece_desafio, pausa_del_sitio, Cortacircuito, Decision};
+use corrup_aplicacion::resiliencia::{decidir, parece_desafio, pausa_del_sitio, Cortacircuito, Decision, PAUSA_MAXIMA};
 use corrup_aplicacion::{Codigo, Falla, Resultado};
 use reqwest::{blocking::Client, header, StatusCode, Url};
 use std::{
@@ -24,6 +24,8 @@ const AGENTE: &str = concat!("corrup/", env!("CARGO_PKG_VERSION"), " (open-data 
 struct Sitio {
     ultimo: Option<Instant>,
     corte: Cortacircuito,
+    /// Hasta cuándo no se pide nada al sitio tras un rechazo, y por qué (DT-018).
+    rechazo: Option<(Instant, String)>,
 }
 
 pub struct Cliente {
@@ -145,6 +147,13 @@ impl Cliente {
         let espera = {
             let mut m = self.sitios.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             let s = m.entry(sitio.to_owned()).or_default();
+            // DT-018: tras un rechazo, visto aquí o por otro proceso del equipo, no se pide nada al sitio.
+            if let Some((hasta, motivo)) = s.rechazo.as_ref().filter(|(h, _)| *h > Instant::now()) {
+                return Err(en_pausa(sitio, *hasta - Instant::now(), motivo));
+            }
+            if let Some((queda, motivo)) = self.ritmo.as_deref().and_then(|d| rechazo_del_equipo(d, sitio, None).ok().flatten()) {
+                return Err(en_pausa(sitio, queda, &motivo));
+            }
             // Basta con que esté abierto el propio o el del equipo: nadie insiste más que antes.
             let equipo = self.ritmo.as_deref().and_then(|d| fallas_del_equipo(d, sitio, None).ok()).unwrap_or(0);
             if s.corte.abierto() || equipo >= Cortacircuito::LIMITE {
@@ -171,7 +180,17 @@ impl Cliente {
     }
 
     /// DT-018: deja de pedir al sitio durante `pausa`, en este proceso y en los demás del equipo.
-    fn rechazar(&self, _sitio: &str, _pausa: Duration, _motivo: &str) {}
+    fn rechazar(&self, sitio: &str, pausa: Duration, motivo: &str) {
+        let mut m = self.sitios.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let s = m.entry(sitio.to_owned()).or_default();
+        let hasta = Instant::now() + pausa;
+        if s.rechazo.as_ref().is_none_or(|(h, _)| *h < hasta) {
+            s.rechazo = Some((hasta, motivo.to_owned()));
+        }
+        if let Some(d) = self.ritmo.as_deref() {
+            let _ = rechazo_del_equipo(d, sitio, Some((pausa, motivo)));
+        }
+    }
 
     fn rendirse(&self, url: &str, sitio: &str, d: Decision, estado: Option<StatusCode>, espera: Option<u64>) -> Falla {
         if let Some(p) = pausa_del_sitio(estado.map(|s| s.as_u16()), false, espera) {
@@ -195,13 +214,40 @@ impl Cliente {
     }
 }
 
+fn en_pausa(sitio: &str, queda: Duration, motivo: &str) -> Falla {
+    let minutos = queda.as_secs().div_ceil(60).max(1);
+    Falla::new(if motivo.contains("429") { Codigo::RateLimit } else { Codigo::Auth },
+        format!("{sitio}: en pausa {minutos} min más porque el sitio {motivo}"),
+        "Ante un rechazo, corrup se detiene en ese sitio (Constitución IV.3). Mientras tanto, abre el documento en tu navegador y regístralo con: corrup documento <URL> --archivo <RUTA>")
+}
+
+/// Rechazo vigente del sitio para todo el equipo: cuánto queda y por qué. Con `nuevo`, lo anota antes, sin acortar
+/// uno que dure más. El archivo guarda «hasta_ms motivo». Uno vencido, más allá de un día (reloj atrasado) o
+/// ilegible no cuenta: entonces manda lo que vio este proceso.
+fn rechazo_del_equipo(carpeta: &Path, sitio: &str, nuevo: Option<(Duration, &str)>) -> io::Result<Option<(Duration, String)>> {
+    let (mut f, anotado) = abrir_bloqueado(carpeta, sitio, "rechazo")?;
+    let ahora = ms_desde_1970();
+    let tope = ahora.saturating_add((PAUSA_MAXIMA + ADELANTO_MAXIMO).as_millis() as u64);
+    let vigente = anotado.trim().split_once(' ')
+        .and_then(|(h, m)| h.parse::<u64>().ok().map(|h| (h, m.to_owned())))
+        .filter(|(h, _)| *h > ahora && *h <= tope);
+    let (hasta, motivo) = match (nuevo, vigente) {
+        (Some((p, m)), v) => {
+            let propio = ahora.saturating_add(p.as_millis() as u64);
+            let (h, m) = match v { Some((h, m0)) if h >= propio => (h, m0), _ => (propio, m.to_owned()) };
+            reescribir(&mut f, &format!("{h} {m}"))?;
+            (h, m)
+        }
+        (None, Some(v)) => v,
+        (None, None) => return Ok(None),
+    };
+    Ok(Some((Duration::from_millis(hasta - ahora), motivo)))
+}
+
 fn ms_desde_1970() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX))
 }
 
-/// Reserva el siguiente turno del sitio para todo el equipo y devuelve cuánto esperar.
-/// El archivo guarda el último turno reservado (milisegundos desde 1970). Mientras se lee y se escribe está
-/// bloqueado; el sistema operativo suelta el bloqueo al cerrar el archivo o si el proceso muere.
 /// Abre y bloquea el archivo `<sitio>.<tipo>` de la carpeta compartida y devuelve lo que tenía anotado.
 /// El sistema operativo suelta el bloqueo al cerrar el archivo o si el proceso muere.
 fn abrir_bloqueado(carpeta: &Path, sitio: &str, tipo: &str) -> io::Result<(File, String)> {
@@ -239,6 +285,8 @@ fn fallas_del_equipo(carpeta: &Path, sitio: &str, cambio: Option<bool>) -> io::R
     Ok(nuevo)
 }
 
+/// Reserva el siguiente turno del sitio para todo el equipo y devuelve cuánto esperar.
+/// El archivo guarda el último turno reservado (milisegundos desde 1970).
 fn turno_del_equipo(carpeta: &Path, sitio: &str) -> io::Result<Duration> {
     let (mut f, anotado) = abrir_bloqueado(carpeta, sitio, "turno")?;
     let (ahora, pausa, tope) = (ms_desde_1970(), PAUSA.as_millis() as u64, ADELANTO_MAXIMO.as_millis() as u64);

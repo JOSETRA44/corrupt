@@ -24,6 +24,7 @@ Cada punto costó una medición o un fallo. Los significados de campos del OECE 
 - En esos reportes el texto sale pegado y desordenado: `18:20486751151` es una hora seguida de un RUC. Exigir un espacio antes del RUC pierde postores.
 - El OCR acierta en párrafos y falla en tablas, sellos y firmas. Un RUC leído por OCR se valida con su dígito verificador antes de usarlo.
 - Las firmas digitales visibles incluyen DNI. No los guardes ni los muestres.
+- **Qué respuesta habla del sitio y cuál de un documento** (DT-018, `resiliencia::pausa_del_sitio`): un 401, un 403 o una página de verificación humana dicen que el sitio rechaza al programa, así que se pausa todo el sitio 6 h para todo el equipo. Un 429 persistente pide bajar el ritmo: se pausa lo que diga Retry-After (15 min a 24 h; 1 h si no lo dice). Un 404 o 410 es solo ese documento: no se pausa nada. Un 5xx o la falta de respuesta son pasajeros y los cuenta el cortacircuito (3 seguidas, 15 min). El estado de cada sitio vive en `ritmo/` dentro de la carpeta de datos.
 
 ## DuckDB 2.0
 - La sintaxis de lambda es `lambda x: …`; la flecha `->` está retirada.

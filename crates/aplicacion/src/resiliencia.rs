@@ -38,9 +38,24 @@ pub fn decidir(estado: Option<u16>, intento: u32, retry_after: Option<u64>) -> D
 /// - 429 que sigue tras los reintentos (o pide esperar más de un minuto): lo que pida el sitio, entre
 ///   `PAUSA_MINIMA_POR_RITMO` y `PAUSA_MAXIMA`; si no lo dice, `PAUSA_POR_RITMO`.
 /// - 404 y 410 son de ese documento; 5xx y la falta de respuesta, de una caída pasajera: los cuenta el cortacircuito.
-pub fn pausa_del_sitio(_estado: Option<u16>, _desafio: bool, _retry_after: Option<u64>) -> Option<Duration> {
-    None
+pub fn pausa_del_sitio(estado: Option<u16>, desafio: bool, retry_after: Option<u64>) -> Option<Duration> {
+    if desafio {
+        return Some(PAUSA_POR_BLOQUEO);
+    }
+    match estado {
+        Some(401 | 403) => Some(PAUSA_POR_BLOQUEO),
+        Some(429) => Some(retry_after.map_or(PAUSA_POR_RITMO,
+            |s| Duration::from_secs(s).clamp(PAUSA_MINIMA_POR_RITMO, PAUSA_MAXIMA))),
+        _ => None,
+    }
 }
+
+/// No se sabe cuánto dura un rechazo (el del SEACE de 2026-12-30 seguía horas después): se vuelve otro día o, mientras
+/// tanto, se usa el navegador de la persona.
+pub const PAUSA_POR_BLOQUEO: Duration = Duration::from_secs(6 * 3600);
+pub const PAUSA_POR_RITMO: Duration = Duration::from_secs(3600);
+pub const PAUSA_MINIMA_POR_RITMO: Duration = Duration::from_secs(15 * 60);
+pub const PAUSA_MAXIMA: Duration = Duration::from_secs(24 * 3600);
 
 /// Corta el acceso a un sitio tras varias fallas seguidas.
 #[derive(Debug, Default, Clone)]

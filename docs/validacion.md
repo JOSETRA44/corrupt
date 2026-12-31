@@ -44,3 +44,6 @@ Dos muestras selladas de la mitad de prueba ([sello y resultado de alertas nueva
 - En 20 de 40 celdas sin alerta había una pregunta en pie (IC95 34–66 %).
 
 No pasó la regla de decisión, y la v2 sigue vigente ([fase 3](specs/SPEC-0002-validar-reglas.md#fase-3)).
+
+## Pendiente: `monto-crece` v2
+Fijada el 2026-12-31 con la semilla `spec0002-monto-crece-v2-1`: 30 casos de la mitad de prueba, excluidos los 8 de la v1. Se ejecuta con `scripts/validar.py sellar` donde el OECE responda ([SPEC-0002, fase 4](specs/SPEC-0002-validar-reglas.md#fase-4)). Aquí no se pudo: el OECE responde 403.

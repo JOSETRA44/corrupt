@@ -20,7 +20,7 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 |---|---|---|
 | `postor-unico` | 1 622 | Lo que señala es cierto (8 de 8), pero se le escapa la mayoría: OBS-0001 |
 | `socios-comunes` | 5 506 | **Dudosa**: no prueba que ambas ofertaran (OBS-0001) |
-| `monto-crece` | 2 220 | La v1 acertó 6 de 8 por completo; la v2 no se ha muestreado |
+| `monto-crece` | 2 220 | La v1 acertó 6 de 8 por completo. La v2 sigue sin medir: necesita el OECE y los documentos del SEACE. Su muestra está fijada y lista ([fase 4](specs/SPEC-0002-validar-reglas.md#fase-4)) |
 | `fraccionamiento` | 23 104 (v2) | Precisa pero poco sensible: la afirmación se sostiene en 38 de 40 al azar (IC95 83–99 %), pero solo ve ~53 % (IC95 43–65 %) de las celdas con pregunta ([fase 2](specs/SPEC-0002-validar-reglas.md#fase-2)) |
 | `plazo-corto` | 3 753 | Sin validar; marca por diseño a los más rápidos de cada grupo |
 | `proveedor-nuevo` | 2 115 | Sin validar; usa un sustituto de la fecha de creación |
@@ -28,7 +28,7 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 | `proveedor-sancionado` | 18 | Sin validar; solo ve sanciones vigentes hoy |
 
 ## Qué sigue, en orden
-SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-12-31): necesita el equipo de la dueña o su navegador.
+SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-12-31): necesita el equipo de la dueña o su navegador. Lo mismo vale para medir cualquier regla salvo `fraccionamiento`: todas leen tablas del OECE. La medida de `monto-crece` v2 está lista para ejecutarse en ese equipo.
 
 1. [SPEC-0001](specs/SPEC-0001-ofertas-reales.md): contar ofertas reales con los reportes del SEACE. Corrige dos reglas y abre la puerta a comparar precios.
 2. [SPEC-0002](specs/SPEC-0002-validar-reglas.md): medir la precisión de cada regla. `fraccionamiento` ya está medida en precisión (fase 1) y en lo que no ve (fase 2). Se probó una v3 que agrupa plurales y obras: lo nuevo se sostuvo en 30 de 30 y contiene todas las celdas de la v2, pero no pasó la regla de decisión fijada (fase 3). Sigue la v2. Falta una medida emparejada de la v3, que debe decidir la dueña, y que una persona repita 20 casos.

@@ -16,7 +16,7 @@ Las ocho reglas son experimentales. Sin una medida, nadie puede saber cuánto co
 | Regla | Casos | Nota |
 |---|---|---|
 | `postor-unico` | 8 | Acierta, pero pierde muchos. Espera a SPEC-0001 |
-| `monto-crece` | 8 (v1) | Repetir con la v2 |
+| `monto-crece` | 8 (v1) | v2 sin medir: en este equipo no hay OECE (403). Muestra fijada y lista para ejecutar ([fase 4](#fase-4)) |
 | `socios-comunes` | 1 | Espera a SPEC-0001 |
 | `fraccionamiento` | 47 alertas y 50 celdas | v2: la afirmación se sostiene en 38 de 40 (IC95 83–99 %), pero ve ~53 % (IC95 43–65 %) de las celdas con pregunta. Ver [fase 1](#fase-1) y [fase 2](#fase-2) |
 | Las otras cuatro | 0 | |
@@ -246,3 +246,63 @@ La fase 2 mostró que la v2 ve ~53 % (IC95 43–65 %) de las celdas con pregunta
 **Corrección a la fase 2.** Su universo eran las celdas sin alerta de la v1 **ni** de la v2 (23 344). Para la v2 sola son 24 907: quedaron fuera 1 563 celdas que solo alertaba la v1. Según la fase 1, son sobre todo falsos positivos: la v2 conservó 33 de 33 de las preguntas de la v1. Por eso la sensibilidad del 53 % puede estar algo sobreestimada.
 
 **Qué haría falta para adoptar la v3.** Una medida emparejada, fijada antes: una muestra de las 1 129 celdas que la v3 añade, mezclada a ciegas con celdas que alertan ambas. Si las nuevas se sostienen como las demás, la v3 gana sensibilidad sin perder precisión. Lo decide la dueña, porque reabre la mitad de prueba.
+
+<a id="fase-4"></a>
+## Fase 4: precisión de `monto-crece` v2 (2026-12-31)
+
+### Por qué
+La v1 se sostuvo por completo en 6 de 8 casos. La v2, que solo avisa si se supera el tope, nunca se muestreó, y CA-5 dice que un cambio de versión invalida la medida anterior. Tiene 2 220 alertas.
+
+### Bloqueo en este equipo, con evidencia
+- **Datos.** La regla lee `contrato`, `proceso` y `adjudicacion`, que solo llena el OECE. Aquí no hay base de `corrup` (ninguna `corrup.duckdb` en el disco), solo las órdenes de CONOSCE en Parquet.
+- **Fuente.** El OECE responde `HTTP/1.1 403 Forbidden` a un solo `HEAD` de `…/seace_v3/sha/2025/03/` (2026-12-31T08:53:33Z) y también rechaza a GitHub Actions ([fuentes](../fuentes.md)). Se declara no disponible y no se insiste.
+- **Revisión.** Confirmar el dato exige los documentos de adicionales y contrataciones complementarias, como en la muestra de la v1 ([validación](../validacion.md)). Sus enlaces salen también del OECE (tabla `documento`), y el SEACE ya rechazó al programa ([incidente](../incidentes/2026-12-30-seace-rechaza-descargas.md)). Revisar solo con los montos del OECE sería comparar la fuente consigo misma (regla de medición 1).
+- **No hay otra regla revisable aquí.** `faltantes()` exige el OECE a todas las reglas (`crates/aplicacion/src/lib.rs`, DT-003), y las otras seis leen tablas del OECE. Solo `fraccionamiento` se pudo medir sin él, con `medir.py`, y ya está medida (fases 1 a 3).
+
+Por eso esta fase deja la medida **fijada y lista para ejecutar** donde el OECE responda (el equipo de la dueña), sin abrir otro frente.
+
+### Protocolo, fijado antes de mirar ningún caso
+- **Mitades.** Cada OCID cae para siempre en una mitad: ajuste si el primer carácter de `md5('corrup-particion|' || ocid)` es menor que `8`; si no, prueba. Se mide solo en la de prueba; una corrección se ajusta solo en la de ajuste.
+- **Muestra.** 30 alertas de `monto-crece` v2 de la mitad de prueba, ordenadas por `md5(semilla || '|' || ocid || '|' || detalle)`, con semilla **`spec0002-monto-crece-v2-1`**. Se excluyen los 8 OCID revisados con la v1.
+- **Sello.** `validar.py sellar` escribe la hoja (detalle de la alerta y pasajes de los documentos), la llave y el sello con sus SHA-256, antes de revisar. El sello se publica en un commit anterior al del resultado.
+- **Cajas.**
+  1. **Dato incorrecto.** Los documentos contradicen el monto contratado o el final.
+  2. **Regla mal aplicada.** El aumento no es de ese contrato: el monto final suma otros contratos u otro objeto, la categoría (obra o bien) no corresponde, la moneda no cuadra, o al contrato le correspondía el tope de la ley anterior (DT-007).
+  3. **Explicación inocente visible.** Los montos son ciertos y los documentos muestran una explicación de la ficha: contratación complementaria dentro de su límite, reajuste previsto o adicional autorizado por quien debía.
+  4. **Pregunta en pie.** Los montos son ciertos y los documentos no muestran explicación.
+  5. **No verificable.** No se pudo leer ningún documento del caso.
+- **Medidas.** *Afirmación sostenida*: cajas 3 + 4 sobre los casos verificables, con su intervalo exacto. Además, una cota pesimista que cuenta los no verificables como fallos.
+- **Regla de decisión.**
+  - Si la afirmación sostenida es ≥ 80 % (punto) con cota inferior ≥ 60 %, la v2 se queda tal cual y la ficha muestra la medida. Sigue `experimental` hasta que la dueña fije el umbral.
+  - Si no, la v2 se queda pero la ficha dice que la medida salió baja y por qué. Cualquier corrección se ajusta en la mitad de ajuste y se mide con una semilla nueva; mientras no se mida, se declara candidata.
+  - Si más de 10 de los 30 casos son no verificables, la medida no vale y se repite cuando el SEACE responda.
+
+### Criterios de aceptación de la fase
+- [x] F4-1. `validar.py sellar` y `validar.py abrir` funcionan de punta a punta: muestra reproducible por semilla, exclusión de OCID, mitad de prueba, hoja, llave y sello con huellas, y apertura que rechaza una llave alterada. Se comprueba aquí con un sustituto del binario sobre datos inventados.
+- [ ] F4-2. Ejecución real en un equipo con OECE: sello publicado, 30 casos revisados, medida con intervalo. **Pendiente**: depende de ese equipo.
+
+### Fuera de alcance
+- Medir otra regla: ninguna es revisable aquí.
+- Pedir las resoluciones de los adicionales a las entidades: sería enviar solicitudes (Constitución III.3).
+
+### Evidencia
+**F4-1.** `scripts/pruebas/probar_validar.py` usa un sustituto del binario (`corrup_falso.py`, 200 alertas inventadas, sin nombres). Comprueba 12 cosas y todas pasan:
+- la misma semilla da la misma muestra, y otra semilla, otra;
+- 30 casos distintos, todos de la mitad de prueba, sin los OCID excluidos;
+- la hoja muestra pasajes y declara los documentos que no pudo leer;
+- no deja rehacer una muestra sellada;
+- `abrir` calcula 26/28 sobre lo verificable (IC95 76,5–99,1 %) y 26/30 pesimista;
+- `abrir` rechaza una llave alterada.
+
+Con el `validar.py` anterior, la prueba falla en el primer paso (`FALLA: sella en a`), porque `sellar` no existía. Desde este commit corre también en GitHub Actions.
+
+**Para ejecutar F4-2 en un equipo con OECE y SEACE**, con `corrup sync` y `corrup analizar` ya hechos:
+
+```powershell
+python -I -X utf8 scripts/validar.py sellar monto-crece spec0002-monto-crece-v2-1 30 --excluir=ocds-dgv273-seacev3-1140268,ocds-dgv273-seacev3-1160861,ocds-dgv273-seacev3-1176784,ocds-dgv273-seacev3-2024-2000-325,ocds-dgv273-seacev3-1142024,ocds-dgv273-seacev3-2024-10199-71,ocds-dgv273-seacev3-1125175,ocds-dgv273-seacev3-2024-21-31
+# publicar %LOCALAPPDATA%\corrup\muestras\monto-crece-spec0002-monto-crece-v2-1\sello.json en docs/muestras/ y hacer commit
+# revisar hoja.md y anotar revision.csv (caso,caja,nota); luego:
+python -I -X utf8 scripts/validar.py abrir %LOCALAPPDATA%\corrup\muestras\monto-crece-spec0002-monto-crece-v2-1
+```
+
+`sellar` baja los documentos de uno en uno, con el ritmo del binario, y se detiene ante un rechazo sin crear la muestra. Lo ya bajado queda guardado, así que repetirlo después no vuelve a pedirlo.

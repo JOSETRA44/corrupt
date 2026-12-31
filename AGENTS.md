@@ -31,6 +31,7 @@ target\release\corrup estado -f json                            # qué datos hay
 python -I -X utf8 scripts/probar_mcp.py                         # MCP de punta a punta, sin red
 python -I -X utf8 scripts/validar.py                            # muestras para medir reglas
 python -I -X utf8 scripts/medir.py                              # muestras selladas sin el binario (cualquier sistema)
+python -I -X utf8 scripts/pruebas/probar_validar.py            # prueba validar.py con un sustituto del binario
 ```
 
 Usa siempre `--release`: mezclar perfiles duplica el espacio ocupado.

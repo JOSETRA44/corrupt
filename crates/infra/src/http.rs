@@ -261,7 +261,8 @@ mod tests {
             let salida = h.wait_with_output().unwrap();
             assert!(salida.status.success(), "un proceso hijo falló");
             String::from_utf8_lossy(&salida.stdout).lines()
-                .filter_map(|l| l.strip_prefix("TURNO ").and_then(|t| t.trim().parse().ok())).collect::<Vec<u128>>()
+                // libtest escribe «test … ...» sin salto de línea antes de la primera: se busca dentro de la línea.
+                .filter_map(|l| l.split_once("TURNO ").and_then(|(_, t)| t.trim().parse().ok())).collect::<Vec<u128>>()
         }).collect();
         assert_eq!(turnos.len(), 8, "cada hijo pide cuatro turnos");
         turnos.sort_unstable();

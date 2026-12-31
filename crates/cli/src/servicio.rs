@@ -260,7 +260,8 @@ mod tests {
         for q in ["WITH a AS MATERIALIZED (SELECT ocid FROM proceso) SELECT * FROM a;", "FROM proceso SELECT ocid -- comentario",
             "SELECT ocid, row_number() OVER (PARTITION BY entidad_id ORDER BY publicado) r FROM proceso QUALIFY r = 1",
             "SELECT * FROM proceso PIVOT (count(*) FOR categoria IN ('goods', 'works'))", "SELECT 'a;b)' AS t UNION ALL SELECT '('"] {
-            assert!(s.sql(q, 10).is_ok_and(|f| !f.is_empty()), "una consulta legítima debe funcionar: {q}");
+            let f = s.sql(q, 10).unwrap_or_else(|e| panic!("una consulta legítima debe funcionar: {q}\n{}", e.message));
+            assert!(!f.is_empty(), "{q} debía devolver filas");
         }
 
         // Cierra los dos paréntesis que envuelven la consulta, mete otra sentencia y termina en una que devuelve texto,

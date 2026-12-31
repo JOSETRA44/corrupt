@@ -230,6 +230,19 @@ mod tests {
         let Some(dir) = std::env::var_os("CORRUP_PRUEBA_RITMO") else { return };
         // Sin carpeta compartida, como antes de DT-001: cada proceso lleva su propio ritmo.
         let c = if std::env::var_os("CORRUP_PRUEBA_RITMO_SOLO").is_some() { Cliente::new() } else { Cliente::compartido(Path::new(&dir)) }.unwrap();
+        if let Some(n) = std::env::var("CORRUP_PRUEBA_FALLAS").ok().and_then(|n| n.parse::<u32>().ok()) {
+            // DT-017: este proceso ve `n` fallas seguidas y dice si aún pediría otra vez al sitio.
+            (0..n).for_each(|_| c.anotar(SITIO, false));
+            println!("{}", if c.turno(SITIO).is_ok() { "SIGUE" } else { "ABIERTO" });
+            return;
+        }
+        if std::env::var_os("CORRUP_PRUEBA_FALLAS_MUERE").is_some() {
+            // Muere con el archivo de fallas bloqueado.
+            let f = OpenOptions::new().create(true).truncate(false).read(true).write(true)
+                .open(Path::new(&dir).join(format!("{SITIO}.fallas"))).unwrap();
+            f.lock().unwrap();
+            std::process::exit(3);
+        }
         if std::env::var_os("CORRUP_PRUEBA_RITMO_MUERE").is_some() {
             // Muere con el archivo de turnos bloqueado, sin soltarlo a mano.
             let mut f = OpenOptions::new().create(true).truncate(false).read(true).write(true)
@@ -334,5 +347,90 @@ mod tests {
     fn sin_carpeta_compartida_dos_procesos_si_chocan() {
         let (turnos, minimo) = turnos_de_dos(true);
         assert!(minimo + HOLGURA.as_millis() < PAUSA.as_millis(), "sin compartir, los turnos debían chocar: {turnos:?}");
+    }
+
+    /// DT-017: un proceso hijo que ve `fallas` fallas seguidas; devuelve «SIGUE» o «ABIERTO».
+    fn fallas_en_hijo(dir: &Path, fallas: u32, solo: bool) -> &'static str {
+        let mut c = Command::new(std::env::current_exe().unwrap());
+        c.args(["--exact", "http::tests::proceso_hijo", "--nocapture", "--test-threads=1"])
+            .env("CORRUP_PRUEBA_RITMO", dir).env("CORRUP_PRUEBA_FALLAS", fallas.to_string())
+            .stdout(std::process::Stdio::piped());
+        if solo { c.env("CORRUP_PRUEBA_RITMO_SOLO", "1"); }
+        let salida = c.output().unwrap();
+        assert!(salida.status.success(), "un proceso hijo falló");
+        let texto = String::from_utf8_lossy(&salida.stdout);
+        match (texto.contains("ABIERTO"), texto.contains("SIGUE")) {
+            (true, false) => "ABIERTO",
+            (false, true) => "SIGUE",
+            _ => panic!("salida inesperada del hijo: {texto}"),
+        }
+    }
+
+    fn anotar_fallas(dir: &Path, contenido: &str) {
+        fs::write(dir.join(format!("{SITIO}.fallas")), contenido).unwrap();
+    }
+
+    /// DT-017: si un proceso vio dos fallas y otro ve la tercera, el sitio queda en pausa para todo el equipo.
+    #[test]
+    fn dos_procesos_comparten_el_cortacircuito() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(fallas_en_hijo(dir.path(), 2, false), "SIGUE", "con dos fallas aún se pide, como antes");
+        assert_eq!(fallas_en_hijo(dir.path(), 1, false), "ABIERTO", "la tercera falla del equipo debe pausar el sitio");
+    }
+
+    /// Control de la prueba anterior: sin carpeta compartida (como antes de DT-017), el segundo proceso sigue pidiendo.
+    #[test]
+    fn sin_carpeta_compartida_el_cortacircuito_no_se_comparte() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(fallas_en_hijo(dir.path(), 2, true), "SIGUE");
+        assert_eq!(fallas_en_hijo(dir.path(), 1, true), "SIGUE", "sin compartir, el segundo proceso no ve las fallas del primero");
+    }
+
+    /// Un solo proceso abre su cortacircuito como antes: a la tercera falla seguida, y un éxito lo cierra.
+    #[test]
+    fn un_proceso_abre_su_cortacircuito_como_antes() {
+        let dir = tempfile::tempdir().unwrap();
+        for c in [Cliente::new().unwrap(), Cliente::compartido(dir.path()).unwrap()] {
+            c.anotar(SITIO, false);
+            c.anotar(SITIO, false);
+            assert!(c.turno(SITIO).is_ok(), "dos fallas no bastan");
+            c.anotar(SITIO, false);
+            assert!(c.turno(SITIO).is_err(), "tres fallas seguidas pausan el sitio");
+            assert!(c.turno("otro.sitio").is_ok(), "cada sitio lleva su propia cuenta");
+        }
+        let c = Cliente::compartido(dir.path()).unwrap();
+        c.anotar("tercero", false);
+        c.anotar("tercero", true);
+        c.anotar("tercero", false);
+        c.anotar("tercero", false);
+        assert!(c.turno("tercero").is_ok(), "un éxito reinicia la cuenta");
+    }
+
+    /// Lo que anotó otro proceso vale mientras es reciente; vencido, del futuro lejano o dañado, no frena a nadie.
+    #[test]
+    fn el_cortacircuito_compartido_caduca_y_no_cree_un_archivo_danado() {
+        let dir = tempfile::tempdir().unwrap();
+        let ahora = ms();
+        anotar_fallas(dir.path(), &format!("3 {ahora}"));
+        assert!(Cliente::compartido(dir.path()).unwrap().turno(SITIO).is_err(), "tres fallas recientes de otro proceso pausan el sitio");
+        for contenido in [format!("3 {}", ahora - 16 * 60_000), format!("3 {}", ahora + 3_600_000), "basura".to_owned()] {
+            anotar_fallas(dir.path(), &contenido);
+            assert!(Cliente::compartido(dir.path()).unwrap().turno(SITIO).is_ok(), "«{contenido}» no debía pausar el sitio");
+        }
+    }
+
+    /// Un proceso que muere con el archivo de fallas bloqueado no deja al equipo esperando.
+    #[test]
+    fn un_proceso_muerto_no_bloquea_el_cortacircuito() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut c = Command::new(std::env::current_exe().unwrap());
+        c.args(["--exact", "http::tests::proceso_hijo", "--nocapture", "--test-threads=1"])
+            .env("CORRUP_PRUEBA_RITMO", dir.path()).env("CORRUP_PRUEBA_FALLAS_MUERE", "1");
+        assert_eq!(c.output().unwrap().status.code(), Some(3));
+        let cliente = Cliente::compartido(dir.path()).unwrap();
+        let inicio = Instant::now();
+        cliente.anotar(SITIO, false);
+        assert!(cliente.turno(SITIO).is_ok());
+        assert!(inicio.elapsed() < Duration::from_secs(2), "esperó {:?}", inicio.elapsed());
     }
 }

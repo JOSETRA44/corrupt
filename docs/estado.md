@@ -25,7 +25,7 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 | `plazo-corto` | 3 753 | Sin validar; marca por diseño a los más rápidos de cada grupo |
 | `proveedor-nuevo` | 2 115 | Sin validar; usa un sustituto de la fecha de creación |
 | `concentracion` | 19 | Sin validar |
-| `proveedor-sancionado` | 18 | Sin validar; solo ve sanciones vigentes hoy |
+| `proveedor-sancionado` | 18 (v1) | Sin validar (v2 desde DT-014: describe cada sanción vigente ese día). La lista trae las vigentes y las cumplidas hace pocos años; las más antiguas no se ven |
 
 `fraccionamiento` conoce la UIT de 2027 (DS 325-2026-EF). Ante un año sin UIT falla y lo nombra, en vez de callar (DT-011).
 

@@ -19,7 +19,7 @@ Las ocho reglas son experimentales. Sin una medida, nadie puede saber cuánto co
 | `monto-crece` | 8 (v1) | v2 sin medir: en este equipo no hay OECE (403). Muestra fijada y lista para ejecutar ([fase 4](#fase-4)) |
 | `socios-comunes` | 1 | Espera a SPEC-0001 |
 | `fraccionamiento` | 47 alertas y 50 celdas | v2: la afirmación se sostiene en 38 de 40 (IC95 83–99 %), pero ve ~53 % (IC95 43–65 %) de las celdas con pregunta. Ver [fase 1](#fase-1) y [fase 2](#fase-2) |
-| Las otras cuatro | 0 | |
+| Las otras cuatro | 0 | `proveedor-sancionado` pasó a v2 por su texto (DT-014). Tenía 0 casos revisados: no se invalida ninguna medida (CA-5) |
 
 ## Pistas
 - `scripts/validar.py regla <id> 30` reúne los pasajes; decidir le toca a quien revisa.

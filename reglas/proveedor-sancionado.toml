@@ -1,5 +1,5 @@
 id = "proveedor-sancionado"
-version = 1
+version = 2
 titulo = "Adjudicación a un proveedor con sanción vigente"
 pregunta = "¿Cómo pudo ganar una empresa que figuraba inhabilitada en esa fecha?"
 madurez = "experimental"
@@ -15,4 +15,7 @@ como_verificar = [
   "Leer la resolución del Tribunal citada y comprobar sus fechas.",
   "Buscar medidas cautelares en la ficha del proveedor en el RNP.",
 ]
-limites = ["El OECE solo publica sanciones vigentes hoy: las ya cumplidas no aparecen y no pueden detectarse."]
+limites = [
+  "La lista de CONOSCE trae las sanciones vigentes y las que terminaron hace pocos años (la del 2026-12-26, las terminadas desde el 2022-12-26): las cumplidas antes no aparecen y no pueden detectarse.",
+  "Que una sanción no tenga fecha de fin en la lista no prueba que sea definitiva: confírmalo en la resolución.",
+]

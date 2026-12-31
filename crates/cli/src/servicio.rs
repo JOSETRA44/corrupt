@@ -259,10 +259,14 @@ mod tests {
         assert_eq!(s.sql("SELECT count(*) AS n FROM proceso", 10).unwrap()[0]["n"], 1, "una consulta de lectura debe funcionar");
         for q in ["WITH a AS MATERIALIZED (SELECT ocid FROM proceso) SELECT * FROM a;", "FROM proceso SELECT ocid -- comentario",
             "SELECT ocid, row_number() OVER (PARTITION BY entidad_id ORDER BY publicado) r FROM proceso QUALIFY r = 1",
-            "SELECT * FROM proceso PIVOT (count(*) FOR categoria IN ('goods', 'works'))", "SELECT 'a;b)' AS texto UNION ALL SELECT '('"] {
+            "SELECT * FROM proceso PIVOT (count(*) FOR categoria IN ('goods', 'works'))", "SELECT 'a;b)' AS texto UNION ALL SELECT '('",
+            // DT-016: una columna puede llamarse como el alias interno de la fila.
+            "SELECT ocid AS t FROM proceso", "SELECT ocid AS T, 1 AS fila, 2 AS fila_1 FROM proceso"] {
             let f = s.sql(q, 10).unwrap_or_else(|e| panic!("una consulta legítima debe funcionar: {q}\n{}", e.message));
             assert!(!f.is_empty(), "{q} debía devolver filas");
         }
+        let f = s.sql("SELECT ocid AS t, 1 AS fila FROM proceso", 10).unwrap();
+        assert_eq!((f[0]["t"].as_str(), f[0]["fila"].as_i64()), (Some("o1"), Some(1)), "cada columna conserva su valor: {f:?}");
 
         // Cierra los dos paréntesis que envuelven la consulta, mete otra sentencia y termina en una que devuelve texto,
         // como espera `filas`: si se rechaza, es por la protección y no por el tipo del resultado.

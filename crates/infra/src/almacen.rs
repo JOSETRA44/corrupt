@@ -206,6 +206,22 @@ impl Almacen for AlmacenDuck {
 mod tests {
     use super::*;
 
+    /// DT-016: `filas` envuelve la consulta y le pone un alias a la fila; ninguna columna puede taparlo.
+    #[test]
+    fn filas_no_confunde_una_columna_con_la_fila() {
+        let a = AlmacenDuck::en_memoria().unwrap();
+        let casos: [(&str, &[&str], &str); 3] = [
+            ("SELECT 'x' AS t", &[], r#"{"t":"x"}"#),
+            ("SELECT ? AS t, 2 AS fila, 3 AS FILA_1", &["p"], r#"{"t":"p","fila":2,"FILA_1":3}"#),
+            ("SELECT 1 AS a WHERE false", &[], ""),
+        ];
+        for (q, parametros, esperado) in casos {
+            let f = a.filas(q, parametros).unwrap_or_else(|e| panic!("{q}: {}", e.message));
+            let texto = f.iter().map(|x| serde_json::to_string(x).unwrap()).collect::<String>();
+            assert_eq!(texto, esperado, "{q}");
+        }
+    }
+
     /// INV-20, segunda defensa: aunque una sentencia cruda llegara a la conexión de `abrir_lectura` (sin el
     /// `SELECT * FROM (…)` que la envuelve), la base es de solo lectura, los archivos y la red están cerrados y la
     /// configuración, bloqueada. Lo único que se admite (objetos temporales, CHECKPOINT, VACUUM) no toca el archivo.

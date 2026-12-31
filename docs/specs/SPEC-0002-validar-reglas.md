@@ -245,7 +245,7 @@ La fase 2 mostró que la v2 ve ~53 % (IC95 43–65 %) de las celdas con pregunta
 
 **Corrección a la fase 2.** Su universo eran las celdas sin alerta de la v1 **ni** de la v2 (23 344). Para la v2 sola son 24 907: quedaron fuera 1 563 celdas que solo alertaba la v1. Según la fase 1, son sobre todo falsos positivos: la v2 conservó 33 de 33 de las preguntas de la v1. Por eso la sensibilidad del 53 % puede estar algo sobreestimada.
 
-**Qué haría falta para adoptar la v3.** Una medida emparejada, fijada antes: una muestra de las 1 129 celdas que la v3 añade, mezclada a ciegas con celdas que alertan ambas. Si las nuevas se sostienen como las demás, la v3 gana sensibilidad sin perder precisión. Lo decide la dueña, porque reabre la mitad de prueba.
+**Qué haría falta para adoptar la v3.** Una medida emparejada, fijada antes: una muestra de las 1 129 celdas que la v3 añade, mezclada a ciegas con celdas que alertan ambas. Si las nuevas se sostienen como las demás, la v3 gana sensibilidad sin perder precisión. Lo decide la dueña, porque reabre la mitad de prueba. **Decidido (2026-12-31, DEC-0006): no se hace.** Se queda la v2 y la mitad de prueba no se reabre.
 
 <a id="fase-4"></a>
 ## Fase 4: precisión de `monto-crece` v2 (2026-12-31)

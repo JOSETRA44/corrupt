@@ -41,6 +41,8 @@ Desde DT-010, recargar un mes del OECE conserva lo que cambió respecto de la ve
 
 Los umbrales de las reglas (8 UIT, 25 % y 15 %) se comprobaron en el TUO de la Ley 30225 y en la Ley 32069: son los mismos en todo el periodo cargado, 2024–2026 (DT-007). Queda una diferencia de la ley nueva, que el 15 % de obras solo rige para las de solo construcción (DT-019).
 
+`corrup documento` lee DOCX además de PDF, sueltos o dentro de un ZIP (DT-006, en parte). Los RAR y los `.doc` antiguos siguen sin leerse.
+
 ## Qué sigue, en orden
 SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-12-31): necesita el equipo de la dueña o su navegador. Lo mismo vale para medir cualquier regla salvo `fraccionamiento`: todas leen tablas del OECE. `fraccionamiento` sí corre con solo las órdenes de CONOSCE (DT-003 pagada): `corrup analizar` ya no la marca «no disponible» por falta del OECE. La medida de `monto-crece` v2 está lista para ejecutarse en ese equipo.
 

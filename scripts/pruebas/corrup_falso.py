@@ -4,7 +4,10 @@ Responde como `corrup sql <consulta> ...` y `corrup documento <url> ...` con -f 
 """
 import json, sys
 
-import duckdb
+try:
+    import duckdb
+except ImportError:
+    sys.exit("corrup_falso.py necesita el paquete duckdb: python -m pip install duckdb==2.0.1")
 
 
 def base():

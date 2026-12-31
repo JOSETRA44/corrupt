@@ -28,7 +28,7 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 | `proveedor-sancionado` | 18 | Sin validar; solo ve sanciones vigentes hoy |
 
 ## Qué sigue, en orden
-SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-12-31): necesita el equipo de la dueña o su navegador. Lo mismo vale para medir cualquier regla salvo `fraccionamiento`: todas leen tablas del OECE. La medida de `monto-crece` v2 está lista para ejecutarse en ese equipo.
+SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-12-31): necesita el equipo de la dueña o su navegador. Lo mismo vale para medir cualquier regla salvo `fraccionamiento`: todas leen tablas del OECE. `fraccionamiento` sí corre con solo las órdenes de CONOSCE (DT-003 pagada): `corrup analizar` ya no la marca «no disponible» por falta del OECE. La medida de `monto-crece` v2 está lista para ejecutarse en ese equipo.
 
 1. [SPEC-0001](specs/SPEC-0001-ofertas-reales.md): contar ofertas reales con los reportes del SEACE. Corrige dos reglas y abre la puerta a comparar precios.
 2. [SPEC-0002](specs/SPEC-0002-validar-reglas.md): medir la precisión de cada regla. `fraccionamiento` ya está medida en precisión (fase 1) y en lo que no ve (fase 2). Se probó una v3 que agrupa plurales y obras: lo nuevo se sostuvo en 30 de 30 y contiene todas las celdas de la v2, pero no pasó la regla de decisión fijada (fase 3). Sigue la v2. Falta una medida emparejada de la v3, que debe decidir la dueña, y que una persona repita 20 casos.

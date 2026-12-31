@@ -257,7 +257,7 @@ La v1 se sostuvo por completo en 6 de 8 casos. La v2, que solo avisa si se super
 - **Datos.** La regla lee `contrato`, `proceso` y `adjudicacion`, que solo llena el OECE. Aquí no hay base de `corrup` (ninguna `corrup.duckdb` en el disco), solo las órdenes de CONOSCE en Parquet.
 - **Fuente.** El OECE responde `HTTP/1.1 403 Forbidden` a un solo `HEAD` de `…/seace_v3/sha/2025/03/` (2026-12-31T08:53:33Z) y también rechaza a GitHub Actions ([fuentes](../fuentes.md)). Se declara no disponible y no se insiste.
 - **Revisión.** Confirmar el dato exige los documentos de adicionales y contrataciones complementarias, como en la muestra de la v1 ([validación](../validacion.md)). Sus enlaces salen también del OECE (tabla `documento`), y el SEACE ya rechazó al programa ([incidente](../incidentes/2026-12-30-seace-rechaza-descargas.md)). Revisar solo con los montos del OECE sería comparar la fuente consigo misma (regla de medición 1).
-- **No hay otra regla revisable aquí.** `faltantes()` exige el OECE a todas las reglas (`crates/aplicacion/src/lib.rs`, DT-003), y las otras seis leen tablas del OECE. Solo `fraccionamiento` se pudo medir sin él, con `medir.py`, y ya está medida (fases 1 a 3).
+- **No hay otra regla revisable aquí.** Las otras seis leen tablas del OECE. Cuando se escribió esto, `faltantes()` además exigía el OECE a todas (DT-003, pagada después: ahora cada regla declara lo que lee). Solo `fraccionamiento` se pudo medir sin él, con `medir.py`, y ya está medida (fases 1 a 3).
 
 Por eso esta fase deja la medida **fijada y lista para ejecutar** donde el OECE responda (el equipo de la dueña), sin abrir otro frente.
 

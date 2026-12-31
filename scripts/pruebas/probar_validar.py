@@ -9,6 +9,11 @@ AQUI = Path(__file__).resolve().parent
 VALIDAR = AQUI.parent / "validar.py"
 EXCLUIR = ["ocds-prueba-3", "ocds-prueba-11"]
 
+try:
+    import duckdb  # noqa: F401  (lo usa el sustituto del binario y la comprobación de la mitad)
+except ImportError:
+    sys.exit("Esta prueba necesita el paquete duckdb: python -m pip install duckdb==2.0.1")
+
 
 def correr(home, *args):
     env = {**os.environ, "CORRUP_HOME": str(home), "CORRUP_EXE": f'"{sys.executable}" -I "{AQUI / "corrup_falso.py"}"'}
@@ -34,7 +39,6 @@ with tempfile.TemporaryDirectory() as t:
     ocids = [c["ocid"] for c in llave.values()]
     comprobar(len(ocids) == 30 == len(set(ocids)), "30 casos distintos")
     comprobar(not set(ocids) & set(EXCLUIR), "ningún OCID excluido entra")
-    import duckdb
     prueba = duckdb.sql("SELECT ocid FROM (SELECT unnest(?) AS ocid) WHERE substr(md5('corrup-particion|' || ocid), 1, 1) >= '8'",
                         params=[ocids]).fetchall()
     comprobar(len(prueba) == 30, "todos vienen de la mitad de prueba")

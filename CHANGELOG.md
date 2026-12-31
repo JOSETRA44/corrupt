@@ -2,6 +2,8 @@
 
 ## [Sin publicar]
 ### Corregido
+- DT-003: `faltantes()` exige solo las fuentes que cada regla declara en `requiere`. `fraccionamiento` corre con las órdenes de CONOSCE aunque el OECE no responda. Las siete reglas que leen tablas del OECE lo declaran (`"oece"`) y, sin él, siguen diciendo «no disponible: falta cargar oece». Una regla sin `requiere` se rechaza, y una prueba comprueba que cada tabla que lee el SQL tenga su fuente declarada.
+- `validar.py` y su prueba dicen con claridad cuándo falta el paquete `duckdb` o cuándo el programa llamado no devuelve JSON, en vez de fallar con un `JSONDecodeError`.
 - `fraccionamiento` (v2) toma el tema del objeto de la orden, no del destino («… para el hospital»), de la fórmula de trámite («la presente orden tiene por objeto…») ni de los códigos de documento; ya no cuenta recibos de agua y luz, actualizaciones de órdenes ni reconocimientos de deuda. En una muestra sellada de 40 alertas, lo que afirma se sostiene en 38 (IC95 83–99 %), frente a 33 de la v1 (67–93 %), y conserva las 33 preguntas en pie de la v1. Alertas de 2024-01 a 2026-11: 25 369 → 23 104 (SPEC-0002, fase 1).
 - `postor-unico` y `socios-comunes` (v2) ya no llaman «ofertas» a los postores que cuenta el OECE: en 20 de 21 procesos revisados son más que las ofertas reales. La detección no cambia todavía (OBS-0001).
 ### Añadido

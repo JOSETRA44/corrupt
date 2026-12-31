@@ -3,6 +3,7 @@ version = 2
 titulo = "Una sola oferta en un proceso competitivo"
 pregunta = "¿Por qué solo una empresa presentó oferta?"
 madurez = "experimental"
+requiere = ["oece"]
 peso = 3
 norma = "Ley 32069, principios de libre concurrencia y competencia"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024); FUNES (Ojo Público)"

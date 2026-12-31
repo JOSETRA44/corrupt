@@ -15,10 +15,10 @@ Una fuente nueva guarda datos nuevos, así que empieza con una [spec](plantillas
 | Descarga y lectura | `crates/infra/src/` | `oece.rs` si publica huella por mes (interfaz `FuenteMensual`); `conosce.rs` si son archivos sueltos |
 | Tabla | `crates/infra/src/esquema.sql` | Sin índices ni claves; se reemplaza entera o por mes |
 | Registro de la carga | `anotar_fuente(nombre, …)` | De aquí sale la URL, la fecha y la huella que ve el usuario |
-| Uso en una regla | `requiere = ["nombre"]` en su `.toml` | Si falta, la regla dice «no disponible» |
+| Uso en una regla | `requiere = ["nombre"]` en su `.toml`, junto a las demás que lea (el OECE también se declara: `"oece"`) | Si falta, la regla dice «no disponible» |
 | Opción en la línea de comandos | `Sync` en `crates/cli/src/main.rs` | Solo si es pesada u opcional |
 
-**El detalle que no se ve:** `requiere` compara con lo que hay **antes del primer guion** del nombre anotado. `ordenes-2026-01` se pide como `ordenes`; un nombre como `declaraciones-juradas` se pediría como `declaraciones`.
+**El detalle que no se ve:** `requiere` es la lista completa: nada se exige por defecto. Compara con lo que hay **antes del primer guion** del nombre anotado. `ordenes-2026-01` se pide como `ordenes`; un nombre como `declaraciones-juradas` se pediría como `declaraciones`.
 
 ## Condiciones
 - La carga es atómica: o entra completa o queda la anterior.

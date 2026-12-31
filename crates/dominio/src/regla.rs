@@ -51,7 +51,7 @@ pub struct Regla {
     pub referencia: String,
     pub explicaciones_inocentes: Vec<String>,
     pub como_verificar: Vec<String>,
-    /// Fuentes sin las cuales la regla no puede opinar, además de los procesos del OECE.
+    /// Fuentes sin las cuales la regla no puede opinar: todas las que lee, `oece` incluida si toca sus tablas.
     #[serde(default)]
     pub requiere: Vec<String>,
     #[serde(default)]
@@ -88,6 +88,9 @@ impl Regla {
         }
         if self.explicaciones_inocentes.is_empty() || self.como_verificar.is_empty() {
             return error("faltan explicaciones inocentes o pasos de verificación (Constitución II.3)");
+        }
+        if self.requiere.is_empty() {
+            return error("declara en «requiere» las fuentes que lee: sin ellas diría «sin alerta» en vez de «no disponible» (Constitución I.2)");
         }
         if !self.pregunta.trim_end().ends_with('?') {
             return error("la pregunta debe terminar en «?» (Constitución II.2)");

@@ -3,6 +3,7 @@ version = 2
 titulo = "Contrato que terminó costando mucho más"
 pregunta = "¿Qué justificó que el monto final superara tanto al contratado?"
 madurez = "experimental"
+requiere = ["oece"]
 peso = 4
 norma = "Ley 32069, artículo 64: adicionales hasta 25 % (bienes y servicios) y 15 % (obras) sin autorizaciones superiores"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024); texto consolidado de la Ley 32069"

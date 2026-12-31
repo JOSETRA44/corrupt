@@ -31,7 +31,12 @@ BUSCAR = {
 
 def corrup(*args):
     r = subprocess.run([*EXE, *args, "-q", "-f", "json"], capture_output=True, timeout=300)
-    d = json.loads(r.stdout.decode("utf-8"))
+    try:
+        d = json.loads(r.stdout.decode("utf-8"))
+    except json.JSONDecodeError:
+        error = r.stderr.decode("utf-8", "replace").strip().splitlines()
+        sys.exit(f"ERROR: {' '.join(EXE)} no devolvió JSON (código {r.returncode}). "
+                 f"Última línea de su error: {error[-1] if error else '(vacía)'}")
     if not d["ok"]:
         if d["error"]["code"] in ("auth", "quota"):
             sys.exit(f"DETENIDO: {d['error']['message']}\nNo insistas: espera o usa --solo-local.")

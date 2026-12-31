@@ -15,9 +15,12 @@ WITH base AS NOT MATERIALIZED (
   SELECT DISTINCT b.* FROM base b JOIN candidato USING (entidad_ruc, proveedor_ruc, objeto, periodo)
   WHERE b.monto <= b.tope
 ), con_tema AS (
-  -- El tema son las dos primeras palabras con contenido: «SERVICIO DE SEGURIDAD Y VIGILANCIA…» → SEGURIDAD VIGILANCIA.
+  -- El tema son las dos primeras palabras con contenido del objeto: «SERVICIO DE SEGURIDAD Y VIGILANCIA PARA LA SEDE…» → SEGURIDAD VIGILANCIA.
+  -- Antes se quitan las referencias de trámite («OFICIO N° 12-2025-…») y las palabras con cifras, y se corta en el destino.
   SELECT *, array_to_string(list_slice(list_filter(
-      regexp_extract_all(upper(strip_accents(descripcion)), '[A-ZÑ]{4,}'),
+      regexp_extract_all(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(upper(strip_accents(descripcion)),
+        {{tramite}}, ' ', 'g'), '[*|;_.:,]+', ' ', 'g'), '[^ ]*[0-9][^ ]*', ' ', 'g'), {{antesala}}, '\2', 'g'), {{destino}}, ''),
+        '[A-ZÑ]{4,}'),
       lambda t: NOT regexp_matches(t, {{palabras_genericas}})), 1, 2), ' ') AS tema
   FROM o
   -- Muchas órdenes de un concurso o contrato previo se registran con el tipo equivocado.

@@ -111,7 +111,7 @@ def xlsx_a_csv(xlsx, salida, mes):
                 return m[indice[i]:indice[i + 1]].decode()
             n = 0
             with z.open("xl/worksheets/sheet1.xml") as hoja, open(salida, "w", newline="", encoding="utf-8") as f:
-                w, col, filas = csv.writer(f), None, None
+                w, col, filas = csv.writer(f, lineterminator="\n"), None, None
                 for evento, e in iterparse(hoja, ("start", "end")):
                     if evento == "start":
                         if e.tag == NS + "sheetData":
@@ -160,7 +160,8 @@ def cargar(desde, hasta):
             c.execute(f"""COPY (SELECT * FROM read_csv(?, header=false, columns={{
                   'mes':'VARCHAR','entidad_ruc':'VARCHAR','entidad':'VARCHAR','departamento':'VARCHAR','numero':'VARCHAR',
                   'descripcion':'VARCHAR','objeto':'VARCHAR','estado':'VARCHAR','tipo':'VARCHAR','monto':'DOUBLE',
-                  'moneda':'VARCHAR','proveedor_ruc':'VARCHAR','proveedor':'VARCHAR','emision':'DATE'}}, quote='"'))
+                  'moneda':'VARCHAR','proveedor_ruc':'VARCHAR','proveedor':'VARCHAR','emision':'DATE'}},
+                  auto_detect=false, delim=',', quote='"', escape='"', new_line='\\n'))
                 TO '{parquet}.tmp' (FORMAT parquet)""", [str(tmp)])
             os.replace(f"{parquet}.tmp", parquet)
             manifiesto[mes] = {"url": url, "sha256": huella, "bytes": xlsx.stat().st_size, "filas": n,

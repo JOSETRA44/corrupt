@@ -1,5 +1,5 @@
 id = "fraccionamiento"
-version = 1
+version = 2
 titulo = "Varias órdenes pequeñas que juntas exigían un concurso"
 pregunta = "¿Se dividió una compra para no convocar un procedimiento de selección?"
 madurez = "experimental"
@@ -18,15 +18,19 @@ como_verificar = [
   "Revisar si el Plan Anual de Contrataciones ya preveía la necesidad total.",
 ]
 limites = [
-  "Agrupa por las dos primeras palabras con contenido de la descripción: puede separar compras iguales mal descritas o unir algunas distintas.",
+  "Agrupa por las dos primeras palabras con contenido del objeto: lo que va antes del destino («para…», «usuario…», «marca…»), sin referencias de trámite («oficio N° …») ni palabras con cifras. Puede separar compras iguales mal descritas o unir algunas distintas.",
+  "No cuenta los recibos de agua, luz y alcantarillado, las actualizaciones de órdenes ni los reconocimientos de deuda: no son compras nuevas.",
   "Las entidades no siempre registran todas sus órdenes.",
   "Excluye servicios de personas naturales, que suelen ser pagos mensuales de locación.",
 ]
 [parametros]
+tramite = "\\b(OFICIO|MEMORANDUM|MEMORANDO|MEMO|INFORME|NOTA|PEDIDO|ANEXO|PROVEIDO|CARTA|SOLICITUD|EXPEDIENTE|EXP|RJ|RD|RM|RS|RG|RESOLUCION( [A-Z]+)?|TRANSF?|P/C|SIAF)\\s*(N[°ºª.]?|NRO\\.?)?\\s*[^ ]*[0-9][^ ]*"
+antesala = "\\bPARA (EL |LA |LOS |LAS )?(ADQUISI|CONTRATACI|COMPRA|PRESTACI|SERVICIO)"
+destino = "\\s(PARA|USUARI[OA]S?|DESTINAD[OA]S?|CON DESTINO|SEGUN|MARCA|PROCEDENCIA|CORRESPONDIENTE|A FAVOR)\\b.*$"
 uit_2024 = 5150
 uit_2025 = 5350
 uit_2026 = 5500
 uit_por_contrato = 8
 minimo_ordenes = 3
-descarta = "PROCESO DE SELEC|CONCURSO|LICITACION|SUBASTA|ADJUDICACION|CONTRATO N|CONTRATO COMPLEM|ACUERDO MARCO|CATALOGO ELECT|RECIBO|SUMINISTRO DE ENERGIA|CONSUMO DE (AGUA|ENERGIA)"
-palabras_genericas = "^(ADQUISI.*|CONTRATACION|COMPRA|SERVICIOS?|PRESTACION|SUMINISTRO|REQUERIMIENTO|PEDIDO|ORDEN|PAGO|PARA|POR|CON|DEL|LOS|LAS|SEGUN|BIENES|MATERIAL|MATERIALES|VARIOS|DIVERSOS|OTROS|MEDICOS?|PACIENTES?|TODO|COSTO)$"
+descarta = "PROCESO DE SELEC|CONCURSO|LICITACION|SUBASTA|ADJUDICACION|CONTRATO N|CONTRATO COMPLEM|ACUERDO MARCO|CATALOGO ELECT|RECIBO|SUMINISTRO DE ENERGIA|CONSUMO DE (AGUA|ENERGIA)|(SERVICIO|PAGO|CONSUMO|FACTURACION)( DEL?)?( SERVICIO)?( DE)? (AGUA POTABLE|ENERGIA ELECTRICA|ALCANTARILLADO|FLUIDO ELECTRICO|ALUMBRADO PUBLICO)|^(AGUA POTABLE|ENERGIA ELECTRICA)|ACTUALIZACION DE (LA )?ORDEN|RECONOCIMIENTO DE (LA )?DEUDA"
+palabras_genericas = "^(ADQUISI.*|OBJETO|PRESENTE|TIENE|GENERA|EMITE|ANEXO|METAS?|CUMPLIMIENTO|PROGRAMADAS?|OFICIO|NOTA|CONTRATADOS?|CONTRATACION|COMPRA|SERVICIOS?|PRESTACION|SUMINISTRO|REQUERIMIENTO|PEDIDO|ORDEN|PAGO|PARA|POR|CON|DEL|LOS|LAS|SEGUN|BIENES|MATERIAL|MATERIALES|VARIOS|DIVERSOS|OTROS|MEDICOS?|PACIENTES?|TODO|COSTO)$"

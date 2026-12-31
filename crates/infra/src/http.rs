@@ -1,5 +1,5 @@
 //! Cliente HTTP prudente: se identifica, limita su ritmo por sitio, reanuda y no insiste ante bloqueos.
-use corrup_aplicacion::resiliencia::{decidir, parece_desafio, Cortacircuito, Decision};
+use corrup_aplicacion::resiliencia::{decidir, parece_desafio, pausa_del_sitio, Cortacircuito, Decision};
 use corrup_aplicacion::{Codigo, Falla, Resultado};
 use reqwest::{blocking::Client, header, StatusCode, Url};
 use std::{
@@ -110,6 +110,7 @@ impl Cliente {
                     let mut inicio = Vec::new();
                     let leido = (&mut r).take(4096).read_to_end(&mut inicio);
                     if leido.is_ok() && parece_desafio(&inicio) {
+                        if let Some(p) = pausa_del_sitio(None, true, None) { self.rechazar(&sitio, p, "pidió una verificación humana"); }
                         return Err(bloqueo(url, "pidió una verificación humana"));
                     }
                     let fin = leido
@@ -128,12 +129,12 @@ impl Cliente {
                     .and_then(|v| v.to_str().ok()).and_then(|v| v.parse().ok());
                 match decidir(estado.map(|s| s.as_u16()), intento, espera) {
                     Decision::Reintentar(d) => { sleep(d); continue }
-                    d => return Err(self.rendirse(url, &sitio, d, estado)),
+                    d => return Err(self.rendirse(url, &sitio, d, estado, espera)),
                 }
             }
             match decidir(None, intento, None) {
                 Decision::Reintentar(d) => sleep(d),
-                d => return Err(self.rendirse(url, &sitio, d, None)),
+                d => return Err(self.rendirse(url, &sitio, d, None, None)),
             }
         }
         unreachable!("el bucle siempre termina con una decisión")
@@ -169,7 +170,13 @@ impl Cliente {
         }
     }
 
-    fn rendirse(&self, url: &str, sitio: &str, d: Decision, estado: Option<StatusCode>) -> Falla {
+    /// DT-018: deja de pedir al sitio durante `pausa`, en este proceso y en los demás del equipo.
+    fn rechazar(&self, _sitio: &str, _pausa: Duration, _motivo: &str) {}
+
+    fn rendirse(&self, url: &str, sitio: &str, d: Decision, estado: Option<StatusCode>, espera: Option<u64>) -> Falla {
+        if let Some(p) = pausa_del_sitio(estado.map(|s| s.as_u16()), false, espera) {
+            self.rechazar(sitio, p, &format!("respondió {}", estado.map_or(0, |s| s.as_u16())));
+        }
         match d {
             Decision::Bloqueado => bloqueo(url, "rechazó al programa"),
             Decision::NoExiste => Falla::new(Codigo::NotFound, format!("{url}: no existe"),
@@ -272,6 +279,17 @@ mod tests {
             (0..n).for_each(|_| c.anotar(SITIO, false));
             println!("{}", if c.turno(SITIO).is_ok() { "SIGUE" } else { "ABIERTO" });
             return;
+        }
+        if std::env::var_os("CORRUP_PRUEBA_RECHAZO").is_some() {
+            // DT-018: este proceso recibe un rechazo del sitio y termina.
+            c.rechazar(SITIO, Duration::from_secs(3600), "respondió 403");
+            return;
+        }
+        if std::env::var_os("CORRUP_PRUEBA_RECHAZO_MUERE").is_some() {
+            let f = OpenOptions::new().create(true).truncate(false).read(true).write(true)
+                .open(Path::new(&dir).join(format!("{SITIO}.rechazo"))).unwrap();
+            f.lock().unwrap();
+            std::process::exit(3);
         }
         if std::env::var_os("CORRUP_PRUEBA_FALLAS_MUERE").is_some() {
             // Muere con el archivo de fallas bloqueado.
@@ -469,5 +487,107 @@ mod tests {
         cliente.anotar(SITIO, false);
         assert!(cliente.turno(SITIO).is_ok());
         assert!(inicio.elapsed() < Duration::from_secs(2), "esperó {:?}", inicio.elapsed());
+    }
+
+    fn hijo_con(dir: &Path, variable: &str, solo: bool) -> std::process::Output {
+        let mut c = Command::new(std::env::current_exe().unwrap());
+        c.args(["--exact", "http::tests::proceso_hijo", "--nocapture", "--test-threads=1"])
+            .env("CORRUP_PRUEBA_RITMO", dir).env(variable, "1");
+        if solo { c.env("CORRUP_PRUEBA_RITMO_SOLO", "1"); }
+        c.output().unwrap()
+    }
+
+    /// DT-018: un rechazo que vio otro proceso pausa el sitio para este, y el mensaje dice por qué y cuánto dura.
+    #[test]
+    fn un_rechazo_pausa_el_sitio_para_todo_el_equipo() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(hijo_con(dir.path(), "CORRUP_PRUEBA_RECHAZO", false).status.success());
+        let e = Cliente::compartido(dir.path()).unwrap().turno(SITIO).expect_err("el sitio debía quedar en pausa");
+        assert!(e.message.contains("403") && e.message.contains("min"), "el mensaje debe decir por qué y cuánto: {}", e.message);
+        assert!(Cliente::compartido(dir.path()).unwrap().turno("otro.sitio").is_ok(), "la pausa es de ese sitio");
+    }
+
+    /// Control de la prueba anterior: sin carpeta compartida, el rechazo que vio otro proceso no llega a este.
+    #[test]
+    fn sin_carpeta_compartida_el_rechazo_no_se_comparte() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(hijo_con(dir.path(), "CORRUP_PRUEBA_RECHAZO", true).status.success());
+        assert!(Cliente::compartido(dir.path()).unwrap().turno(SITIO).is_ok());
+    }
+
+    /// Un rechazo vencido, del futuro lejano o ilegible no pausa a nadie; un proceso muerto no deja el archivo tomado.
+    #[test]
+    fn un_rechazo_vencido_danado_o_huerfano_no_bloquea() {
+        let dir = tempfile::tempdir().unwrap();
+        let ahora = ms();
+        for contenido in [format!("{} 403", ahora - 1000), format!("{} 403", ahora + 30 * 3_600_000), "basura".to_owned()] {
+            fs::write(dir.path().join(format!("{SITIO}.rechazo")), &contenido).unwrap();
+            assert!(Cliente::compartido(dir.path()).unwrap().turno(SITIO).is_ok(), "«{contenido}» no debía pausar el sitio");
+        }
+        assert_eq!(hijo_con(dir.path(), "CORRUP_PRUEBA_RECHAZO_MUERE", false).status.code(), Some(3));
+        let inicio = Instant::now();
+        assert!(Cliente::compartido(dir.path()).unwrap().turno(SITIO).is_ok());
+        assert!(inicio.elapsed() < Duration::from_secs(2), "esperó {:?}", inicio.elapsed());
+    }
+
+    /// Un servidor HTTP falso en 127.0.0.1 (sin red) que responde siempre lo mismo y cuenta las solicitudes.
+    fn servidor(respuesta: &'static str) -> (String, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+        use std::{io::{BufRead, BufReader}, net::TcpListener, sync::{atomic::{AtomicUsize, Ordering}, Arc}};
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", l.local_addr().unwrap());
+        let n = Arc::new(AtomicUsize::new(0));
+        let cuenta = n.clone();
+        std::thread::spawn(move || for c in l.incoming().flatten() {
+            let mut r = BufReader::new(c);
+            let mut linea = String::new();
+            while r.read_line(&mut linea).is_ok_and(|x| x > 2) { linea.clear(); }
+            cuenta.fetch_add(1, Ordering::SeqCst);
+            let _ = io::Write::write_all(r.get_mut(), respuesta.as_bytes());
+        });
+        (base, n)
+    }
+
+    /// DT-018 por la vía real de descarga: tras un rechazo del sitio, `corrup` no le pide nada más; tras un 404, sí.
+    #[test]
+    fn tras_un_rechazo_no_se_pide_otra_url_del_sitio() {
+        use std::sync::atomic::Ordering;
+        let casos = [
+            ("HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", 1),
+            ("HTTP/1.1 200 OK\r\nContent-Length: 44\r\nConnection: close\r\n\r\n<html><title>Just a moment...</title></html>", 1),
+            ("HTTP/1.1 429 Too Many Requests\r\nRetry-After: 0\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", 4),
+            ("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", 2),
+        ];
+        for (respuesta, esperadas) in casos {
+            let dir = tempfile::tempdir().unwrap();
+            let (base, n) = servidor(respuesta);
+            let c = Cliente::compartido(dir.path()).unwrap();
+            assert!(c.texto(&format!("{base}/uno")).is_err());
+            assert!(c.texto(&format!("{base}/otro")).is_err());
+            assert_eq!(n.load(Ordering::SeqCst), esperadas, "solicitudes al sitio con «{}»", respuesta.lines().next().unwrap());
+            if esperadas < 4 || respuesta.contains("429") {
+                let otro = Cliente::compartido(dir.path()).unwrap();
+                let antes = n.load(Ordering::SeqCst);
+                let _ = otro.texto(&format!("{base}/tercero"));
+                let pausa = !respuesta.contains("404");
+                assert_eq!(n.load(Ordering::SeqCst) == antes, pausa, "otro proceso del equipo con «{}»", respuesta.lines().next().unwrap());
+            }
+        }
+    }
+
+    /// DT-018: el criterio de qué respuesta pausa todo el sitio y por cuánto (`resiliencia::pausa_del_sitio`).
+    #[test]
+    fn un_rechazo_pausa_el_sitio_y_un_404_no() {
+        let h = |x: u64| Some(Duration::from_secs(x * 3600));
+        let m = |x: u64| Some(Duration::from_secs(x * 60));
+        assert_eq!(pausa_del_sitio(Some(403), false, None), h(6));
+        assert_eq!(pausa_del_sitio(Some(401), false, None), h(6));
+        assert_eq!(pausa_del_sitio(None, true, None), h(6), "una página de verificación humana es un rechazo");
+        assert_eq!(pausa_del_sitio(Some(429), false, None), h(1));
+        assert_eq!(pausa_del_sitio(Some(429), false, Some(0)), m(15), "nunca menos de 15 minutos");
+        assert_eq!(pausa_del_sitio(Some(429), false, Some(7200)), h(2), "lo que pida el sitio");
+        assert_eq!(pausa_del_sitio(Some(429), false, Some(999_999_999)), h(24), "nunca más de un día");
+        for e in [Some(404), Some(410), Some(500), Some(503), Some(200), None] {
+            assert_eq!(pausa_del_sitio(e, false, None), None, "{e:?} no habla del sitio");
+        }
     }
 }

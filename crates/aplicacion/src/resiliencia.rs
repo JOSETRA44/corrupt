@@ -32,6 +32,16 @@ pub fn decidir(estado: Option<u16>, intento: u32, retry_after: Option<u64>) -> D
     }
 }
 
+/// DT-018: cuánto se deja de pedir a **todo el sitio** tras una respuesta, o `None` si la respuesta habla solo de
+/// esa URL o es pasajera. El criterio:
+/// - 401, 403 o una página de verificación humana: el sitio rechaza al programa. Pausa de `PAUSA_POR_BLOQUEO`.
+/// - 429 que sigue tras los reintentos (o pide esperar más de un minuto): lo que pida el sitio, entre
+///   `PAUSA_MINIMA_POR_RITMO` y `PAUSA_MAXIMA`; si no lo dice, `PAUSA_POR_RITMO`.
+/// - 404 y 410 son de ese documento; 5xx y la falta de respuesta, de una caída pasajera: los cuenta el cortacircuito.
+pub fn pausa_del_sitio(_estado: Option<u16>, _desafio: bool, _retry_after: Option<u64>) -> Option<Duration> {
+    None
+}
+
 /// Corta el acceso a un sitio tras varias fallas seguidas.
 #[derive(Debug, Default, Clone)]
 pub struct Cortacircuito {

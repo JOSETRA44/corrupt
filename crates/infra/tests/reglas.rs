@@ -135,6 +135,30 @@ fn fraccionamiento() {
     assert_eq!(evaluar("fraccionamiento", &d), son(&["PE-RUC-20A"]));
 }
 
+/// SPEC-0002, fase 1: el tema sale del objeto, no del destino, de la fórmula de trámite ni de los códigos.
+#[test]
+fn fraccionamiento_lee_el_objeto_y_no_el_tramite() {
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    let con = |prov: &str, desc: &dyn Fn(usize) -> String| (0..3).map(|i| format!(
+        "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','{prov}-{i}','{}','SERVICIOS','Emitida','{menor}',20000,'Nuevos Soles','{prov}','P','2026-03-{:02}');", desc(i), i + 1))
+        .collect::<String>();
+    let d = [
+        // El objeto es vago; el destino no lo vuelve una misma compra.
+        con("20I", &|_| "ADQUISICIÓN DE MATERIAL MÉDICO PARA EL HOSPITAL REGIONAL".into()),
+        // Recibos de un servicio público: no hay concurso que evitar.
+        con("20J", &|_| "SERVICIO DE ENERGÍA ELÉCTRICA CORRESPONDIENTE AL MES DE FEBRERO".into()),
+        // No dice qué se compró.
+        con("20K", &|_| "CUMPLIMIENTO DE METAS PROGRAMADAS".into()),
+        // La misma fórmula delante de bienes distintos.
+        con("20L", &|i| format!("LA PRESENTE ORDEN DE COMPRA TIENE POR OBJETO LA ADQUISICIÓN DE {} PARA LA OBRA", ["AGREGADOS", "CEMENTO", "FIERRO"][i])),
+        // El mismo código de documento delante de servicios distintos.
+        con("20M", &|i| format!("ANEXO 5 N° 201{i}***META 197***{}", ["ALQUILER DE GRUPO ELECTRÓGENO", "PASAJES TERRESTRES", "FUMIGACIÓN"][i])),
+        // Detrás del código, el mismo servicio: sí es una pregunta.
+        con("20N", &|i| format!("ANEXO 5 N° 201{i}***META 197***ALQUILER DE AVIONETA")),
+    ].concat();
+    assert_eq!(evaluar("fraccionamiento", &d), son(&["PE-RUC-20N"]));
+}
+
 #[test]
 fn proveedor_nuevo() {
     let socio = |r: &str, desde: &str| format!("INSERT INTO socio VALUES ('{r}','x{r}','N','SOCIO','{desde}');");

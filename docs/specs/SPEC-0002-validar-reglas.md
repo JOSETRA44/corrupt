@@ -1,6 +1,6 @@
 # SPEC-0002: medir la precisión de cada regla
 
-Estado: aprobada como criterio en la Constitución (II.4); en curso · 2026-12-30
+Estado: aprobada como criterio en la Constitución (II.4); en curso · 2026-12-31
 
 ## Problema
 Las ocho reglas son experimentales. Sin una medida, nadie puede saber cuánto confiar en una alerta.
@@ -18,13 +18,89 @@ Las ocho reglas son experimentales. Sin una medida, nadie puede saber cuánto co
 | `postor-unico` | 8 | Acierta, pero pierde muchos. Espera a SPEC-0001 |
 | `monto-crece` | 8 (v1) | Repetir con la v2 |
 | `socios-comunes` | 1 | Espera a SPEC-0001 |
-| Las otras cinco | 0 | Empezar por `fraccionamiento`, la de más alertas |
+| `fraccionamiento` | ver [fase 1](#fase-1) | Medidas la v1 y la v2 sobre la misma muestra sellada |
+| Las otras cuatro | 0 | |
 
 ## Pistas
 - `scripts/validar.py regla <id> 30` reúne los pasajes; decidir le toca a quien revisa.
+- `scripts/medir.py` saca muestras selladas y calcula la precisión sin el binario ni el OECE (fase 1).
 - `fraccionamiento` no tiene documentos enlazados. Hay que leer las descripciones de las órdenes y, para confirmar, pedir los requerimientos.
 - Otra vía es contrastar con informes de control ya publicados por la Contraloría.
 - Se mide si el dato es cierto. Que haya irregularidad es otra pregunta y no la responde `corrup`.
 
 ## Pregunta para el dueño
-¿Qué precisión mínima exige «validada»? La Constitución pide medirla, pero no fija el número.
+¿Qué precisión mínima exige «validada»? La Constitución pide medirla, pero no fija el número. Mientras no se decida, ninguna regla cambia de madurez por esta spec.
+
+<a id="fase-1"></a>
+## Fase 1: `fraccionamiento` (2026-12-31)
+
+### Por qué esta y no SPEC-0001
+`estado.md` pone primero SPEC-0001, pero desde este equipo no se puede cerrar:
+- SPEC-0001 necesita el OECE para saber qué reportes bajar, y el OECE rechaza este entorno (`HTTP/1.1 403 Forbidden` a un solo `HEAD` de `…/seace_v3/sha/2025/03/`, 2026-12-31) y también a GitHub Actions ([fuentes](../fuentes.md)). No se insistió.
+- CA-2 de SPEC-0001 exige bajar 30 reportes del SEACE, que ya rechazó al programa ([incidente](../incidentes/2026-12-30-seace-rechaza-descargas.md)).
+
+`fraccionamiento` solo usa las órdenes de CONOSCE, que responden (`HTTP/1.1 200 OK` al mismo `HEAD`). Es la regla de más alertas (25 369 de unas 60 600, el 42 %) y no depende de las «ofertas» del OECE (OBS-0001). Medirla es lo de más valor que se puede terminar hoy.
+
+### Qué mostró la exploración
+Se miró solo la **mitad de ajuste** (definida abajo) de marzo de 2025: 30 alertas al azar (orden `md5('explorar1' || detalle)`) y el recuento de temas. La v1 toma como tema «las dos primeras palabras con contenido». En muchas órdenes esas palabras no son el objeto:
+
+| Lo que la v1 tomó como tema | Lo que dice la orden | Por qué falla |
+|---|---|---|
+| el lugar o la unidad: «hospital nacional», «local asistencial» | «material médico **para** el hospital…» | El objeto es vago, la regla lo sabe (prueba `20H`), pero el destino se cuela como tema |
+| «objeto presente» | «la presente orden tiene por objeto la adquisición de **agregados**» | Fórmula de trámite delante del objeto: junta bienes distintos |
+| «anexo meta», «oficio …» | «ANEXO 5 N° 2017***META 197***ALQUILER DE AVIONETA» | Códigos de documento delante del objeto |
+| «cumplimiento metas», «contratados» | «cumplimiento de metas programadas», «otros servicios contratados» | No dice qué se compró |
+| «energía eléctrica», «agua potable» | recibos mensuales de servicios públicos | No hay concurso posible; `descarta` solo cubría «suministro de energía» |
+| «actualización resolución», «reconocimiento deuda» | «actualización de orden de compra N°…» | No son compras nuevas |
+
+En esa mitad no hubo órdenes repetidas dentro de un grupo: `DISTINCT` ya las quita.
+
+Además, el `id` de alerta (`md5(regla|ocid|entidad|sujeto|fecha)`) se repite cuando un par entidad–proveedor tiene dos temas con la misma última fecha: 873 alertas y 849 `id` en ese mes. Sortear por `id`, como hace `validar.py`, sesga la muestra. El instrumento usa otra clave ([DT-012](../deuda-tecnica.md)).
+
+### Qué cambia (v2)
+Solo cómo se lee el objeto y qué se descarta; los umbrales siguen igual.
+1. Se quitan las referencias de trámite con su código («OFICIO N° 42-2025-…», «ANEXO 5», «RJ 009-2025»), la puntuación y las palabras con dígitos.
+2. El objeto termina donde empieza el destino: «PARA», «USUARIO», «DESTINADO», «SEGÚN», «MARCA», «PROCEDENCIA», «CORRESPONDIENTE», «A FAVOR».
+3. Se suman palabras de trámite a las genéricas: OBJETO, PRESENTE, TIENE, ANEXO, META(S), CUMPLIMIENTO, PROGRAMADA(S), OFICIO, NOTA, CONTRATADO(S).
+4. `descarta` añade los recibos de agua, luz y alcantarillado, las actualizaciones de órdenes y los reconocimientos de deuda.
+
+Ninguna palabra nombra a una entidad, empresa o persona (Constitución II.1).
+
+### Protocolo
+Adapta el de muestra sellada y revisión a ciegas en cuatro casillas al método del repositorio.
+- **Mitades.** Cada celda entidad × proveedor × mes cae para siempre en una mitad: ajuste si el primer carácter de `md5('corrup-particion|' || entidad_id || '|' || sujeto_id || '|' || MM/AAAA)` es menor que `8`; si no, prueba. **Ajustar solo mira la mitad de ajuste; medir solo usa la de prueba.**
+- **Universo.** Las alertas de cada versión en la mitad de prueba, con las órdenes de enero de 2024 a noviembre de 2026 bajadas de CONOSCE.
+- **Muestra.** 40 alertas por versión, ordenadas por `md5(semilla || '|' || clave)`, con semilla **`spec0002-fraccionamiento-1`**. La clave junta entidad, proveedor, objeto, mes y las órdenes del grupo. Un caso igual en las dos versiones se revisa una vez.
+- **Sello.** `medir.py sellar` escribe la hoja ciega (casos barajados y sin versión), la llave aparte y el SHA-256 de ambas y de los archivos de cada regla. El sello se publica antes de revisar. La llave no se abre hasta terminar.
+- **Cajas.** Quien revisa lee las órdenes del grupo y elige una:
+  1. **Dato incorrecto.** Las órdenes no sostienen las cifras: se repiten, faltan, o el monto o la fecha no cuadran.
+  2. **Regla mal aplicada.** No son una misma necesidad (bienes o servicios distintos unidos por palabras de trámite, de lugar o de destino; estudios o proyectos distintos), la descripción no deja saber qué se compró, o no son compras nuevas (recibos de servicios públicos, actualizaciones, reconocimientos de deuda, pagos que citan una orden, contrato o concurso previos).
+  3. **Explicación inocente visible.** Es una misma necesidad y el propio registro muestra una explicación: atención individual a pacientes o beneficiarios identificados, o emergencia o desabastecimiento declarados.
+  4. **Pregunta en pie.** Es una misma necesidad y el registro no muestra ninguna explicación.
+
+  «Misma necesidad» es el mismo tipo de bien o servicio, o el mismo proyecto o requerimiento citado. Cambiar la cantidad, la marca o el área usuaria no la rompe.
+- **Medidas.** *Afirmación sostenida*, cajas 3 + 4 sobre n: lo que la regla dice («N órdenes de lo mismo, al mismo proveedor, en el mes, suman más que el tope») es cierto. *Pregunta en pie*, caja 4 sobre n. Ambas con su intervalo exacto (Clopper-Pearson) del 95 %. Para el costo, se cuenta cuántas *preguntas en pie* de la muestra de una versión siguen teniendo alerta de la otra en la misma celda.
+- **Decisión fijada de antemano.** La v2 queda si su afirmación sostenida supera a la de la v1 y mantiene alerta en al menos el 80 % de las preguntas en pie de la muestra de la v1. Si no, se vuelve a la v1 y el resultado se publica igual.
+
+### Criterios de aceptación de la fase
+- [ ] F1-1. `scripts/medir.py` reproduce la regla del binario: mismo SQL, mismos parámetros y el mismo total de alertas que `corrup analizar` sobre los mismos meses (comprobable en Windows; aquí se comprueba que grupos y alertas coinciden).
+- [ ] F1-2. El sello (semilla, versiones con su SHA-256, población y huellas de hoja y llave) se publica en un commit **anterior** al de los resultados.
+- [ ] F1-3. Al menos 30 casos revisados por versión, con la precisión y su intervalo.
+- [ ] F1-4. Una prueba en `crates/infra/tests/reglas.rs` falla con la v1 y pasa con la v2: tema tomado del destino, fórmula de trámite, códigos de documento y recibos de servicios públicos no alertan; el caso que sí debe alertar sigue alertando.
+- [ ] F1-5. Total de alertas antes y después, con los mismos meses, y tres casos leídos.
+- [ ] F1-6. La ficha muestra la medida de la versión vigente.
+
+### Fuera de alcance
+- **Pedir los requerimientos** a las entidades para confirmar: sería enviar solicitudes, y eso exige aprobación (Constitución III.3).
+- **CA-3 completo**, es decir, casos al azar que no alertaron con ninguna versión. Aquí solo se mide lo que una versión pierde frente a la otra.
+- Pasar a `validada`: falta la decisión del dueño sobre el umbral.
+- Corregir la colisión de `id` en el núcleo: cambia los `id` de todas las reglas y las muestras ya publicadas ([DT-012](../deuda-tecnica.md)).
+- DT-007 (topes anteriores a la Ley 32069) y DT-011 (UIT de 2027).
+- Las otras siete reglas.
+
+### Límites de esta medición
+- La primera revisión la hace un agente, con la hoja ciega y estas cajas, leyendo solo las descripciones de CONOSCE. La hoja no dice qué versión señaló cada caso, pero quien revisa conoce la lógica de ambas. Conviene que una persona repita al menos 20 casos para medir el acuerdo.
+- Se mide si la afirmación de la regla se sostiene con el registro público, no si hubo una irregularidad.
+
+### Evidencia
+Pendiente: se completa al abrir la muestra.

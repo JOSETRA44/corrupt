@@ -6,6 +6,7 @@ madurez = "experimental"
 requiere = ["oece"]
 peso = 3
 norma = "Ley 32069, principios de libre concurrencia y competencia"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículo 2, principios de libertad de concurrencia y competencia"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024); FUNES (Ojo Público)"
 explicaciones_inocentes = [
   "El mercado tiene pocos proveedores, por ejemplo equipos especializados o zonas alejadas.",

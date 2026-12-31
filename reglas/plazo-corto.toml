@@ -6,6 +6,7 @@ madurez = "experimental"
 requiere = ["oece"]
 peso = 2
 norma = "Ley 32069, principios de publicidad y libre concurrencia"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículo 2, principios de publicidad y libertad de concurrencia"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024)"
 explicaciones_inocentes = [
   "Bienes estandarizados que se evalúan con rapidez.",

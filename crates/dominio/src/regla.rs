@@ -72,8 +72,12 @@ pub const VIGENCIA_LEY_32069: &str = "2025-04-22";
 
 impl Regla {
     /// DT-020: la norma que corresponde a un procedimiento convocado en `convocatoria` (AAAA-MM-DD).
-    pub fn norma_para(&self, _convocatoria: Option<&str>) -> &str {
-        &self.norma
+    pub fn norma_para(&self, convocatoria: Option<&str>) -> &str {
+        match (convocatoria, self.norma_anterior.as_deref()) {
+            // Las fechas AAAA-MM-DD se ordenan como texto.
+            (Some(f), Some(anterior)) if f < VIGENCIA_LEY_32069 => anterior,
+            _ => &self.norma,
+        }
     }
 
     /// Sustituye `{{parametro}}` y exige que todo lo declarado se use, y viceversa.

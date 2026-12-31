@@ -196,7 +196,17 @@ impl Almacen for AlmacenDuck {
         let consulta = consulta.trim().trim_end_matches(';');
         let falla = |e: duckdb::Error| Falla::new(Codigo::Usage, format!("consulta no válida: {e}"),
             "Mira las tablas y columnas con: corrup estado");
-        let mut st = self.con.prepare(&format!("SELECT to_json(t)::VARCHAR FROM (\n{consulta}\n) t")).map_err(falla)?;
+        // DT-016: el alias de la fila no puede llamarse como una columna de la consulta, o la columna lo tapa.
+        // Se leen los nombres con LIMIT 0 y se elige uno libre (DuckDB no distingue mayúsculas).
+        let columnas: Vec<String> = {
+            let mut st = self.con.prepare(&format!("SELECT * FROM (\n{consulta}\n) LIMIT 0")).map_err(falla)?;
+            st.query(params_from_iter(parametros)).map_err(falla)?;
+            st.column_names().into_iter().map(|c| c.to_lowercase()).collect()
+        };
+        let alias = (0..).map(|i| if i == 0 { "fila".to_owned() } else { format!("fila_{i}") })
+            .find(|a| !columnas.contains(a)).expect("siempre hay un nombre libre");
+        let mut st = self.con.prepare(&format!("SELECT to_json(\"{alias}\")::VARCHAR FROM (\n{consulta}\n) \"{alias}\""))
+            .map_err(falla)?;
         let filas = st.query_map(params_from_iter(parametros), |r| r.get::<_, String>(0)).map_err(falla)?;
         filas.map(|f| serde_json::from_str(&f.map_err(falla)?).map_err(Falla::interna)).collect()
     }

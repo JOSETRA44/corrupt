@@ -249,6 +249,71 @@ fn un_anio_sin_uit_es_un_error_que_lo_nombra() {
     assert!(e.message.contains("UIT de 2028") && e.message.contains("uit_2028"), "el error debe nombrar el año y qué falta: {}", e.message);
 }
 
+/// Datos inventados para cada regla, con los empates que la vuelven sensible al orden de las filas.
+fn con_empates(regla: &str) -> Vec<String> {
+    let adj = |o: &str, a: &str, prov: &str, monto: f64, fecha: &str| format!(
+        "INSERT INTO adjudicacion VALUES ('2026-01','{o}','{a}','PE-RUC-{prov}','P{prov}',{monto},'PEN','{fecha}');");
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    match regla {
+        // Dos ganadores con el mismo monto: ¿a cuál señala?
+        "postor-unico" => vec![proceso("pu", LP, 1, "2026-01-01"), adj("pu", "a1", "20A", 10.0, "2026-02-01"), adj("pu", "a2", "20B", 10.0, "2026-02-01")],
+        "plazo-corto" => (0..60).flat_map(|i| [proceso(&format!("n{i}"), LP, 3, "2026-01-01"), adj(&format!("n{i}"), "a", &format!("20N{i}"), 1.0, "2026-02-10")])
+            .chain([proceso("pc", LP, 3, "2026-01-01"), adj("pc", "a1", "20C", 5.0, "2026-01-08"), adj("pc", "a2", "20D", 5.0, "2026-01-08")]).collect(),
+        // Una adjudicación con dos proveedores (consorcio).
+        "monto-crece" => vec![proceso("mc", LP, 3, "2026-01-01"), adj("mc", "a1", "20E", 100.0, "2026-02-01"), adj("mc", "a1", "20F", 100.0, "2026-02-01"),
+            "INSERT INTO contrato VALUES ('2026-01','mc','c1','a1','C1',100,'PEN',130,'2026-01-01',NULL,NULL);".into()],
+        // El proveedor gana cinco procesos por el mismo monto (¿cuál es «el mayor»?) y su nombre aparece de dos formas.
+        "concentracion" => (0..9).flat_map(|i| [proceso(&format!("c{i}"), LP, 3, "2026-01-01"), match i {
+            0 => "INSERT INTO adjudicacion VALUES ('2026-01','c0','a-c0','PE-RUC-20G','P20G SAC',100,'PEN','2026-02-01');".into(),
+            1..5 => gana(&format!("c{i}"), "20G", 100.0, "2026-02-01"),
+            _ => gana(&format!("c{i}"), "20H", 100.0, "2026-02-01"),
+        }]).collect(),
+        // Dos resoluciones que empiezan el mismo día.
+        "proveedor-sancionado" => vec![proceso("ps", LP, 3, "2026-01-01"), gana("ps", "20J", 100.0, "2026-02-01"),
+            "INSERT INTO sancion VALUES ('20J','P','2026-01-01','2026-12-31','R-1','M');".into(),
+            "INSERT INTO sancion VALUES ('20J','P','2026-01-01','2026-12-31','R-2','M');".into()],
+        // El mismo RUC escrito con dos nombres en la lista de postores.
+        "socios-comunes" => vec![proceso("sc", LP, 2, "2026-01-01"),
+            "INSERT INTO postor VALUES ('2026-01','sc','PE-RUC-20K','Empresa K');".into(),
+            "INSERT INTO postor VALUES ('2026-01','sc','PE-RUC-20K','EMPRESA K SAC');".into(),
+            "INSERT INTO postor VALUES ('2026-01','sc','PE-RUC-20L','L');".into(), gana("sc", "20K", 10.0, "2026-02-01"),
+            "INSERT INTO socio VALUES ('20K','x','N','SOCIO','2020-01-01');".into(), "INSERT INTO socio VALUES ('20L','x','N','SOCIO','2020-01-01');".into()],
+        "proveedor-nuevo" => vec![proceso("pn", LP, 3, "2026-01-01"), gana("pn", "20M", 300000.0, "2026-02-01"),
+            "INSERT INTO socio VALUES ('20M','xm','N','SOCIO','2025-12-01');".into()],
+        // Montos cuya suma en coma flotante, impresa con dos decimales, depende del orden (…,92 o …,93).
+        "fraccionamiento" => [23323.549, 19463.965, 23612.411].iter().enumerate().map(|(i, m)| format!(
+            "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','o{i}','ADQUISICIÓN DE TÓNER PARA IMPRESORA','BIENES','Emitida','{menor}',{m},'Nuevos Soles','20Z','P','2026-03-0{}');", i + 1)).collect(),
+        otra => panic!("{otra}: añade sus datos con empates a con_empates"),
+    }
+}
+
+/// DT-012 promete «mismos datos, mismo id»: cada regla debe dar las mismas alertas, con el mismo id y el mismo texto,
+/// cargue las filas en un orden o en el inverso, y nunca dos alertas con el mismo id.
+#[test]
+fn el_id_no_depende_del_orden_de_los_datos() {
+    let mut fallas = Vec::new();
+    for r in cargar_reglas(None).unwrap() {
+        let datos = con_empates(&r.id);
+        let alertas = |orden: Vec<&String>| {
+            let mut a = AlmacenDuck::en_memoria().unwrap();
+            a.ejecutar(&orden.into_iter().map(String::as_str).collect::<String>()).unwrap();
+            a.evaluar(&r).unwrap();
+            a.filas("SELECT id, ocid, sujeto_id, sujeto, detalle FROM alerta ORDER BY ALL", &[]).unwrap()
+                .iter().map(|f| ["id", "ocid", "sujeto_id", "sujeto", "detalle"].map(|c| f[c].to_string())).collect::<Vec<_>>()
+        };
+        let (directo, inverso) = (alertas(datos.iter().collect()), alertas(datos.iter().rev().collect()));
+        assert!(!directo.is_empty(), "{}: los datos con empates deben dar al menos una alerta", r.id);
+        if directo != inverso {
+            fallas.push(format!("{}: el orden de las filas cambia la alerta\n  {directo:?}\n  {inverso:?}", r.id));
+        }
+        let ids: BTreeSet<_> = directo.iter().map(|f| &f[0]).collect();
+        if ids.len() != directo.len() {
+            fallas.push(format!("{}: {} alertas con {} id distintos {directo:?}", r.id, directo.len(), ids.len()));
+        }
+    }
+    assert!(fallas.is_empty(), "{}", fallas.join("\n"));
+}
+
 #[test]
 fn reevaluar_no_duplica() {
     let mut a = AlmacenDuck::en_memoria().unwrap();

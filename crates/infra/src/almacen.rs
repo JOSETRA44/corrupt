@@ -182,7 +182,8 @@ impl Almacen for AlmacenDuck {
             self.con.execute("DELETE FROM alerta WHERE regla = ?", [&r.id]).map_err(sql)?;
             let n = self.con.execute(
                 &format!("INSERT INTO alerta
-                    SELECT left(md5(concat_ws('|', '{id}', ocid, entidad_id, sujeto_id, fecha)), 12), '{id}', {v}, {p},
+                    -- El detalle distingue dos alertas del mismo par y fecha (DT-012); con los mismos datos, el mismo id.
+                    SELECT left(md5(concat_ws('|', '{id}', ocid, entidad_id, sujeto_id, fecha, detalle)), 12), '{id}', {v}, {p},
                            ocid, entidad_id, entidad, sujeto_id, sujeto, valor, referencia, detalle, monto, fecha,
                            now()::TIMESTAMP
                     FROM ({consulta})", id = r.id.replace('\'', ""), v = r.version, p = r.peso), [])

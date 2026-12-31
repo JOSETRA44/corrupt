@@ -21,6 +21,8 @@ Se mide si **el dato** es cierto, no si hubo una irregularidad. Con ocho casos e
 | postor-unico | 8 de 8 | Las actas muestran un solo postor. Mide lo que señala, no lo que se le escapa, que es mucho: [OBS-0001](observaciones/OBS-0001-ofertas-del-oece-infladas.md). Hay explicaciones habituales: mantenimiento de una marca concreta, telefonía móvil, seguros y segundas convocatorias tras quedar desierta la primera. |
 | monto-crece (v1) | 6 de 8 completos, 2 en parte | En los 2 parciales se halló el adicional, pero no todas las contrataciones complementarias que completan la suma. 5 de 8 llegaban justo al 25 % permitido: por eso la v2 solo avisa si se supera. Falta repetir la muestra con la v2. |
 
+**Desde DT-012 (2026-12-31), el `id` de alerta incluye el detalle.** Por eso `validar.py regla` ya no reproduce el orden `md5('muestra1' || id)` de estas dos muestras. Los OCID de abajo siguen siendo el registro válido de lo que se revisó; lo que se pierde es poder regenerarlas con ese comando. Las muestras de SPEC-0002 no dependen del `id`: las fases 1 a 3 usan su propia clave y sus mitades (entidad × proveedor × mes), y la fase 4 usa OCID y detalle. Siguen valiendo.
+
 Casos de postor-unico: `2025-80751-1`, `2024-10502-93`, `2025-1303-2`, `1157638`, `1228787`, `1207355`, `2024-10247-616`, `1212716`.
 Casos de monto-crece: `1140268`, `1160861`, `1176784`, `2024-2000-325`, `1142024`, `2024-10199-71`; en parte, `1125175` y `2024-21-31`.
 Todos llevan el prefijo `ocds-dgv273-seacev3-`.

@@ -248,7 +248,7 @@ def alertas(c, ident, carpeta=None):
     c.execute(f"CREATE OR REPLACE VIEW orden AS SELECT * FROM read_parquet({lista})")
     tabla = "alerta_" + re.sub(r"\W", "_", f"{ident}_v{ficha['version']}")
     c.execute(f"""CREATE OR REPLACE TABLE {tabla} AS
-        SELECT left(md5(concat_ws('|', '{ident}', ocid, entidad_id, sujeto_id, fecha)), 12) AS id, '{ident}' AS regla,
+        SELECT left(md5(concat_ws('|', '{ident}', ocid, entidad_id, sujeto_id, fecha, detalle)), 12) AS id, '{ident}' AS regla,
                {ficha['version']} AS version, ocid, entidad_id, entidad, sujeto_id, sujeto, valor, referencia, detalle, monto, fecha
         FROM ({sql})""")
     return ficha, tabla

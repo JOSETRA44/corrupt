@@ -55,7 +55,7 @@ Se miró solo la **mitad de ajuste** (definida abajo) de marzo de 2025: 30 alert
 
 En esa mitad no hubo órdenes repetidas dentro de un grupo: `DISTINCT` ya las quita.
 
-Además, el `id` de alerta (`md5(regla|ocid|entidad|sujeto|fecha)`) se repite cuando un par entidad–proveedor tiene dos temas con la misma última fecha: 873 alertas y 849 `id` en ese mes. Sortear por `id`, como hace `validar.py`, sesga la muestra. El instrumento usa otra clave ([DT-012](../deuda-tecnica.md)).
+Además, el `id` de alerta (`md5(regla|ocid|entidad|sujeto|fecha)`) se repite cuando un par entidad–proveedor tiene dos temas con la misma última fecha: 873 alertas y 849 `id` en ese mes. Sortear por `id`, como hace `validar.py`, sesga la muestra. El instrumento usa otra clave. Se corrigió después (DT-012): ahora el `id` incluye el detalle.
 
 ### Qué cambia (v2)
 Solo cómo se lee el objeto y qué se descarta; los umbrales siguen igual.
@@ -94,7 +94,7 @@ Adapta el de muestra sellada y revisión a ciegas en cuatro casillas al método 
 - **Pedir los requerimientos** a las entidades para confirmar: sería enviar solicitudes, y eso exige aprobación (Constitución III.3).
 - **CA-3 completo**, es decir, casos al azar que no alertaron con ninguna versión. Aquí solo se mide lo que una versión pierde frente a la otra.
 - Pasar a `validada`: falta la decisión del dueño sobre el umbral.
-- Corregir la colisión de `id` en el núcleo: cambia los `id` de todas las reglas y las muestras ya publicadas ([DT-012](../deuda-tecnica.md)).
+- Corregir la colisión de `id` en el núcleo: cambia los `id` de todas las reglas y las muestras ya publicadas. Se pagó después, como DT-012; el alcance de lo que invalida está en [validación](../validacion.md) y en el CHANGELOG.
 - DT-007 (topes anteriores a la Ley 32069) y DT-011 (UIT de 2027).
 - Las otras siete reglas.
 

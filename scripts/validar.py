@@ -61,7 +61,8 @@ def leer(url):
 
 def regla(ident, n):
     assert re.fullmatch(r"[a-z-]+", ident), "id de regla no válido"
-    # Cambia la semilla para una muestra nueva; anótala en docs/validacion.md.
+    # Cambia la semilla para una muestra nueva; anótala en docs/validacion.md. Desde DT-012 el id incluye el
+    # detalle: este orden ya no reproduce las muestras «muestra1» del 2026-12-28 (validacion.md lo dice).
     for c in sql(f"SELECT ocid, detalle FROM alerta WHERE regla='{ident}' ORDER BY md5('muestra1'||id) LIMIT {n}"):
         print(f"\n== {c['ocid']} | {c['detalle']}")
         for d in sql(f"SELECT titulo, url FROM documento WHERE ocid='{c['ocid']}' AND tipo IN "

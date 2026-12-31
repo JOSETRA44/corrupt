@@ -6,7 +6,6 @@ Lo pendiente a sabiendas. Al pagar una deuda, bórrala de aquí y anótala en `C
 |---|---|---|
 | DT-001 | El límite de ritmo vive en cada proceso, no en el equipo | Varios `corrup` a la vez provocan bloqueos. Ya pasó |
 | DT-002 | `proceso.ofertas` y `procesos_ofertados` conservan un nombre que promete lo que no es | Quien lea el esquema repetirá OBS-0001. Se corrige con SPEC-0001 |
-| DT-004 | El SQL del agente no tiene prueba automática contra escrituras | Una regresión de seguridad solo se vería a mano (INV-20) |
 | DT-005 | OCR solo en Windows | En otros sistemas los escaneados quedan sin leer |
 | DT-006 | RAR y DOCX se guardan sin leer | Unas 63 000 bases fuera de alcance |
 | DT-007 | Las reglas suponen los umbrales de la Ley 32069 también antes de abril de 2025 | Alertas mal medidas en contratos de 2024 y principios de 2025 |

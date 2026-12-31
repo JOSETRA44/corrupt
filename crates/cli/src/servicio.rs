@@ -292,4 +292,27 @@ mod tests {
         assert!(creados.is_empty(), "se escribieron archivos: {creados:?}");
         let _ = fs::remove_dir_all(&dir);
     }
+
+    /// Control de la prueba anterior: sin las protecciones de `abrir_lectura`, con el mismo envoltorio, leer un archivo
+    /// sí funciona. Si alguien quitara esas protecciones, `el_sql_del_agente_no_escribe_ni_lee_archivos` fallaría.
+    /// Las sentencias inyectadas fallan incluso aquí: cada llamada prepara una sola sentencia.
+    #[test]
+    fn sin_las_protecciones_los_ataques_si_funcionan() {
+        let dir = std::env::temp_dir().join(format!("corrup-inv20-control-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let secreto = dir.join("secreto.csv");
+        fs::write(&secreto, "clave\nno-debe-verse\n").unwrap();
+        let sec = secreto.display().to_string().replace('\'', "''");
+        let sin_proteccion = AlmacenDuck::abrir(&Rutas { base: dir.clone() }).unwrap();
+        let como_el_agente = |q: &str| sin_proteccion.filas(&format!("SELECT * FROM (\n{q}\n) LIMIT 200"), &[]);
+        for q in [format!("SELECT * FROM read_csv('{sec}')"), format!("SELECT * FROM '{sec}'")] {
+            let f = como_el_agente(&q).unwrap_or_else(|e| panic!("el control debía leer el archivo con {q}: {}", e.message));
+            assert_eq!(f[0]["clave"], "no-debe-verse");
+        }
+        assert!(como_el_agente("SELECT 1) t) t; DROP TABLE proceso; SELECT 1 AS n FROM (SELECT 1 AS n FROM (SELECT 1").is_err());
+        assert_eq!(sin_proteccion.filas("SELECT count(*) AS n FROM proceso", &[]).unwrap()[0]["n"], 0, "la tabla existe");
+        drop(sin_proteccion);
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

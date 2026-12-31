@@ -1,0 +1,23 @@
+{
+ "regla": "fraccionamiento",
+ "semilla": "spec0002-fraccionamiento-1",
+ "n_por_version": 40,
+ "casos_distintos": 47,
+ "mitad": "prueba: substr(md5('corrup-particion|' || entidad_id || '|' || sujeto_id || '|' || strftime(periodo, '%m/%Y')), 1, 1) >= '8'",
+ "meses": "2024-01 a 2026-11 (35)",
+ "versiones": {
+  "v1": {
+   "sha256": "3843301482789aa7ca40ae4e62b94376a835b73897f7ce1fa82ecf98d9924eca",
+   "alertas": 25369,
+   "alertas_mitad_prueba": 12785
+  },
+  "v2": {
+   "sha256": "4a3a413b79c1ad3bbbc91c33a0a650902eb1ca6448f361d79575acc47a98c6d5",
+   "alertas": 23104,
+   "alertas_mitad_prueba": 11572
+  }
+ },
+ "sha256_hoja": "ba904f1287a0b1c4039de19b7872a08c747162a0716868b67a889f530ba14a67",
+ "sha256_llave": "724d3b2cd19fe958cbd68b4ebf7de850613a9e46d24b983ba2d2f56846db111e",
+ "sellado": "2026-12-31T05:31:36+00:00"
+}

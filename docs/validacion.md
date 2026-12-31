@@ -37,3 +37,10 @@ La v2 mantiene alerta en las 33 preguntas en pie de la muestra de la v1. Revisó
 
 ## Lo que no ve, 2026-12-31: `fraccionamiento`
 Semilla `spec0002-fraccionamiento-ca3-1`: 40 celdas al azar de las 23 344 de la mitad de prueba que ninguna versión alerta, y 10 señuelos con alerta, en una misma hoja ciega ([sello](muestras/fraccionamiento-spec0002-fraccionamiento-ca3-1.sello.json), [resultado](muestras/fraccionamiento-spec0002-fraccionamiento-ca3-1.resultado.json)). En 14 de 40 había una pregunta en pie (IC95 21–52 %): unos 8 170 escapes y una sensibilidad estimada del 53 % (43–65 %). Protocolo en [SPEC-0002, fase 2](specs/SPEC-0002-validar-reglas.md#fase-2).
+
+## Candidata v3, 2026-12-31: `fraccionamiento`
+Dos muestras selladas de la mitad de prueba ([sello y resultado de alertas nuevas](muestras/fraccionamiento-spec0002-fraccionamiento-v3-alertas-1.resultado.json), [de celdas](muestras/fraccionamiento-spec0002-fraccionamiento-v3-celdas-1.resultado.json)):
+- Las alertas nuevas se sostienen en 30 de 30 (IC95 88–100 %).
+- En 20 de 40 celdas sin alerta había una pregunta en pie (IC95 34–66 %).
+
+No pasó la regla de decisión, y la v2 sigue vigente ([fase 3](specs/SPEC-0002-validar-reglas.md#fase-3)).

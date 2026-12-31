@@ -1,0 +1,319 @@
+{
+ "sello": {
+  "regla": "fraccionamiento",
+  "semilla": "spec0002-fraccionamiento-v3-alertas-1",
+  "n_por_version": 30,
+  "casos_distintos": 30,
+  "mitad": "prueba: substr(md5('corrup-particion|' || entidad_id || '|' || sujeto_id || '|' || strftime(periodo, '%m/%Y')), 1, 1) >= '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "versiones": {
+   "v3": {
+    "sha256": "6b16428a7db3d4b37dcb8c533650e04bf23f646dcf97e7932a5c1aae559615a0",
+    "alertas": 25476,
+    "alertas_mitad_prueba": 12724
+   }
+  },
+  "base_sha256": "79b029d6a9318e0923a4ea2dfbbf7f36e15253009f662912819b9796bc715656",
+  "excluidas_por_revisadas": 97,
+  "nuevas_mitad_prueba": 1862,
+  "identicas_mitad_prueba": 10862,
+  "sha256_hoja": "79823067d47b48b2316f4baa4f4536474dc595fe7e1770107c3dcda35d1182c0",
+  "sha256_llave": "2deb84f05d3c3aa1853b6ee7eaf112ace2ccf6fdb16dcd6c7869036d9d116dad",
+  "sellado": "2026-12-31T06:20:36+00:00"
+ },
+ "versiones": {
+  "v3": {
+   "n": 30,
+   "cajas": {
+    "dato incorrecto": 0,
+    "regla mal aplicada": 0,
+    "explicación inocente": 0,
+    "pregunta en pie": 30
+   },
+   "afirmacion_sostenida": [
+    30,
+    30,
+    0.884,
+    1.0
+   ],
+   "pregunta_en_pie": [
+    30,
+    30,
+    0.884,
+    1.0
+   ]
+  }
+ },
+ "casos": [
+  {
+   "caso": "C001",
+   "clave": "05ba9dfb55",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "cuatro compras para la misma obra el mismo día"
+  },
+  {
+   "caso": "C002",
+   "clave": "10b8e32245",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "seis alquileres de equipo para el mismo proyecto en el mes"
+  },
+  {
+   "caso": "C003",
+   "clave": "a9c98d2caf",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "mismo servicio de técnicos especializados en tres órdenes en el mes"
+  },
+  {
+   "caso": "C004",
+   "clave": "bb3a9f28ae",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "medicamentos delegados a compra local en cuatro órdenes en el mes"
+  },
+  {
+   "caso": "C005",
+   "clave": "ec8cecf6bf",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "tres compras para el mismo proyecto con su código en una semana"
+  },
+  {
+   "caso": "C006",
+   "clave": "0a24fbb231",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "ocho órdenes del mismo servicio de instalación el mismo día"
+  },
+  {
+   "caso": "C007",
+   "clave": "a1476ef4ba",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "productos farmacéuticos en ocho órdenes en el mes"
+  },
+  {
+   "caso": "C008",
+   "clave": "500967ee31",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "tres compras para la misma obra de riego en el mes"
+  },
+  {
+   "caso": "C009",
+   "clave": "4f3039967b",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "medicamentos delegados en siete órdenes en el mes; una justo en el tope"
+  },
+  {
+   "caso": "C010",
+   "clave": "d30e404ce7",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "cinco servicios para el mismo proyecto en una semana"
+  },
+  {
+   "caso": "C011",
+   "clave": "1331945d5a",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "medicamentos delegados en cinco órdenes en el mes"
+  },
+  {
+   "caso": "C012",
+   "clave": "837f7bd732",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "medicamentos delegados en cuatro órdenes en cuatro días"
+  },
+  {
+   "caso": "C013",
+   "clave": "4d2268e032",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "calamina en seis órdenes; singular y plural ahora juntos"
+  },
+  {
+   "caso": "C014",
+   "clave": "d1a05deaa2",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "geomembrana y geotextil para el mismo proyecto con su código en siete órdenes"
+  },
+  {
+   "caso": "C015",
+   "clave": "75f7e2fa23",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "repuestos de maquinaria en cinco órdenes en el mes"
+  },
+  {
+   "caso": "C016",
+   "clave": "f2b92f1879",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "cuatro compras para el mismo proyecto con su código; dos cerca del tope"
+  },
+  {
+   "caso": "C017",
+   "clave": "2225daf6c2",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "tres servicios para la misma obra educativa el mismo día"
+  },
+  {
+   "caso": "C018",
+   "clave": "f3ac07c319",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "seis servicios para el mismo proyecto con su código el mismo día; uno cerca del tope"
+  },
+  {
+   "caso": "C019",
+   "clave": "c7e9eb59fb",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "mismo servicio de organización de eventos en tres órdenes en una semana"
+  },
+  {
+   "caso": "C020",
+   "clave": "45995ee7b6",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "medicamentos delegados en nueve órdenes en el mes"
+  },
+  {
+   "caso": "C021",
+   "clave": "66bf0de31e",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "cuatro compras pedidas por la misma obra en el mes"
+  },
+  {
+   "caso": "C022",
+   "clave": "44d9f7172c",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "tres servicios para la misma obra deportiva en una semana"
+  },
+  {
+   "caso": "C023",
+   "clave": "234f0adfc5",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "cuatro servicios para el mismo proyecto de catastro; uno cerca del tope"
+  },
+  {
+   "caso": "C024",
+   "clave": "c5e6252d01",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "productos farmacéuticos en 36 órdenes en el mes"
+  },
+  {
+   "caso": "C025",
+   "clave": "b00c82712f",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "medicamentos delegados en 22 órdenes; varias justo bajo el tope"
+  },
+  {
+   "caso": "C026",
+   "clave": "a5df7a841c",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "medicinas delegadas en cinco órdenes en el mes"
+  },
+  {
+   "caso": "C027",
+   "clave": "4832ea1ae6",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "cuatro compras para el saldo de la misma obra educativa"
+  },
+  {
+   "caso": "C028",
+   "clave": "5a2a6943f6",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "medicamentos delegados en siete órdenes en dos días"
+  },
+  {
+   "caso": "C029",
+   "clave": "9a0499030b",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "cinco compras de tubería y accesorios para la misma obra con su código"
+  },
+  {
+   "caso": "C030",
+   "clave": "1fd62db0a9",
+   "versiones": [
+    "v3"
+   ],
+   "caja": 4,
+   "nota": "tres servicios para la misma obra vial en una semana; uno cerca del tope"
+  }
+ ]
+}

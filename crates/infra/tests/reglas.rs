@@ -160,7 +160,9 @@ fn fraccionamiento_lee_el_objeto_y_no_el_tramite() {
 }
 
 /// SPEC-0002, fase 3: ve variantes en plural y compras distintas para la misma obra, sin duplicar alertas.
+/// Describe la v3 candidata (docs/candidatas/fraccionamiento-v3), que no pasó la regla de decisión: la vigente es la v2.
 #[test]
+#[ignore = "v3 candidata descartada en SPEC-0002 fase 3; se activa si se adopta"]
 fn fraccionamiento_une_plurales_y_compras_de_una_misma_obra() {
     let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
     let con = |prov: &str, monto: u32, descs: &[String]| descs.iter().enumerate().map(|(i, d)| format!(

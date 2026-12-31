@@ -31,7 +31,7 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-12-31): necesita el equipo de la dueña o su navegador.
 
 1. [SPEC-0001](specs/SPEC-0001-ofertas-reales.md): contar ofertas reales con los reportes del SEACE. Corrige dos reglas y abre la puerta a comparar precios.
-2. [SPEC-0002](specs/SPEC-0002-validar-reglas.md): medir la precisión de cada regla. `fraccionamiento` ya está medida en precisión (fase 1) y en lo que no ve (fase 2). Siguen una v3 que agrupe variantes de la misma necesidad y órdenes de la misma obra, medida en las dos direcciones; y que una persona repita 20 casos.
+2. [SPEC-0002](specs/SPEC-0002-validar-reglas.md): medir la precisión de cada regla. `fraccionamiento` ya está medida en precisión (fase 1) y en lo que no ve (fase 2). Se probó una v3 que agrupa plurales y obras: lo nuevo se sostuvo en 30 de 30 y contiene todas las celdas de la v2, pero no pasó la regla de decisión fijada (fase 3). Sigue la v2. Falta una medida emparejada de la v3, que debe decidir la dueña, y que una persona repita 20 casos.
 3. [SPEC-0003](specs/SPEC-0003-seguimiento-de-solicitudes.md): enviar solicitudes con aprobación y seguir su plazo.
 4. [SPEC-0004](specs/SPEC-0004-mas-fuentes.md): más fuentes, de compras y de otros dominios.
 

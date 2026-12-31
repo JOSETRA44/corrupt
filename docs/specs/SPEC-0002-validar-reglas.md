@@ -1,6 +1,6 @@
 # SPEC-0002: medir la precisión de cada regla
 
-Estado: aprobada como criterio en la Constitución (II.4); en curso (fases 1 y 2 hechas) · 2026-12-31
+Estado: aprobada como criterio en la Constitución (II.4); en curso (fases 1, 2 y 3 hechas; la v3 no pasó) · 2026-12-31
 
 ## Problema
 Las ocho reglas son experimentales. Sin una medida, nadie puede saber cuánto confiar en una alerta.
@@ -217,10 +217,32 @@ La fase 2 mostró que la v2 ve ~53 % (IC95 43–65 %) de las celdas con pregunta
   Si falla alguna, la v2 se queda y el resultado negativo se publica igual. No se prueba otra candidata sobre esta mitad de prueba.
 
 ### Criterios de aceptación de la fase
-- [ ] F3-1. Una prueba en `reglas.rs` falla con la v2 y pasa con la v3: variantes en plural se agrupan; tres compras distintas para la misma obra alertan; dos órdenes de la misma obra no alertan; un grupo por obra de un solo tema no se duplica.
-- [ ] F3-2. `medir.py` reconstruye los grupos de la v3, por tema y por obra, y cuadra con el total de alertas.
-- [ ] F3-3. Sellos publicados antes de los resultados, con ambas medidas y sus intervalos.
-- [ ] F3-4. Se aplica la regla de decisión tal como está escrita, y la ficha, el estado y el CHANGELOG lo dicen.
+- [x] F3-1. Una prueba en `reglas.rs` falla con la v2 y pasa con la v3: variantes en plural se agrupan; tres compras distintas para la misma obra alertan; dos órdenes de la misma obra no alertan; un grupo por obra de un solo tema no se duplica.
+- [x] F3-2. `medir.py` reconstruye los grupos de la v3, por tema y por obra, y cuadra con el total de alertas.
+- [x] F3-3. Sellos publicados antes de los resultados, con ambas medidas y sus intervalos.
+- [x] F3-4. Se aplica la regla de decisión tal como está escrita, y la ficha, el estado y el CHANGELOG lo dicen.
 
 ### Evidencia
-Pendiente.
+**F3-1.** La prueba `fraccionamiento_une_plurales_y_compras_de_una_misma_obra` falló con la v2 en la [ejecución 52914583066](https://github.com/JOSETRA44/corrupt/actions/runs/52914583066) (`ae4966d`): `left: {"PE-RUC-20S"}`, `right: {"PE-RUC-20P", "PE-RUC-20Q", "PE-RUC-20S"}`. Con la v3 pasa en `medir.py`. Como la v3 se descarta, la prueba queda con `#[ignore]` y su motivo.
+
+**F3-2.** `medir.py` reconstruye los grupos por tema y por obra de la v3, y cuadran con el total de alertas (25 476).
+
+**F3-3, sellos antes de revisar.** La v3 se congeló en `74f6680` y los sellos se publicaron en `2ec20b2`, antes de revisar. Resultados: [`…v3-alertas-1`](../muestras/fraccionamiento-spec0002-fraccionamiento-v3-alertas-1.resultado.json) y [`…v3-celdas-1`](../muestras/fraccionamiento-spec0002-fraccionamiento-v3-celdas-1.resultado.json).
+
+| Medida (mitad de prueba) | v2 | v3 candidata |
+|---|---|---|
+| Alertas | 11 572 | 12 724 (10 862 idénticas a la v2 y 1 862 nuevas o cambiadas) |
+| Celdas con alerta | 9 546 | 10 675: **contiene todas las de la v2** y añade 1 129 |
+| Precisión de lo nuevo (`p_nuevo`) | — | **30/30 = 100 %** (IC95 88–100 %) |
+| Precisión mezclada | 95 % (38/40, fase 1) | ≈ 95,7 % (83,8–99,5 % con los extremos de ambos intervalos) |
+| Celdas sin alerta con pregunta en pie | 14/40 = 35 % (21–52 %) | **20/40 = 50 % (34–66 %)** |
+| Sensibilidad estimada | 53 % (43–65 %) | 46 % (39–56 %) |
+| Señuelos que se sostienen | 8/10 | 9/10 |
+
+**F3-4, decisión según la regla fijada.** Se cumplen el criterio 1 (`p_nuevo` 100 %, cota inferior 88 %) y el 2 (≈ 95,7 %). **Falla el 3**: los escapes no bajan del 35 % y la sensibilidad estimada no supera el 53 %. **La v3 no reemplaza a la v2.** La candidata queda en [`docs/candidatas/fraccionamiento-v3`](../candidatas/fraccionamiento-v3/fraccionamiento.toml). No se prueba otra candidata sobre esta mitad.
+
+**Por qué el resultado contradice lo que se sabe por construcción.** La v3 alerta en todas las celdas de la v2 y en 1 129 más, y lo nuevo se sostiene en 30 de 30. Por fuerza ve al menos lo que ve la v2. Aun así, la muestra de escapes salió peor (50 % frente a 35 %). La diferencia cabe en el azar de dos muestras independientes de 40 (los intervalos se solapan casi por completo). Además, el universo no era el mismo: el de la fase 2 excluía también las celdas de la v1. Y quien revisa pudo juzgar con distinto criterio en las dos hojas: en esta contó más veces como una sola necesidad las familias amplias, como «material médico y medicamentos». **El fallo está en la regla de decisión, no en la v3:** dos muestras independientes de escapes no pueden ordenar dos versiones cuando una contiene a la otra. Se publica como resultado negativo, tal como se fijó.
+
+**Corrección a la fase 2.** Su universo eran las celdas sin alerta de la v1 **ni** de la v2 (23 344). Para la v2 sola son 24 907: quedaron fuera 1 563 celdas que solo alertaba la v1. Según la fase 1, son sobre todo falsos positivos: la v2 conservó 33 de 33 de las preguntas de la v1. Por eso la sensibilidad del 53 % puede estar algo sobreestimada.
+
+**Qué haría falta para adoptar la v3.** Una medida emparejada, fijada antes: una muestra de las 1 129 celdas que la v3 añade, mezclada a ciegas con celdas que alertan ambas. Si las nuevas se sostienen como las demás, la v3 gana sensibilidad sin perder precisión. Lo decide la dueña, porque reabre la mitad de prueba.

@@ -6,6 +6,7 @@ madurez = "experimental"
 requiere = ["oece"]
 peso = 2
 norma = "Ley 32069, principio de competencia"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículo 2, principio de competencia"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024); índice de riesgo DIGIWHIST"
 explicaciones_inocentes = [
   "Es el único proveedor de la zona o del producto.",

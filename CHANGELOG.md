@@ -2,6 +2,9 @@
 
 ## [Sin publicar]
 ### Corregido
+- DT-020: el expediente y el informe de cada alerta citan la ley que regía cuando se convocó el proceso. Hasta ahora, un proceso convocado en 2024 aparecía con «Ley 32069, …», aunque se rige por el TUO de la Ley 30225 (Cuarta Disposición Complementaria Transitoria de la Ley 32069, verificado en DT-007).
+  - **Cómo funciona:** cada ficha suma `norma_anterior` con su artículo del TUO, comprobado en el texto oficial: art. 2 para los principios, 5.1.a y 20 para los contratos menores y el fraccionamiento, 11 para los impedimentos, 34.3 y 34.4 para los adicionales y 50 para las sanciones. `Regla::norma_para` elige la norma según la fecha de convocatoria.
+  - **Qué no cambia:** las alertas, los detalles y las versiones de las reglas son los mismos. La medida de `fraccionamiento` v2 sigue valiendo.
 - DT-008: `sync` avisa cuando cambia una lista de CONOSCE (sanciones, socios) y no reemplaza en silencio una foto buena.
   - **Qué cuenta como cambio:** que falte una columna que `corrup` usa; que más del 20 % de las filas traigan una fecha que ya no se lee; que la lista llegue vacía o con menos de la mitad de filas que la carga anterior; o que una lista que ya cargaba responda 404.
   - **Qué pasa entonces:** la carga se deshace y se conservan la foto anterior y su historia. `sync` muestra el estado `fuente_cambio`, con el detalle y la fecha de la foto que se conservó.

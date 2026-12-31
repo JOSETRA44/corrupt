@@ -6,6 +6,7 @@ madurez = "experimental"
 requiere = ["oece", "sancion"]
 peso = 5
 norma = "Ley 32069, artículo 30 (impedimentos) y régimen de inhabilitación"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículos 11 (impedimentos) y 50 (infracciones y sanciones)"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024)"
 explicaciones_inocentes = [
   "Una medida judicial suspendió la sanción.",

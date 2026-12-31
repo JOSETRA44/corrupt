@@ -184,7 +184,7 @@ fn correr(cli: Cli) -> Resultado<(Respuesta, Option<Falla>)> {
             if hasta < desde {
                 return Err(Falla::new(Codigo::Usage, "«hasta» es anterior a «desde»", "Invierte los meses."));
             }
-            let http = Cliente::new()?;
+            let http = Cliente::compartido(&s.rutas.ritmo())?;
             let mut a = AlmacenDuck::abrir(&s.rutas)?;
             let meses: Vec<Mes> = Mes::rango(desde, hasta).collect();
             let res = sincronizar(&Oece { http: &http, rutas: &s.rutas }, &mut a, meses.iter().copied(), g.refresh, &avisar);

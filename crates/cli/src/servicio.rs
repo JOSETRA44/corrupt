@@ -158,7 +158,7 @@ impl Servicio {
     }
 
     pub fn documento(&self, url: &str, archivo: Option<&Path>, refrescar: bool) -> Resultado<Lectura> {
-        let http = Cliente::new()?;
+        let http = Cliente::compartido(&self.rutas.ritmo())?;
         Documentos { http: &http, rutas: &self.rutas }.leer(url, archivo, refrescar)
     }
 

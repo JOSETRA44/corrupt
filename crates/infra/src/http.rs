@@ -37,6 +37,12 @@ impl Cliente {
         Ok(Self { http, sitios: Mutex::default() })
     }
 
+    /// Cliente cuyo ritmo por sitio comparten todos los procesos que usen la misma `carpeta` (DT-001).
+    pub fn compartido(carpeta: &Path) -> Resultado<Self> {
+        fs::create_dir_all(carpeta).map_err(Falla::interna)?;
+        Self::new()
+    }
+
     pub fn texto(&self, url: &str) -> Resultado<String> {
         let mut cuerpo = String::new();
         self.pedir(url, 0, &mut |r, _| r.read_to_string(&mut cuerpo).map(drop))?;
@@ -174,4 +180,108 @@ fn bloqueo(url: &str, que: &str) -> Falla {
         format!("{url}: el sitio {que}"),
         "Ábrelo en tu navegador, guarda el archivo y regístralo con: corrup documento <URL> --archivo <RUTA>",
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{process::Command, time::{SystemTime, UNIX_EPOCH}};
+
+    const SITIO: &str = "sitio.prueba";
+    const HOLGURA: Duration = Duration::from_millis(60);
+
+    fn ms() -> u128 {
+        SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis()
+    }
+
+    /// Otro proceso: lo lanzan las pruebas de abajo con el propio binario de pruebas. Sin la variable, no hace nada.
+    #[test]
+    fn proceso_hijo() {
+        let Some(dir) = std::env::var_os("CORRUP_PRUEBA_RITMO") else { return };
+        let c = Cliente::compartido(Path::new(&dir)).unwrap();
+        if std::env::var_os("CORRUP_PRUEBA_RITMO_MUERE").is_some() {
+            // Muere con el archivo de turnos bloqueado, sin soltarlo a mano.
+            let mut f = OpenOptions::new().create(true).truncate(false).read(true).write(true)
+                .open(Path::new(&dir).join(format!("{SITIO}.turno"))).unwrap();
+            f.lock().unwrap();
+            io::Write::write_all(&mut f, ms().to_string().as_bytes()).unwrap();
+            std::process::exit(3);
+        }
+        for _ in 0..4 {
+            c.turno(SITIO).unwrap();
+            println!("TURNO {}", ms());
+        }
+    }
+
+    fn hijos(dir: &Path, n: usize, muere: bool) -> Vec<std::process::Child> {
+        (0..n).map(|_| {
+            let mut c = Command::new(std::env::current_exe().unwrap());
+            c.args(["--exact", "http::tests::proceso_hijo", "--nocapture", "--test-threads=1"])
+                .env("CORRUP_PRUEBA_RITMO", dir).stdout(std::process::Stdio::piped());
+            if muere { c.env("CORRUP_PRUEBA_RITMO_MUERE", "1"); }
+            c.spawn().unwrap()
+        }).collect()
+    }
+
+    /// DT-001: dos procesos a la vez contra el mismo sitio no pueden ir más rápido que uno solo.
+    #[test]
+    fn dos_procesos_comparten_el_ritmo() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut turnos: Vec<u128> = hijos(dir.path(), 2, false).into_iter().flat_map(|h| {
+            let salida = h.wait_with_output().unwrap();
+            assert!(salida.status.success(), "un proceso hijo falló");
+            String::from_utf8_lossy(&salida.stdout).lines()
+                .filter_map(|l| l.strip_prefix("TURNO ").and_then(|t| t.trim().parse().ok())).collect::<Vec<u128>>()
+        }).collect();
+        assert_eq!(turnos.len(), 8, "cada hijo pide cuatro turnos");
+        turnos.sort_unstable();
+        let minimo = turnos.windows(2).map(|w| w[1] - w[0]).min().unwrap();
+        assert!(minimo + HOLGURA.as_millis() >= PAUSA.as_millis(),
+            "entre dos solicitudes al mismo sitio pasaron {minimo} ms; el mínimo es {} ms: {turnos:?}", PAUSA.as_millis());
+    }
+
+    /// Un solo proceso se comporta como antes: el primer turno es inmediato y los siguientes, cada PAUSA.
+    #[test]
+    fn un_proceso_respeta_la_pausa() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = Cliente::compartido(dir.path()).unwrap();
+        let inicio = Instant::now();
+        c.turno(SITIO).unwrap();
+        assert!(inicio.elapsed() < Duration::from_millis(300), "el primer turno no espera");
+        let mut antes = Instant::now();
+        for _ in 0..2 {
+            c.turno(SITIO).unwrap();
+            assert!(antes.elapsed() + HOLGURA >= PAUSA, "dos turnos seguidos sin pausa");
+            antes = Instant::now();
+        }
+        c.turno("otro.sitio").unwrap();
+        assert!(antes.elapsed() < Duration::from_millis(300), "cada sitio lleva su propio ritmo");
+    }
+
+    /// Un proceso que muere a mitad de un turno no deja el equipo bloqueado.
+    #[test]
+    fn un_proceso_muerto_no_bloquea_el_equipo() {
+        let dir = tempfile::tempdir().unwrap();
+        for h in hijos(dir.path(), 1, true) {
+            assert_eq!(h.wait_with_output().unwrap().status.code(), Some(3));
+        }
+        let c = Cliente::compartido(dir.path()).unwrap();
+        let inicio = Instant::now();
+        c.turno(SITIO).unwrap();
+        assert!(inicio.elapsed() < PAUSA + Duration::from_millis(500), "esperó {:?}", inicio.elapsed());
+    }
+
+    /// Un turno anotado muy en el futuro (reloj atrasado después, o archivo dañado) no frena al equipo.
+    #[test]
+    fn un_reloj_atrasado_o_un_archivo_danado_no_bloquean() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = Cliente::compartido(dir.path()).unwrap();
+        for contenido in [(ms() + 3_600_000).to_string(), "basura".to_owned()] {
+            fs::write(dir.path().join(format!("{SITIO}.turno")), contenido).unwrap();
+            let inicio = Instant::now();
+            c.turno(SITIO).unwrap();
+            assert!(inicio.elapsed() < Duration::from_secs(2), "esperó {:?}", inicio.elapsed());
+            std::thread::sleep(PAUSA);
+        }
+    }
 }

@@ -1,0 +1,551 @@
+{
+ "sello": {
+  "spec": "SPEC-0006 y siguientes",
+  "regla": "fraccionamiento-repartido",
+  "version": 6,
+  "semilla": "spec0015-v6-1",
+  "n": 30,
+  "n_control": 30,
+  "solo_objeto": null,
+  "solo_tema": null,
+  "excluidas": 375,
+  "min_proveedores": null,
+  "max_proveedores": null,
+  "control_de": "reglas",
+  "control_de_sha256": "e216ededaef112021cc58f85b3d9f8b996b0ed6b557b03d097b195c588be893f",
+  "casos": 60,
+  "mitad": "ajuste: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "alertas_totales": 12543,
+  "poblacion_mitad_de_ajuste": {
+   "candidata": 5973,
+   "control": 126
+  },
+  "regla_sha256": "2aedfd3082fcffb9f21839d221b227d4c9410c765f9a1c75e47c78760d6a9beb",
+  "repartida_py_sha256": "600f534feb8e0a5a66e45f9d17179ccb47a9ef34ef7602fdb00af3fd99301f8b",
+  "sha256_hoja": "ada097f0fb4094d3d2191a4cdb925cf9c81be9871dc6a4b8aee4b11882ecbc03",
+  "sha256_llave": "ff4124812a85fe8fe0eefdb1710617e8ea78f750cb08b5bcad649a24619c4854",
+  "sellado": "2027-01-01T11:44:49+00:00"
+ },
+ "ramas": {
+  "candidata": {
+   "n": 30,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 5,
+    "explicación inocente": 1,
+    "pregunta en pie": 24
+   },
+   "pregunta_en_pie": [
+    24,
+    30,
+    0.614,
+    0.923
+   ]
+  },
+  "control": {
+   "n": 30,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 21,
+    "explicación inocente": 0,
+    "pregunta en pie": 9
+   },
+   "pregunta_en_pie": [
+    9,
+    30,
+    0.147,
+    0.494
+   ]
+  }
+ },
+ "casos": [
+  {
+   "caso": "R001",
+   "clave": "7cd0c6cf1b",
+   "rama": "control",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "cita el mismo proyecto en todas las órdenes (4)"
+  },
+  {
+   "caso": "R002",
+   "clave": "72b989b094",
+   "rama": "control",
+   "proveedores": 6,
+   "caja": 2,
+   "nota": "accesorios distintos; los de PVC no llegan al tope (8)"
+  },
+  {
+   "caso": "R003",
+   "clave": "dc0e949800",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "solo trámite y «laboratorio clínico»: no dice qué se compró (6)"
+  },
+  {
+   "caso": "R004",
+   "clave": "1c31c289d8",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "accesorios distintos: PVC"
+  },
+  {
+   "caso": "R005",
+   "clave": "03d3aead34",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "piedra laja para sitios distintos (1)"
+  },
+  {
+   "caso": "R006",
+   "clave": "00f4086f2e",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "alquiler de camioneta (2)"
+  },
+  {
+   "caso": "R007",
+   "clave": "8fa01486f3",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "equipos de protección personal para obras distintas (1)"
+  },
+  {
+   "caso": "R008",
+   "clave": "cccde15483",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "materiales y accesorios para medidores"
+  },
+  {
+   "caso": "R009",
+   "clave": "7182114069",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "accesorios distintos: drywall"
+  },
+  {
+   "caso": "R010",
+   "clave": "a19005261b",
+   "rama": "control",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "accesorios de agua"
+  },
+  {
+   "caso": "R011",
+   "clave": "d49d662fd3",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "materiales y herramientas (1)"
+  },
+  {
+   "caso": "R012",
+   "clave": "50ae1ffd31",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "concreto premezclado (1)"
+  },
+  {
+   "caso": "R013",
+   "clave": "479eb0eb33",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "publicidad de la misma campaña en distintos centros comerciales (2)"
+  },
+  {
+   "caso": "R014",
+   "clave": "143497d439",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«accesorios» sin decir de qué (6)"
+  },
+  {
+   "caso": "R015",
+   "clave": "efeb391323",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 2,
+   "nota": "«afiliación y prestación de salud» como bien: no dice qué se compró (6)"
+  },
+  {
+   "caso": "R016",
+   "clave": "b382214821",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "alimentos para el mismo plan de bienestar (1)"
+  },
+  {
+   "caso": "R017",
+   "clave": "ae9f62bdc7",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 3,
+   "nota": "osteosíntesis para pacientes identificados"
+  },
+  {
+   "caso": "R018",
+   "clave": "d3e5f7db25",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "materiales de construcción; tres proveedores citan el mismo proyecto (1"
+  },
+  {
+   "caso": "R019",
+   "clave": "e858b14f73",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "madera (1)"
+  },
+  {
+   "caso": "R020",
+   "clave": "d437ca7515",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "combustible para metas distintas (1)"
+  },
+  {
+   "caso": "R021",
+   "clave": "2c60b3eafa",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "«accesorios de mantenimiento» sin decir de qué (6)"
+  },
+  {
+   "caso": "R022",
+   "clave": "d466e2e858",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "agregados (1)"
+  },
+  {
+   "caso": "R023",
+   "clave": "3222713368",
+   "rama": "control",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "bienes distintos: material de pintado y cajas de válvula (8)"
+  },
+  {
+   "caso": "R024",
+   "clave": "d105f6d0f1",
+   "rama": "control",
+   "proveedores": 5,
+   "caja": 2,
+   "nota": "«material médico» sin decir cuál (6)"
+  },
+  {
+   "caso": "R025",
+   "clave": "62c86c86fd",
+   "rama": "control",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R026",
+   "clave": "a6c890808b",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R027",
+   "clave": "c98e8ed842",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "bienes distintos bajo un código de trámite (8)"
+  },
+  {
+   "caso": "R028",
+   "clave": "67b32d631a",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "accesorios distintos: riego"
+  },
+  {
+   "caso": "R029",
+   "clave": "76312195b6",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "conductores eléctricos (1)"
+  },
+  {
+   "caso": "R030",
+   "clave": "5603b16184",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "dispositivos distintos bajo un código de trámite (8)"
+  },
+  {
+   "caso": "R031",
+   "clave": "58b5c27515",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "tóner (1)"
+  },
+  {
+   "caso": "R032",
+   "clave": "99dfedced5",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "dos proyectos distintos; ninguno llega con tres órdenes (3"
+  },
+  {
+   "caso": "R033",
+   "clave": "41915db166",
+   "rama": "control",
+   "proveedores": 6,
+   "caja": 2,
+   "nota": "«insumos médicos» sin decir cuáles (6)"
+  },
+  {
+   "caso": "R034",
+   "clave": "c51e44a9e7",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "repuestos para maquinaria pesada (1)"
+  },
+  {
+   "caso": "R035",
+   "clave": "5b81474cf2",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R036",
+   "clave": "48cc60b830",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "materiales de ferretería (1)"
+  },
+  {
+   "caso": "R037",
+   "clave": "8513d0d7d7",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "materiales de ferretería (1)"
+  },
+  {
+   "caso": "R038",
+   "clave": "cc649e165e",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "las mismas jaulas para beneficiarios distintos (1)"
+  },
+  {
+   "caso": "R039",
+   "clave": "12400f7099",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "refrigerios para eventos distintos (2)"
+  },
+  {
+   "caso": "R040",
+   "clave": "57e1b4efa2",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«materiales» para fines distintos (6"
+  },
+  {
+   "caso": "R041",
+   "clave": "468f80bc80",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "«material de laboratorio» sin decir cuál (6)"
+  },
+  {
+   "caso": "R042",
+   "clave": "ec57e040d5",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "accesorios distintos (8)"
+  },
+  {
+   "caso": "R043",
+   "clave": "ead4be5de3",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«materiales para trabajos operativos» sin decir cuáles (6)"
+  },
+  {
+   "caso": "R044",
+   "clave": "1d7d94ef89",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "cita la misma obra (4)"
+  },
+  {
+   "caso": "R045",
+   "clave": "ff1e933c9e",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "materiales de ferretería (1)"
+  },
+  {
+   "caso": "R046",
+   "clave": "e5ad3e166d",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "accesorios para el mismo IOARR (4)"
+  },
+  {
+   "caso": "R047",
+   "clave": "099f4395ef",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "suministros de impresora (1)"
+  },
+  {
+   "caso": "R048",
+   "clave": "c4f16e3ca5",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "«material médico e insumos» sin decir cuáles (6)"
+  },
+  {
+   "caso": "R049",
+   "clave": "bab979e92f",
+   "rama": "control",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "accesorios de PVC y alcantarillado para la misma red; misma familia (1)"
+  },
+  {
+   "caso": "R050",
+   "clave": "c7aa86fdc2",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "dos órdenes de lo mismo y una distinta; no llegan al tope (8)"
+  },
+  {
+   "caso": "R051",
+   "clave": "e0ff3a6dce",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "accesorios eléctricos y de agua: necesidades distintas (8)"
+  },
+  {
+   "caso": "R052",
+   "clave": "56b5fb32fd",
+   "rama": "control",
+   "proveedores": 5,
+   "caja": 2,
+   "nota": "accesorios distintos para obras distintas; los de PVC no llegan al tope (8)"
+  },
+  {
+   "caso": "R053",
+   "clave": "2063914424",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "equipos de cómputo para metas distintas (1)"
+  },
+  {
+   "caso": "R054",
+   "clave": "b50cd44f8e",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "accesorios de agua y alcantarillado (1)"
+  },
+  {
+   "caso": "R055",
+   "clave": "85cc92abac",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "bienes distintos: kit antiderrame"
+  },
+  {
+   "caso": "R056",
+   "clave": "d99764e31b",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "bienes de construcción por administración directa (1)"
+  },
+  {
+   "caso": "R057",
+   "clave": "b18cf85107",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "madera para inversiones distintas (1)"
+  },
+  {
+   "caso": "R058",
+   "clave": "374cc0bc5a",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "bienes distintos: diésel"
+  },
+  {
+   "caso": "R059",
+   "clave": "3b6989278a",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "accesorios distintos para instalaciones distintas (8)"
+  },
+  {
+   "caso": "R060",
+   "clave": "4121c73101",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "suministros distintos: impresora"
+  }
+ ],
+ "veredicto": "nace como experimental",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": true,
+  "ic95_bajo": 0.614,
+  "fisher_candidata_sobre_control": 0.0001
+ }
+}

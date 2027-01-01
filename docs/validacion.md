@@ -73,6 +73,9 @@ Semilla `spec0012-v5-2a3-1`: 50 alertas de 2 o 3 proveedores de la v5, sin las 2
 ## Muestra sellada, 2027-01-01: `fraccionamiento-corte-de-mes` (negativo)
 Semilla `spec0013-corte-1`: 50 ventanas de 30 días que cruzan el cambio de mes, de la mitad de ajuste de SPEC-0002 en sus dos meses ([sello](muestras/fraccionamiento-corte-de-mes-spec0013-corte-1.sello.json), [resultado](muestras/fraccionamiento-corte-de-mes-spec0013-corte-1.resultado.json)). Pregunta en pie en **26 de 50 (IC95 37–66 %)**: no pasa, y la candidata no se añade ([SPEC-0013](specs/SPEC-0013-corte-de-mes.md)).
 
+## Muestra sellada, 2027-01-01: `fraccionamiento-repartido` v6, lo que quita
+Semilla `spec0015-v6-1`: 30 celdas que la v5 emite y la v6 no, barajadas con 30 de la v6 ([sello](muestras/fraccionamiento-repartido-spec0015-v6-1.sello.json), [resultado](muestras/fraccionamiento-repartido-spec0015-v6-1.resultado.json)). Entre las quitadas, pregunta en pie en **9 de 30 (IC95 15–49 %)**; en la v6, 24 de 30 (IC95 61–92 %). La v6 reemplaza a la v5 ([SPEC-0015](specs/SPEC-0015-repartida-v6.md)).
+
 ## Muestra sellada, 2027-01-01: `fraccionamiento-corte-de-mes` v2
 Semilla `spec0014-corte-v2-1`: 50 alertas de la v2, de la mitad de ajuste de SPEC-0002 en sus dos meses, sin las 50 celdas de SPEC-0013 ([sello](muestras/fraccionamiento-corte-de-mes-spec0014-corte-v2-1.sello.json), [resultado](muestras/fraccionamiento-corte-de-mes-spec0014-corte-v2-1.resultado.json)). Pregunta en pie en **43 de 50 (IC95 73–94 %)**. Pasa la regla fijada y nace como experimental ([SPEC-0014](specs/SPEC-0014-corte-de-mes-v2.md)).
 

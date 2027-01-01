@@ -1,6 +1,6 @@
 # SPEC-0015: `fraccionamiento-repartido` v6, los temas de trámite que aún se cuelan
 
-Estado: fijada, sin medir · 2027-01-01 · Sigue a [SPEC-0011](SPEC-0011-repartida-v5.md) y [SPEC-0012](SPEC-0012-v5-dos-tres.md)
+Estado: **medida; la v6 reemplaza a la v5** · 2027-01-01 · Sigue a [SPEC-0011](SPEC-0011-repartida-v5.md) y [SPEC-0012](SPEC-0012-v5-dos-tres.md)
 
 ## Problema
 La v5 se midió sin ajustar nada: 42 de 50 en celdas de 2 o 3 proveedores (SPEC-0012) y 41 de 50 en las de 4 a 6 (SPEC-0011, por un caso). Entre sus «sin pregunta» se repite una forma: temas hechos solo de palabras de trámite o de estructura, que no dicen qué se compró. Ejemplos: «carq solicitud», «plan trabajo», «ejecucion obra», «gerencia gestion», «educativo nivel», «mejoramiento ampliacion», «laboratorio expte», «accesorios», «llamkasun peru».
@@ -31,11 +31,36 @@ La v6 es la v5 menos unas celdas. Con tan pocas quitadas, una muestra de 50 de l
 - Si la v6 reemplaza a la v5, la ficha sigue citando las medidas de la v5 (SPEC-0011 y SPEC-0012), que son de un conjunto que la contiene, y cita esta medida como la de lo que quitó.
 
 ## Criterios de aceptación
-- [ ] CA-1. `repartida.py alertas` cuenta las alertas de la v6, y su reconstrucción por celdas da la misma cifra.
-- [ ] CA-2. El sello se sube a main antes de revisar.
-- [ ] CA-3. 60 celdas revisadas a ciegas, con su IC95 por rama.
-- [ ] CA-4. Veredicto según la regla de arriba.
-- [ ] CA-5. `probar_repartida.py` comprueba, sin red y en CI, que `--control-de` toma como control lo que la versión vigente emite y la candidata no.
+- [x] CA-1. `repartida.py alertas` cuenta las alertas de la v6, y su reconstrucción por celdas da la misma cifra.
+- [x] CA-2. El sello se sube a main antes de revisar.
+- [x] CA-3. 60 celdas revisadas a ciegas, con su IC95 por rama.
+- [x] CA-4. Veredicto según la regla de arriba.
+- [x] CA-5. `probar_repartida.py` comprueba, sin red y en CI, que `--control-de` toma como control lo que la versión vigente emite y la candidata no.
 
 ## Evidencia
-Pendiente.
+**CA-1.** 12 543 alertas, y la reconstrucción por celdas da la misma cifra (`repartida.py alertas`). Todas las celdas de la v6 están en la v5.
+
+**CA-2, sello antes de revisar.** El commit `55d8e91` subió esta spec, la v6, `--control-de` y su prueba. El commit `a4af05d` subió el [sello](../muestras/fraccionamiento-repartido-spec0015-v6-1.sello.json) antes de revisar. Recoge la semilla `spec0015-v6-1` y las 375 celdas excluidas. Las poblaciones en la mitad de ajuste eran 5 973 de la v6 y 126 quitadas. Lleva también las huellas de la v6 (`2aedfd30…`), de la v5 usada como control (`e216eded…`), del script (`600f534f…`, el de `55d8e91`), de la hoja y de la llave. Resultado sin nombres: [`…spec0015-v6-1.resultado.json`](../muestras/fraccionamiento-repartido-spec0015-v6-1.resultado.json).
+
+**CA-3, medida.** Revisó un agente, a ciegas, las 60 celdas barajadas, con el criterio de SPEC-0005.
+
+| Rama | n | Pregunta en pie | IC95 exacto |
+|---|---|---|---|
+| **Quitadas por la v6** (decide) | 30 | **9 (30 %)** | **15–49 %** |
+| v6 (diagnóstica) | 30 | 24 (80 %) | 61–92 % |
+
+Fisher, una cola, v6 sobre quitadas: p = 0,0001. En la rama v6 hubo además 1 explicación inocente: osteosíntesis para pacientes identificados.
+
+**CA-4, veredicto según la regla fijada: la v6 reemplaza a la v5.** 9 de 30 ≤ 12.
+
+**Qué quita bien y qué no** (las 30 quitadas, por la primera palabra del tema):
+- «accesorios»: 4 de 15 en pie. Casi siempre junta accesorios de cosas distintas.
+- «carq», «solicitado», «solicito», «laboratorio», «local», «sinad», «gerencia»: 0 de 9 en pie.
+- «mejoramiento apoyo»: **4 de 5 en pie**. Son órdenes que citan el código de un mismo proyecto, y la regla 4 del criterio las cuenta como la misma necesidad.
+- «ejecucion obra»: 1 de 1 en pie, por la misma razón.
+
+Así que MEJORAMIENTO, EJECUCION y OBRA quitan sobre todo preguntas reales. La regla fijada se cumple con ellas dentro, y no se retocan con esta muestra. Sacarlas de la lista sería una v7 con su propia medida.
+
+**Implementación.** La ficha y el SQL de la v6 pasaron a `reglas/` (el SQL no cambia; la ficha sube a `version = 6` y amplía `sin_objeto`). La ficha sigue citando las medidas de la v5 y añade esta. En `crates/infra/tests/reglas.rs`, `fraccionamiento_repartido` suma un caso: un tema solo de trámite («plan de trabajo») no alerta.
+
+**Lo que esta medida no dice.** Revisó un agente, no una persona. La hoja no decía la rama, pero muchos temas quitados («carq solicitud», «accesorios») la delatan, como pasó con el control de SPEC-0006.

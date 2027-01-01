@@ -176,6 +176,8 @@ fn fraccionamiento_repartido() {
         varias("20V", 2, 15000.0, "BIENES", "ADQUISICIÓN DE REACTIVOS"), varias("20W", 1, 15000.0, "BIENES", "ADQUISICIÓN DE REACTIVOS"),
         // Un tema sin objeto no dice qué se compró.
         varias("20G", 2, 15000.0, "BIENES", "ADQUISICIÓN DE INSUMOS"), varias("20H", 1, 15000.0, "BIENES", "ADQUISICIÓN DE INSUMOS"),
+        // Desde la v6, tampoco un tema hecho solo de trámite (SPEC-0015).
+        varias("20X", 2, 15000.0, "BIENES", "PLAN DE TRABAJO DE LA GERENCIA"), varias("20Y", 1, 15000.0, "BIENES", "PLAN DE TRABAJO DE LA GERENCIA"),
         // Servicios que no son sobre bienes o locales de la entidad (aquí, un mantenimiento): el tema junta trabajos distintos.
         varias("20I", 2, 15000.0, "SERVICIOS", "SERVICIO DE MANTENIMIENTO DE LOCAL"), varias("20J", 1, 15000.0, "SERVICIOS", "SERVICIO DE MANTENIMIENTO DE LOCAL"),
         // Lo que ya ve `fraccionamiento`: un proveedor, solo, supera el tope.

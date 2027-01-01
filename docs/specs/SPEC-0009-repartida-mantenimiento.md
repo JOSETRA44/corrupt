@@ -20,7 +20,8 @@ Archivos en [`docs/candidatas/fraccionamiento-repartido-v3/`](../candidatas/frac
 
 ## Protocolo, fijado antes de sellar
 - **Universo de medida.** Solo lo nuevo: las alertas de servicios con tema MANTENIMIENTO de la v3, en la **mitad de ajuste** de `corrup-vinculos`. Ninguna celda de mantenimiento de esa mitad se ha mirado.
-- **Muestra.** Semilla **`spec0009-mantenimiento-1`**, 50 alertas. Sin control.
+- **Muestra.** Semilla **`spec0009-mantenimiento-2`**, 50 alertas, sin las 50 celdas de la muestra anulada. Sin control.
+- **Muestra anulada antes de revisar: `spec0009-mantenimiento-1`.** Su [sello](../muestras/fraccionamiento-repartido-spec0009-mantenimiento-1.sello.json) se subió en `e389ba4`. Al empezar a leer la hoja, antes de anotar ninguna caja, se vio que mostraba órdenes que la regla no suma: de otros proveedores del mismo tema y de mantenimientos que no son de vehículos. La v3 filtra orden por orden, y `repartida.py` reconstruía la celda por tema sin aplicar ese filtro ni limitarse a los proveedores de la celda. En SPEC-0006 y SPEC-0008 no pasaba, porque allí cada celda reúne todas las órdenes de su clave. Se corrigió el instrumento. La prueba nueva («la hoja solo muestra las órdenes que la regla suma») falla con el script anterior y pasa con el corregido. No se revisó ni se abrió esa muestra. Se leyeron 15 celdas de la hoja defectuosa sin juzgarlas; para no volver a verlas, la muestra nueva excluye sus 50 celdas.
 - **Hoja ciega, cajas y criterio:** los de SPEC-0008.
 
 ## Regla de decisión, fijada antes de sellar

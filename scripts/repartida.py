@@ -3,7 +3,7 @@
 Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos de `medir.py`):
 
   repartida.py alertas [carpeta]                cuenta las alertas de la candidata en todos los meses cargados
-  repartida.py sellar <semilla> <n> <n_control> [carpeta] [--solo=SERVICIOS] [--tema=MANTENIMIENTO]
+  repartida.py sellar <semilla> <n> <n_control> [carpeta] [--solo=SERVICIOS] [--tema=MANTENIMIENTO] [--excluir=llave.json,...]
                                                 n alertas y n_control celdas que solo quitan los filtros nuevos,
                                                 de la mitad de ajuste de `corrup-vinculos`, en una hoja ciega
   repartida.py abrir <carpeta de la muestra>    junta la revisión con la llave y aplica la regla de SPEC-0006
@@ -58,6 +58,10 @@ def celdas(c, carpeta, tabla, neutra=False):
         FROM celda k JOIN miembros m USING ({clave})
              JOIN o_con_texto t ON t.entidad_ruc = k.entidad_ruc AND t.tema = k.tema AND t.periodo = k.periodo
                   {"AND t.objeto = k.objeto" if con_objeto else ""}
+                  -- Solo las órdenes que la regla suma: de los proveedores de la celda y, desde la v3, sin las de
+                  -- mantenimiento que no nombran un vehículo (SPEC-0009: sin esto, la hoja mostraba órdenes ajenas).
+                  AND list_contains(m.ids, 'PE-RUC-' || t.proveedor_ruc)
+                  {"AND (t.objeto = 'BIENES' OR split_part(t.tema, ' ', 1) <> 'MANTENIMIENTO' OR t.vehiculo)" if "AS vehiculo" in sql else ""}
         GROUP BY ALL""")
     c.execute(f"""ALTER TABLE {tabla} ADD COLUMN clave VARCHAR;
         UPDATE {tabla} SET clave = left(md5(concat_ws('|', entidad_ruc, tema, strftime(periodo, '%Y-%m'), array_to_string(ids, ','))
@@ -90,7 +94,7 @@ def alertas(carpeta=CANDIDATA):
     return resumen
 
 
-def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None, solo_tema=None):
+def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None, solo_tema=None, excluir=()):
     """Con `solo_objeto`, la candidata solo toma celdas de ese objeto (SPEC-0008 mide solo lo nuevo: servicios)."""
     destino = DATOS / "muestras" / f"{IDENT}-{semilla}"
     if destino.exists():
@@ -103,10 +107,16 @@ def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None, solo_tema
     c.execute("""CREATE OR REPLACE TEMP TABLE repartida_control AS SELECT * FROM repartida_neutra x
         WHERE NOT EXISTS (SELECT 1 FROM repartida_celda k WHERE k.entidad_ruc = x.entidad_ruc AND k.tema = x.tema AND k.periodo = x.periodo)""")
     casos, poblacion = {}, {}
+    # Celdas de muestras anteriores (anuladas o abiertas) que no deben volver a entrar.
+    vistas = sorted({k for r in excluir for k in (d["clave"] for d in json.loads(Path(r).read_text(encoding="utf-8"))["casos"].values())})
+    c.execute("CREATE OR REPLACE TEMP TABLE vista (clave VARCHAR)")
+    if vistas:
+        c.executemany("INSERT INTO vista VALUES (?)", [[k] for k in vistas])
     for rama, tabla, cuantos in (("candidata", "repartida_celda", n), ("control", "repartida_control", n_control)):
         filtro = f" AND objeto = '{solo_objeto}'" if solo_objeto and rama == "candidata" else ""
         if solo_tema and rama == "candidata":
             filtro += f" AND split_part(tema, ' ', 1) = '{solo_tema}'"
+        filtro += " AND clave NOT IN (SELECT clave FROM vista)"
         poblacion[rama], = c.execute(f"SELECT count(*) FROM {tabla} WHERE {MITAD}{filtro}").fetchone()
         for f in c.execute(f"""SELECT clave, entidad, tema, strftime(periodo, '%m/%Y'), tope, n, s, proveedores, ordenes, objeto
                                FROM {tabla} WHERE {MITAD}{filtro} ORDER BY md5(? || '|' || clave) LIMIT ?""", [semilla, cuantos]).fetchall():
@@ -137,8 +147,8 @@ def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None, solo_tema
     donde += [f"split_part(tema, ' ', 1) = '{solo_tema}'"] if solo_tema else []
     total, = c.execute("SELECT count(*) FROM repartida_celda" + (" WHERE " + " AND ".join(donde) if donde else "")).fetchone()
     meses = sorted(p.stem for p in (DATOS / "ordenes").glob("*.parquet"))
-    sello = {"spec": "SPEC-0006", "regla": IDENT, "version": ficha["version"], "semilla": semilla,
-             "n": n, "n_control": n_control, "solo_objeto": solo_objeto, "solo_tema": solo_tema, "casos": len(orden), "mitad": f"ajuste: {MITAD}",
+    sello = {"spec": "SPEC-0006 y siguientes", "regla": IDENT, "version": ficha["version"], "semilla": semilla,
+             "n": n, "n_control": n_control, "solo_objeto": solo_objeto, "solo_tema": solo_tema, "excluidas": len(vistas), "casos": len(orden), "mitad": f"ajuste: {MITAD}",
              "meses": f"{meses[0]} a {meses[-1]} ({len(meses)})", "alertas_totales": total,
              "poblacion_mitad_de_ajuste": poblacion, "regla_sha256": medir.huella_regla(IDENT, carpeta),
              "repartida_py_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -203,10 +213,11 @@ if __name__ == "__main__":
     try:
         if a[:1] == ["alertas"] and len(a) <= 2:
             alertas(a[1] if len(a) == 2 else CANDIDATA)
-        elif a[:1] == ["sellar"] and 4 <= len(a) <= 7:
+        elif a[:1] == ["sellar"] and 4 <= len(a) <= 8:
             op = dict(x[2:].split("=", 1) for x in a[4:] if x.startswith("--"))
             resto = [x for x in a[4:] if not x.startswith("--")]
-            sellar(a[1], int(a[2]), int(a[3]), resto[0] if resto else CANDIDATA, op.get("solo"), op.get("tema"))
+            sellar(a[1], int(a[2]), int(a[3]), resto[0] if resto else CANDIDATA, op.get("solo"), op.get("tema"),
+                   [x for x in op.get("excluir", "").split(",") if x])
         elif a[:1] == ["abrir"] and len(a) == 2:
             abrir(a[1])
         else:

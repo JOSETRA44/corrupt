@@ -56,6 +56,14 @@ orden(e2, "20000000012", "ADQUISICION DE ARENA GRUESA CORRESPONDIENTE AL MES DE 
 orden(e2, "20000000013", "SERVICIO DE MANTENIMIENTO DE LOCAL", 15000, "SERVICIOS")  # mantenimiento (servicio): fuera
 orden(e2, "20000000013", "SERVICIO DE MANTENIMIENTO DE LOCAL", 15000, "SERVICIOS")
 orden(e2, "20000000014", "SERVICIO DE MANTENIMIENTO DE LOCAL", 15000, "SERVICIOS")
+# SPEC-0009: mantenimiento de vehículos (v3, candidata o vigente). Una orden de impresora del mismo tema no entra.
+e3 = next(f"2{i:010}" for i in range(10 ** 6)
+          if hashlib.md5(f"corrup-vinculos|2{i:010}|SERVICIOS|MANTENIMIENTO CORRECTIVO|03/2024".encode()).hexdigest()[0] < "8")
+orden(e3, "20000000021", "SERVICIO DE MANTENIMIENTO CORRECTIVO DE CAMIONETA PLACA EGA-101", 15000, "SERVICIOS")
+orden(e3, "20000000021", "SERVICIO DE MANTENIMIENTO CORRECTIVO DE VOLQUETE", 15000, "SERVICIOS")
+orden(e3, "20000000022", "MANTENIMIENTO CORRECTIVO DE CAMION COMPACTADOR", 15000, "SERVICIOS")
+orden(e3, "20000000022", "MANTENIMIENTO CORRECTIVO DE IMPRESORA HP", 9000, "SERVICIOS")
+orden(e3, "20000000023", "MANTENIMIENTO CORRECTIVO DE ASCENSOR", 30000, "SERVICIOS")
 c = duckdb.connect()
 c.execute(repartida.medir.ESQUEMA)
 c.executemany("INSERT INTO orden VALUES (" + ", ".join("?" * 14) + ")", filas)
@@ -84,6 +92,13 @@ with open(carpeta / "revision.csv", "w", encoding="utf-8", newline="") as f:
 repartida.abrir(carpeta)
 res = json.loads((carpeta / "resultado.json").read_text(encoding="utf-8"))
 comprobar(res["veredicto"] == "no nace: no aporta volumen", "con 1 alerta, la regla no nace por volumen")
+
+v3 = next(d for d in (AQUI.parent.parent / "docs" / "candidatas" / "fraccionamiento-repartido-v3", repartida.CANDIDATA)
+          if (d / "fraccionamiento-repartido.sql").exists() and "AS vehiculo" in (d / "fraccionamiento-repartido.sql").read_text(encoding="utf-8"))
+repartida.sellar("prueba-v3", 5, 0, v3, "SERVICIOS", "MANTENIMIENTO")
+hoja3 = (DATOS / "muestras" / "fraccionamiento-repartido-prueba-v3" / "hoja.md").read_text(encoding="utf-8")
+comprobar("3 órdenes de 2 proveedores" in hoja3 and "CAMIONETA" in hoja3, "la v3 ve el mantenimiento de vehículos repartido")
+comprobar("IMPRESORA" not in hoja3 and "ASCENSOR" not in hoja3, "la hoja solo muestra las órdenes que la regla suma (SPEC-0009)")
 
 comprobar(repartida.decidir(500, 40, 50)[0] == "nace como experimental", "40 de 50 con 500 alertas: nace")
 comprobar(repartida.decidir(500, 39, 50)[0].startswith("no nace: la pregunta"), "39 de 50 no llega al 80 %")

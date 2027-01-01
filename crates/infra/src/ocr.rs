@@ -45,6 +45,28 @@ pub fn disponible() -> bool {
     *HAY.get_or_init(tesseract::con_espanol)
 }
 
+#[cfg(windows)]
+fn motor() -> windows::core::Result<windows::Media::Ocr::OcrEngine> {
+    use windows::{core::{Error, HSTRING}, Globalization::Language, Media::Ocr::OcrEngine};
+    IDIOMAS.iter()
+        .find_map(|i| OcrEngine::TryCreateFromLanguage(&Language::CreateLanguage(&HSTRING::from(*i)).ok()?).ok())
+        .ok_or_else(Error::empty)
+}
+
+#[cfg(windows)]
+fn windows_ocr(i: &Imagen) -> windows::core::Result<String> {
+    use windows::{Graphics::Imaging::{BitmapPixelFormat, SoftwareBitmap}, Security::Cryptography::CryptographicBuffer};
+    let datos = CryptographicBuffer::CreateFromByteArray(&i.bgra)?;
+    let mapa = SoftwareBitmap::CreateCopyFromBuffer(&datos, BitmapPixelFormat::Bgra8, i.ancho, i.alto)?;
+    let leido = motor()?.RecognizeAsync(&mapa)?.join()?;
+    let mut texto = String::new();
+    for linea in leido.Lines()? {
+        texto += &linea.Text()?.to_string_lossy();
+        texto.push('\n');
+    }
+    Ok(texto)
+}
+
 /// Tesseract como programa aparte: `CORRUP_TESSERACT` o `tesseract` del PATH. Cada página va en un archivo temporal
 /// PPM (el formato más simple que lee) y el texto sale por la salida estándar.
 #[cfg(not(windows))]

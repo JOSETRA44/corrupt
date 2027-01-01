@@ -11,8 +11,39 @@ pub struct AlmacenDuck {
     pub(crate) con: Connection,
 }
 
-/// El tope temporal evita que una consulta pesada llene el disco del usuario.
-const LIMITES: &str = "SET memory_limit='2GB'; SET max_temp_directory_size='1GB'; SET preserve_insertion_order=false;";
+/// Topes de la conexión. El temporal evita que una consulta pesada llene el disco del usuario. La memoria es 2 GB
+/// salvo que `CORRUP_MEMORIA` pida otra («600MB», «1GB»), y los hilos los que DuckDB elija salvo `CORRUP_HILOS`:
+/// en un equipo con poca memoria, DuckDB pasa al disco temporal en vez de agotarla.
+fn limites() -> Resultado<String> {
+    limites_con(std::env::var("CORRUP_MEMORIA").ok().as_deref(), std::env::var("CORRUP_HILOS").ok().as_deref())
+}
+
+fn limites_con(memoria: Option<&str>, hilos: Option<&str>) -> Resultado<String> {
+    fn vacio(v: Option<&str>) -> Option<&str> {
+        v.map(str::trim).filter(|v| !v.is_empty())
+    }
+    let mut s = String::from("SET max_temp_directory_size='1GB'; SET preserve_insertion_order=false; ");
+    match vacio(memoria) {
+        None => s.push_str("SET memory_limit='2GB';"),
+        Some(m) => {
+            let corte = m.find(|c: char| !c.is_ascii_digit()).unwrap_or(m.len());
+            let (n, unidad) = m.split_at(corte);
+            if !matches!(n.parse::<u32>(), Ok(x) if x > 0) || !["MB", "GB"].contains(&unidad.to_ascii_uppercase().as_str()) {
+                return Err(Falla::new(Codigo::Usage, format!("CORRUP_MEMORIA no es una cantidad: «{m}»"),
+                    "Usa un entero con MB o GB, por ejemplo CORRUP_MEMORIA=600MB."));
+            }
+            s.push_str(&format!("SET memory_limit='{n}{}';", unidad.to_ascii_uppercase()));
+        }
+    }
+    if let Some(h) = vacio(hilos) {
+        match h.parse::<u16>() {
+            Ok(n) if n > 0 => s.push_str(&format!(" SET threads={n};")),
+            _ => return Err(Falla::new(Codigo::Usage, format!("CORRUP_HILOS no es un número de hilos: «{h}»"),
+                "Usa un entero positivo, por ejemplo CORRUP_HILOS=2.")),
+        }
+    }
+    Ok(s)
+}
 
 fn sql(e: duckdb::Error) -> Falla {
     let m = e.to_string();
@@ -38,7 +69,7 @@ impl AlmacenDuck {
     }
 
     fn con(con: Connection) -> Resultado<Self> {
-        con.execute_batch(LIMITES).map_err(sql)?;
+        con.execute_batch(&limites()?).map_err(sql)?;
         con.execute_batch(include_str!("esquema.sql")).map_err(sql)?;
         Ok(Self { con })
     }
@@ -52,7 +83,7 @@ impl AlmacenDuck {
         }
         let cfg = Config::default().access_mode(AccessMode::ReadOnly).map_err(sql)?;
         let con = Connection::open_with_flags(base, cfg).map_err(sql)?;
-        con.execute_batch(LIMITES).map_err(sql)?;
+        con.execute_batch(&limites()?).map_err(sql)?;
         con.execute_batch("SET enable_external_access=false; SET lock_configuration=true;").map_err(sql)?;
         Ok(Self { con })
     }
@@ -235,6 +266,28 @@ impl Almacen for AlmacenDuck {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `CORRUP_MEMORIA` y `CORRUP_HILOS` solo admiten cantidades: el valor va dentro de un `SET`.
+    #[test]
+    fn los_topes_de_memoria_e_hilos_se_leen_y_se_validan() {
+        let s = limites_con(None, None).unwrap();
+        assert!(s.contains("memory_limit='2GB'") && !s.contains("threads"), "{s}");
+        let s = limites_con(Some(" 600mb "), Some("2")).unwrap();
+        assert!(s.contains("memory_limit='600MB'") && s.contains("SET threads=2;"), "{s}");
+        assert!(limites_con(Some(""), Some("")).unwrap().contains("memory_limit='2GB'"));
+        for malo in ["600", "MB", "0GB", "1TB", "1GB'; DROP TABLE orden; --", "-1GB", "1.5GB"] {
+            assert!(limites_con(Some(malo), None).is_err(), "{malo}");
+        }
+        for malo in ["0", "-2", "dos", "2; SET x=1"] {
+            assert!(limites_con(None, Some(malo)).is_err(), "{malo}");
+        }
+        // Lo que sale es SQL válido para DuckDB.
+        let a = AlmacenDuck::en_memoria().unwrap();
+        a.con.execute_batch(&limites_con(Some("300MB"), Some("1")).unwrap()).unwrap();
+        let (m, h): (String, i64) = a.con.query_row("SELECT current_setting('memory_limit'), current_setting('threads')", [], |f| Ok((f.get(0)?, f.get(1)?))).unwrap();
+        assert!(m.contains("286") || m.contains("300"), "{m}");
+        assert_eq!(h, 1);
+    }
 
     /// DT-016: `filas` envuelve la consulta y le pone un alias a la fila; ninguna columna puede taparlo.
     #[test]

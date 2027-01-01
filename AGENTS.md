@@ -24,6 +24,7 @@ Lee solo lo demás que necesites:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/preparar.ps1   # una vez: DuckDB y PDFium
+sh scripts/preparar.sh                                          # en Linux, una vez: DuckDB (o usa el artefacto del CI)
 cargo build --release                                           # ~2,5 min y ~1,3 GB
 cargo test --release --workspace                                # sin red
 cargo clippy --release --workspace --all-targets -- -D warnings
@@ -32,6 +33,7 @@ python -I -X utf8 scripts/probar_mcp.py                         # MCP de punta a
 python -I -X utf8 scripts/validar.py                            # muestras para medir reglas
 python -I -X utf8 scripts/medir.py                              # muestras selladas sin el binario (cualquier sistema)
 python -I -X utf8 scripts/pruebas/probar_validar.py            # prueba validar.py con un sustituto del binario
+python -I -X utf8 scripts/comparar_binario.py <corrup>         # alertas del binario frente a medir.py, mismas órdenes
 ```
 
 Usa siempre `--release`: mezclar perfiles duplica el espacio ocupado.

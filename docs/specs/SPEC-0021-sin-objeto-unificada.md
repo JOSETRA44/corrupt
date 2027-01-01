@@ -1,0 +1,66 @@
+# SPEC-0021: una sola lista `sin_objeto` para las tres reglas que la usan
+
+Estado: **protocolo fijado; falta sellar** · 2027-01-01 · Sigue a [SPEC-0014](SPEC-0014-corte-de-mes-v2.md), [SPEC-0016](SPEC-0016-repartida-v7.md) y [SPEC-0017](SPEC-0017-repartida-corte-de-mes.md)
+
+## Problema
+Tres reglas descartan los temas que no dicen qué se compró con el parámetro `sin_objeto`: `fraccionamiento-repartido`, `fraccionamiento-corte-de-mes` y `fraccionamiento-repartido-corte-de-mes`. Las tres listas se separaron al medir cada regla por su lado:
+- **`fraccionamiento-corte-de-mes` v2** no tiene 14 palabras que `fraccionamiento-repartido` añadió en SPEC-0015 y conservó en SPEC-0016: CARQ, SOLICIT…, EXPTE, SINAD, SMCMN, PLAN(ES), TRABAJO(S), GERENCIA, SUBGERENCIA, GESTION, EDUCATIVO(S), NIVEL, ACCESORIOS y LLAMKASUN.
+- **`fraccionamiento-repartido` v7** y **`fraccionamiento-repartido-corte-de-mes` v1** no tienen 6 palabras que SPEC-0014 añadió a `fraccionamiento-corte-de-mes`: DEBE, FUERA, PETITORIO, CCMN, FINALIDAD y GENERICA(S).
+- Ninguna tiene **SUMINISTRO(S)**, **CONSUMIBLE(S)** ni **MEDICINA(S)**. Tres de los siete «sin pregunta» de SPEC-0017 fueron temas así: «material, insumos e instrumental», «consumibles» y «suministros».
+
+Así, la misma compra descrita con las mismas palabras puede salir en una regla y no en la otra. Esto no se puede explicar y no se eligió así.
+
+## La candidata: la lista unida
+Es la unión de las listas vigentes más esas tres palabras, **59 en total**, igual en las tres reglas:
+- [`fraccionamiento-repartido-v8/`](../candidatas/fraccionamiento-repartido-v8/);
+- [`fraccionamiento-corte-de-mes-v3/`](../candidatas/fraccionamiento-corte-de-mes-v3/);
+- [`fraccionamiento-repartido-corte-de-mes-v2/`](../candidatas/fraccionamiento-repartido-corte-de-mes-v2/).
+
+El SQL no cambia; solo cambian la lista y la versión de cada ficha. Como antes, un tema sale solo si **todas** sus palabras están en la lista.
+
+**Conjunto de diseño.** Las 20 palabras que unas reglas tienen y otras no ya se midieron, cada una en la regla que las adoptó (SPEC-0014 y SPEC-0015). Las tres nuevas salen de los «sin pregunta» de SPEC-0017. Esta medida no vuelve a mirar esas muestras: todas sus celdas quedan fuera.
+
+**Conteo, antes de sellar** (solo cifras; `sin_objeto.py contar`, con 500 MB y un hilo). La lista unida no añade ninguna alerta en ninguna regla; quita 218:
+
+| Regla | Vigente | Con la lista unida | Quita | En la mitad de ajuste |
+|---|---|---|---|---|
+| `fraccionamiento-repartido` (v7 → v8) | 12 624 | 12 517 | 107 (0,8 %) | 62 |
+| `fraccionamiento-corte-de-mes` (v2 → v3) | 2 923 | 2 853 | 70 (2,4 %) | 22 |
+| `fraccionamiento-repartido-corte-de-mes` (v1 → v2) | 5 265 | 5 224 | 41 (0,8 %) | 8 |
+
+Por tema, lo quitado es sobre todo:
+- en `fraccionamiento-repartido`, «suministros» (18), «ccmn insumos» (11), «consumibles» (11), «ccmn medicamentos» (7), «ccmn» y «medicina» (6 cada uno);
+- en `fraccionamiento-corte-de-mes`, «medicinas» (36), «gerencia gestion» (5), «farmacia solicita» y «suministros» (4 cada uno);
+- en `fraccionamiento-repartido-corte-de-mes`, «ccmn insumos» y «suministros» (7 cada uno), y «consumibles» (5).
+
+Un conteo hecho aparte, con otro script, dio las mismas cifras.
+
+## Por qué se mide lo que quita
+La lista unida solo puede quitar alertas, nunca añadirlas. Así que cada versión nueva es la vigente menos unas celdas. Si lo quitado tiene menos preguntas en pie que lo que queda, cada regla sale más precisa por construcción. Lo mismo hizo [SPEC-0015](SPEC-0015-repartida-v6.md).
+
+## Protocolo, fijado antes de sellar
+- **Universo.** Las celdas que la versión vigente emite y la unida ya no, en la **mitad de ajuste de cada regla**: `corrup-vinculos` para `fraccionamiento-repartido` y para `fraccionamiento-repartido-corte-de-mes`, y `corrup-particion` para `fraccionamiento-corte-de-mes`. En las ventanas de 30 días, los dos meses deben caer en esa mitad. Se excluyen las celdas de todas las muestras anteriores de estas tres reglas (`--excluir` con sus doce llaves, anuladas incluidas).
+- **Muestra.** Semilla **`spec0021-sin-objeto-1`**. Por cada regla entran:
+  - **quitadas:** 10 celdas que la vigente emite y la unida no. Si hay menos de 10 sin ver, entran todas; en `fraccionamiento-repartido-corte-de-mes` hay a lo sumo 8;
+  - **vigentes:** 4 alertas que siguen, para que la hoja no sea toda de una rama.
+
+  Van barajadas en una sola hoja ciega, que no dice ni la regla ni la rama.
+- **Cajas y criterio.** Las cuatro cajas y las reglas 1 a 8 de la [confirmación de SPEC-0005](SPEC-0005-vinculos.md#confirmacion), más la regla 9 de [SPEC-0013](SPEC-0013-corte-de-mes.md) para las ventanas que cruzan el cambio de mes.
+- **Medida.** Pregunta en pie (caja 4) por rama, con su IC95 exacto (Clopper-Pearson). El desglose por regla se informa, pero no decide.
+
+## Regla de decisión, fijada antes de sellar
+- **La lista unida reemplaza a las tres listas** solo si, entre las **n quitadas** (28 como mucho), la pregunta está en pie en **a lo sumo el 40 %**. Con n = 28, son 11 de 28. Es el umbral de SPEC-0015: con 12 de 30, el extremo superior del IC95 (59 %) quedaba por debajo del inferior de las medidas vigentes de las tres reglas (69 % a 73 %).
+- Si no se cumple, las tres listas vigentes siguen y el negativo se documenta aquí. Tampoco se retoca una sola palabra mirando esta muestra: eso sería otra versión, con otra medida.
+- La decisión es una sola para las tres reglas, porque lo que se mide es una lista. Con 10 quitadas por regla, el desglose por regla no alcanza para decidir por separado.
+- La rama **vigentes** es diagnóstica y no decide.
+- Si la lista unida entra, cada ficha sigue citando las medidas de su versión anterior y cita esta como la medida de lo que quitó.
+
+## Criterios de aceptación
+- [x] CA-1. `sin_objeto.py contar` da, por regla, lo que quita la lista unida, y confirma que no añade nada.
+- [ ] CA-2. El sello se sube a main antes de revisar.
+- [ ] CA-3. La hoja se revisa a ciegas, con el IC95 de cada rama.
+- [ ] CA-4. Veredicto según la regla de arriba.
+- [x] CA-5. `scripts/pruebas/probar_sin_objeto.py` corre sin red y en CI. Comprueba por regla lo que se quita y lo que no, que la hoja no dice la regla ni la rama, que se excluyen las muestras anteriores y que se aplica la regla de decisión.
+
+## Evidencia
+Se completa tras sellar y revisar.

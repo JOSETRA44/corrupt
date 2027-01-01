@@ -43,7 +43,7 @@ Desde DT-010, recargar un mes del OECE conserva lo que cambió respecto de la ve
 
 Los umbrales de las reglas (8 UIT, 25 % y 15 %) se comprobaron en el TUO de la Ley 30225 y en la Ley 32069: son los mismos en todo el periodo cargado, 2024–2026 (DT-007). Queda una diferencia de la ley nueva, que el 15 % de obras solo rige para las de solo construcción (DT-019).
 
-`corrup documento` lee DOCX además de PDF, sueltos o dentro de un ZIP (DT-006, en parte). Los RAR y los `.doc` antiguos siguen sin leerse. De un DOCX no se leen las imágenes (una página que solo tiene una imagen sale sin texto, y la lectura, `parcial`), ni encabezados, pies de página o notas al pie.
+`corrup documento` lee DOCX y `.doc` de Word 97-2003 además de PDF, sueltos o dentro de un ZIP (DT-006, en parte). Los RAR siguen sin leerse, y un `.doc` cifrado o de Word 6 o 95 se declara ilegible. De un DOCX no se leen las imágenes (una página que solo tiene una imagen sale sin texto, y la lectura, `parcial`), ni encabezados, pies de página o notas al pie.
 
 Desde DT-008, `sync` distingue `fuente_cambio` (revisa: cambió una columna, una fecha, el tamaño o la dirección; se conservó la foto anterior) de `sin_respuesta` y de `cargado`. Las columnas nuevas se ven en `corrup estado`.
 

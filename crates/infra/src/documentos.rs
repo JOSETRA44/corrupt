@@ -1,5 +1,5 @@
 //! Documentos del expediente: copia local con huella y texto por página.
-use crate::{hex, ocr, Cliente, Rutas};
+use crate::{doc, hex, ocr, Cliente, Rutas};
 use corrup_aplicacion::{Codigo, Falla, Resultado};
 use pdfium_render::prelude::{PdfBitmapFormat, PdfDocument, PdfRenderConfig, Pdfium, PdfiumError};
 use serde::{Deserialize, Serialize};
@@ -15,7 +15,7 @@ pub struct Lectura {
     /// `descarga` o `navegador` (archivo aportado por el usuario).
     pub via: String,
     pub archivo: PathBuf,
-    /// `texto`, `parcial` (hay páginas sin texto), `escaneado` (requiere OCR) o `no_pdf` (ni PDF ni DOCX legibles).
+    /// `texto`, `parcial` (hay páginas sin texto), `escaneado` (requiere OCR) o `no_pdf` (ni PDF, ni DOCX, ni DOC legibles).
     pub estado: String,
     pub paginas: Vec<Pagina>,
     /// Archivos del ZIP que no se pudieron leer: deben declararse, no ignorarse.
@@ -36,8 +36,8 @@ pub struct Pagina {
     pub ocr: bool,
 }
 
-/// 3: lee DOCX (DT-006). Las copias guardadas con un lector anterior se releen sin descargarlas.
-const LECTOR: u32 = 3;
+/// 3: lee DOCX; 4: lee DOC de Word 97-2003 (DT-006). Las copias guardadas con un lector anterior se releen sin descargarlas.
+const LECTOR: u32 = 4;
 /// Tope por documento: a unas pocas páginas por segundo, más haría esperar demasiado.
 const MAX_OCR: usize = 300;
 /// 200 puntos por pulgada bastan para letra de expediente.
@@ -76,7 +76,7 @@ impl Documentos<'_> {
         };
         let sha256 = hex(&Sha256::digest(&bytes));
         let extension = if bytes.starts_with(b"%PDF") { "pdf" } else if es_docx(&bytes) { "docx" }
-            else if bytes.starts_with(b"PK\x03\x04") { "zip" } else { "bin" };
+            else if bytes.starts_with(b"PK\x03\x04") { "zip" } else if doc::es_doc(&bytes) { "doc" } else { "bin" };
         // El nombre es la huella: una versión nueva nunca pisa a la anterior.
         let archivo = self.rutas.documentos().join(format!("{sha256}.{extension}"));
         if !archivo.exists() {
@@ -115,6 +115,12 @@ fn interpretar(bytes: &[u8]) -> Resultado<(&'static str, Vec<Pagina>, Vec<String
         }
     } else if bytes.starts_with(b"PK\x03\x04") {
         del_zip(bytes, &mut cupo)?
+    } else if bytes.starts_with(&doc::OLE) {
+        // Un contenedor OLE dañado, cifrado o que no es de Word se declara, como un DOCX roto.
+        match del_doc(bytes, "") {
+            Ok(p) => (p, vec![]),
+            Err(e) => (vec![], vec![format!("documento: {e}")]),
+        }
     } else {
         (vec![], vec![])
     };
@@ -163,9 +169,9 @@ fn del_zip(bytes: &[u8], cupo: &mut usize) -> Resultado<(Vec<Pagina>, Vec<String
         if f.is_dir() { continue; }
         let nombre = f.name().map_or_else(|_| format!("archivo {}", i + 1), |n| n.into_owned());
         let minusculas = nombre.to_lowercase();
-        let es_word = minusculas.ends_with(".docx");
-        if !minusculas.ends_with(".pdf") && !es_word {
-            omitidos.push(format!("{nombre}: no es PDF ni DOCX"));
+        let (es_word, es_doc) = (minusculas.ends_with(".docx"), minusculas.ends_with(".doc"));
+        if !minusculas.ends_with(".pdf") && !es_word && !es_doc {
+            omitidos.push(format!("{nombre}: no es PDF, DOCX ni DOC"));
             continue;
         }
         if i >= MAX_ARCHIVOS || f.size() > quedan {
@@ -179,8 +185,8 @@ fn del_zip(bytes: &[u8], cupo: &mut usize) -> Resultado<(Vec<Pagina>, Vec<String
             continue;
         }
         quedan -= b.len() as u64;
-        if es_word {
-            match del_docx(&b, &nombre) {
+        if es_word || es_doc {
+            match if es_word { del_docx(&b, &nombre) } else { del_doc(&b, &nombre) } {
                 Ok(p) => paginas.extend(p),
                 Err(e) => omitidos.push(format!("{nombre}: {e}")),
             }
@@ -192,6 +198,11 @@ fn del_zip(bytes: &[u8], cupo: &mut usize) -> Resultado<(Vec<Pagina>, Vec<String
         }
     }
     Ok((paginas, omitidos))
+}
+
+/// DT-006: un `.doc` de Word 97-2003, por páginas donde Word marcó un salto.
+fn del_doc(bytes: &[u8], archivo: &str) -> Result<Vec<Pagina>, String> {
+    Ok(doc::del_doc(bytes)?.into_iter().enumerate().map(|(i, texto)| Pagina { archivo: archivo.to_owned(), pagina: i + 1, texto, ocr: false }).collect())
 }
 
 /// Un DOCX es un ZIP con `word/document.xml`.
@@ -506,6 +517,45 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         assert!(leer_aportado(&dir, "falso.docx", b"PK\x03\x04no es un zip").is_err());
         assert_eq!(leer_aportado(&dir, "bueno.docx", &docx(&[ACTA])).unwrap().estado, "texto");
+    }
+
+    fn de_poi(nombre: &str) -> Vec<u8> {
+        fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/datos/doc").join(nombre)).unwrap()
+    }
+
+    /// DT-006: un .doc de Word 97-2003 real (de las pruebas de Apache POI) se lee por páginas, en cp1252 y en UTF-16,
+    /// con las tablas separadas por tabulación y, de un campo, solo su resultado.
+    #[test]
+    fn lee_un_doc_de_word_97_por_paginas() {
+        let dir = tempfile::tempdir().unwrap();
+        let l = leer_aportado(&dir, "muestra.doc", &de_poi("SampleDoc.doc")).unwrap();
+        assert_eq!((l.estado.as_str(), l.paginas.len()), ("texto", 2), "{l:?}");
+        assert!(l.paginas[0].texto.contains("This is page 1") && l.paginas[1].texto.contains("It\u{2019}s Arial Black"), "{:?}", l.paginas);
+        assert_eq!((l.paginas[1].pagina, l.archivo.extension().and_then(|e| e.to_str())), (2, Some("doc")));
+        assert!(l.omitidos.is_empty(), "{:?}", l.omitidos);
+        let texto = |n: &str| leer_aportado(&dir, n, &de_poi(n)).unwrap().paginas.iter().map(|p| p.texto.clone()).collect::<String>();
+        assert!(texto("Bug47286.doc").contains("АНКЕТА ДЛЯ ПОЛУЧЕНИЯ"));
+        assert!(texto("innertable.doc").starts_with("A\tB\tC"));
+        assert_eq!(texto("hyperlink.doc").trim_end(), "Before text; Hyperlink text; after text");
+    }
+
+    /// Un .doc cifrado, de Word 6 o con el contenedor dañado se declara; no se adivina texto ni se cae la lectura.
+    /// Dentro de un ZIP, el .doc se lee como un DOCX.
+    #[test]
+    fn un_doc_cifrado_antiguo_o_danado_se_declara() {
+        let dir = tempfile::tempdir().unwrap();
+        for (n, motivo) in [("password_tika_binaryrc4.doc", "cifrado"), ("Word6.doc", "Word 6"), ("clusterfuzz-5832867957309440.doc", "ilegible")] {
+            let l = leer_aportado(&dir, n, &de_poi(n)).unwrap();
+            assert!(l.paginas.is_empty() && l.omitidos.iter().any(|o| o.contains(motivo)), "{n}: {l:?}");
+        }
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
+        for n in ["SampleDoc.doc", "Word6.doc"] {
+            z.start_file(n, zip::write::SimpleFileOptions::default()).unwrap();
+            z.write_all(&de_poi(n)).unwrap();
+        }
+        let l = leer_aportado(&dir, "bases.zip", &z.finish().unwrap().into_inner()).unwrap();
+        assert_eq!(l.paginas.iter().map(|p| p.archivo.as_str()).collect::<Vec<_>>(), ["SampleDoc.doc", "SampleDoc.doc"], "{l:?}");
+        assert!(l.omitidos.len() == 1 && l.omitidos[0].starts_with("Word6.doc"), "{:?}", l.omitidos);
     }
 
     /// Una bomba de descompresión no se infla en memoria: se declara que supera el límite.

@@ -1,6 +1,7 @@
 //! Adaptadores: red, archivos, DuckDB y PDFium.
 mod almacen;
 mod conosce;
+mod doc;
 mod documentos;
 mod http;
 mod ocds;

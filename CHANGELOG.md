@@ -2,6 +2,13 @@
 
 ## [Sin publicar]
 ### Corregido
+- DT-006 (en parte): `corrup documento` lee los `.doc` de Word 97-2003, sueltos o dentro de un ZIP, sin código nativo. Usa `cfb`, que abre el contenedor OLE, y un lector propio de la cabecera (FIB) y de la tabla de piezas.
+  - **Qué lee:** el texto del documento principal, en cp1252 o UTF-16. Los saltos de página explícitos separan páginas, las celdas de una tabla van separadas por tabulación, y de un campo solo queda su resultado.
+  - **Qué no lee:** encabezados, pies, notas, macros, objetos incrustados ni el resumen. Solo se abren los flujos `WordDocument` y `0Table`/`1Table`, con un tope de 20 MB cada uno.
+  - **Ilegibles:** un `.doc` cifrado, de Word 6 o 95, o con la cabecera dañada se declara ilegible, como un DOCX roto. Nunca se adivina texto.
+  - **Pruebas:** siete archivos de prueba de Apache POI (Apache-2.0, atribución en `crates/infra/tests/datos/doc/`). Dos páginas en cp1252, cirílico en UTF-16, tablas anidadas, un hipervínculo, un RC4 cifrado, un Word 6 y un contenedor dañado hallado por fuzzing. Además, 9 000 mutaciones al azar (truncados y bytes cambiados) no hicieron caer al lector.
+  - **Copias ya guardadas:** el lector pasa a la versión 4, así que se releen desde la copia local.
+  - **Lo que queda:** los RAR.
 - DT-005 (en parte): fuera de Windows, las páginas escaneadas se leen con Tesseract, si está instalado con español (`spa`). Se busca `CORRUP_TESSERACT` o `tesseract` en el PATH.
   - **Cómo:** cada página va a un archivo temporal PPM nuevo (`create_new`, que no sigue enlaces) y se borra al terminar. Se lee en paralelo, un hilo de Tesseract por página.
   - **Sin Tesseract:** o si solo tiene inglés, no hay OCR, como antes. La página queda `parcial` y no se inventa texto. Un Tesseract que falla tampoco deja texto.

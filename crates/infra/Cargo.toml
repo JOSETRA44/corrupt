@@ -11,6 +11,7 @@ serde.workspace = true
 serde_json.workspace = true
 toml.workspace = true
 calamine = "0.36"
+cfb = "0.17"
 duckdb = "1.20001.0"
 include_dir = "0.7"
 pdfium-render = { version = "0.9.8", default-features = false, features = ["pdfium_latest", "thread_safe"] }

@@ -19,16 +19,16 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 | Regla | Alertas | Confianza |
 |---|---|---|
 | `postor-unico` | 1 622 | Lo que señala es cierto (8 de 8), pero se le escapa la mayoría: OBS-0001 |
-| `socios-comunes` | 5 506 | **Dudosa**: no prueba que ambas ofertaran (OBS-0001) |
-| `monto-crece` | 2 220 | La v1 acertó 6 de 8 por completo. La v2 sigue sin medir: necesita el OECE y los documentos del SEACE. Su muestra está fijada y lista ([fase 4](specs/SPEC-0002-validar-reglas.md#fase-4)) |
+| `socios-comunes` | 1 203 (v3) | Las dos empresas ofertaron al mismo ítem, según CONOSCE (SPEC-0001); antes eran 5 506 sin comprobarlo. En 952, una ganó. Precisión sin medir |
+| `monto-crece` | 2 230 | La v1 acertó 6 de 8 por completo. La v2 sigue sin medir: necesita el OECE y los documentos del SEACE. Su muestra está fijada y lista ([fase 4](specs/SPEC-0002-validar-reglas.md#fase-4)) |
 | `fraccionamiento-repartido` | 12 517 (v8) | Nueva: la misma compra repartida entre 2 o 3 proveedores, que `fraccionamiento` no ve. Con la v5, de 2 o 3 proveedores (bienes, servicios sobre bienes o locales y mantenimiento de vehículos): pregunta en pie en 42 de 50 (IC95 71–93 %, SPEC-0012). De 4 a 6 proveedores: 41 de 50 (IC95 69–91 %, SPEC-0011; pasó por un caso). La v6 quita 293 de temas solo de trámite: en 30 de ellas, 9 en pie (IC95 15–49 %, SPEC-0015). La v7 devuelve 81 de nombres de proyecto u obra: 22 de 27 en pie (IC95 62–94 %, SPEC-0016). La v8 usa la lista unida de temas sin objeto y quita 107 (SPEC-0021) |
 | `fraccionamiento` | 23 104 (v2) | Precisa pero poco sensible: la afirmación se sostiene en 38 de 40 al azar (IC95 83–99 %), pero solo ve ~53 % (IC95 43–65 %) de las celdas con pregunta ([fase 2](specs/SPEC-0002-validar-reglas.md#fase-2)). Con las otras reglas de fraccionamiento, la familia ve ~70 % (59–83 %), o ~59 % si se exige que la alerta incluya 2 órdenes de la celda (SPEC-0022) |
 | `fraccionamiento-corte-de-mes` | 2 853 (v3) | Nueva: la misma compra de un proveedor en 30 días, partida por el cambio de mes, que `fraccionamiento` no ve. Bienes y servicios sobre bienes de la entidad, sin temas sin objeto ni pagos de lo ya servido: pregunta en pie en 43 de 50 (IC95 73–94 %, SPEC-0014). La v1, sin esos filtros, dio 26 de 50 (SPEC-0013). La v3 usa la lista unida y quita 70 (SPEC-0021) |
 | `fraccionamiento-repartido-corte-de-mes` | 5 224 (v2) | Nueva: la misma compra repartida entre 2 y 6 proveedores y partida por el cambio de mes, que ni `fraccionamiento-repartido` ni `fraccionamiento-corte-de-mes` ven. Pregunta en pie en 43 de 50 (IC95 73–94 %, SPEC-0017, v1). La v2 usa la lista unida y quita 41 (SPEC-0021) |
 | `fraccionamiento-persona` | 324 (v1) | Nueva: servicios de alquiler, transporte o alimentación que una persona con negocio cobra en varias órdenes del mismo mes. Pregunta en pie en 44 de 50 (IC95 76–94 %, SPEC-0018) |
 | `fraccionamiento-anual` | 7 420 (v2) | Nueva: la misma compra de un proveedor repetida durante el año, que ningún mes ni tramo de 30 días delata. Pregunta en pie en 45 de 50 (IC95 78–97 %, SPEC-0020) |
-| `plazo-corto` | 3 753 | Sin validar; marca por diseño a los más rápidos de cada grupo |
-| `proveedor-nuevo` | 2 115 (v1) | Sin validar (v2 desde DT-015: el texto aclara que la lista de socios es la vigente). Usa un sustituto de la fecha de creación |
+| `plazo-corto` | 3 734 | Sin validar; marca por diseño a los más rápidos de cada grupo |
+| `proveedor-nuevo` | 2 119 (v2) | Sin validar (v2 desde DT-015: el texto aclara que la lista de socios es la vigente). Usa un sustituto de la fecha de creación |
 | `concentracion` | 19 | Sin validar |
 | `proveedor-sancionado` | 18 (v1) | Sin validar (v2 desde DT-014: describe cada sanción vigente ese día). La lista trae las vigentes y las cumplidas hace pocos años; las más antiguas no se ven |
 
@@ -78,6 +78,7 @@ SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-1
 19. [SPEC-0021](specs/SPEC-0021-sin-objeto-unificada.md): una sola lista de temas sin objeto (59 palabras) para `fraccionamiento-repartido`, `fraccionamiento-corte-de-mes` y `fraccionamiento-repartido-corte-de-mes`, que se habían separado al medir cada una. No añade alertas y quita 218 (107, 70 y 41). De 25 quitadas al azar, 2 tenían la pregunta en pie (IC95 1–26 %); la regla fijada pedía a lo sumo 10. Reemplaza a las tres listas: v8, v3 y v2. El binario real de Linux da las mismas alertas que `medir.py` en las tres.
 20. [SPEC-0020](specs/SPEC-0020-partida-en-el-anio.md): la misma compra partida a lo largo del año. Nació `fraccionamiento-anual` (v2, experimental): 7 420 alertas, 45 de 50 en pie. La v1 dio 40 de 50 y se retiró por depender de tres casos discutibles. No ve Monsefú, el caso que la inspiró, por su filtro de mes: una v3 debería aplicarlo solo a servicios. Falta que una persona repita 20 casos.
 21. [SPEC-0022](specs/SPEC-0022-lo-que-ve-la-familia.md): de las 14 celdas con pregunta que `fraccionamiento` no veía en la fase 2, las otras reglas cubren 5 (IC95 13–65 %); la familia ve ~70 % (59–83 %). En 3 de las 5, solo con una orden de la celda. Lo que sigue escapando son sobre todo variantes de nombre de la misma compra, de un proveedor y en el mes: es trabajo de agrupar temas, con su propia medida.
+22. [SPEC-0001](specs/SPEC-0001-ofertas-reales.md): conectado el «Listado de ofertantes» de CONOSCE (591 149 ofertas, 2024–2026). Siguiente: `postor-unico` con ofertas reales. Hubo un solo ofertante en 37 302 de 125 736 procesos; el OECE lo decía en 1 565. Hace falta compararlo con sus pares y una muestra sellada.
 
 ## Rumbo abierto
 Ideas sin spec. No son compromisos ni un límite; cuando una se retome, se escribe su spec.

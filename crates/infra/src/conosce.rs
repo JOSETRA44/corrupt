@@ -1,4 +1,4 @@
-//! Datos abiertos complementarios del OECE (CONOSCE): sanciones, socios y órdenes de compra.
+//! Datos abiertos complementarios del OECE (CONOSCE): sanciones, socios, ofertas y órdenes de compra.
 use crate::{AlmacenDuck, Cliente, LectorHash, Rutas};
 use calamine::{open_workbook_auto, Data, Reader};
 use corrup_aplicacion::{Codigo, Falla, Resultado};
@@ -29,6 +29,9 @@ impl Conosce<'_> {
         paso("sanciones".into(), &|| self.sanciones(a));
         if self.socios {
             paso("socios".into(), &|| self.lista_socios(a));
+        }
+        for anio in meses.iter().map(|m| m.anio).collect::<std::collections::BTreeSet<_>>() {
+            paso(format!("ofertas-{anio}"), &|| self.ofertas(a, anio));
         }
         for m in meses {
             paso(format!("ordenes-{m}"), &|| self.ordenes(a, *m));
@@ -97,11 +100,62 @@ impl Conosce<'_> {
         self.liberar(&archivo, r)
     }
 
+    /// Quién ofertó en las convocatorias de un año (SPEC-0001). Un año se da por cerrado como su último mes.
+    fn ofertas(&self, a: &AlmacenDuck, anio: u16) -> Resultado<Option<u64>> {
+        let nombre = format!("ofertas-{anio}");
+        if !self.refrescar && a.fuente_vigente(&nombre, Some(Mes { anio, mes: 12 }))? { return Ok(None); }
+        let (url, archivo) = self.bajar(&format!("postor/{anio}/POSTOR{anio}_0.xlsx"))?;
+        let huella = huella(&archivo)?;
+        let malo = |m: String| Falla::new(Codigo::Api, format!("{nombre}: {m}"), "El OECE pudo cambiar el archivo; repite con --refresh.");
+        let hoja = {
+            let mut libro = open_workbook_auto(&archivo).map_err(|e| malo(e.to_string()))?;
+            libro.worksheet_range_at(0).ok_or_else(|| malo("sin hojas".into()))?.map_err(|e| malo(e.to_string()))?
+        };
+        let r = guardar_ofertas(a, anio, &url, &huella, &hoja);
+        self.liberar(&archivo, r)
+    }
+
     /// Tras cargar bien, la base conserva URL, fecha y huella; el archivo solo ocuparía disco.
     fn liberar(&self, archivo: &Path, r: Resultado<u64>) -> Resultado<Option<u64>> {
         if r.is_ok() { let _ = fs::remove_file(archivo); }
         r.map(Some)
     }
+}
+
+/// Reemplaza las ofertas de un año: o entra la hoja completa, o queda lo anterior.
+fn guardar_ofertas(a: &AlmacenDuck, anio: u16, url: &str, huella: &str, hoja: &calamine::Range<Data>) -> Resultado<u64> {
+    let nombre = format!("ofertas-{anio}");
+    let anterior = carga_anterior(a, &nombre);
+    let cambio = |m: String| Falla::new(Codigo::Api, format!("{nombre}{CAMBIO}{m}. Se conserva lo anterior."),
+        "Revisa el archivo en el portal de CONOSCE y su diccionario de datos; si el cambio es legítimo, hay que adaptar corrup (docs/fuentes.md).");
+    let mut filas = hoja.rows();
+    let cabecera: Vec<String> = filas.next().unwrap_or_default().iter().map(|c| c.to_string().trim().to_owned()).collect();
+    let mut col = [0usize; 5];
+    for (i, n) in ["CODIGO_CONVOCATORIA", "N_ITEM", "RUC_CODIGO_POSTOR", "POSTOR", "FECHA_PRESENTACION_PROPUESTA"].iter().enumerate() {
+        col[i] = cabecera.iter().position(|c| c == n).ok_or_else(|| cambio(format!("falta la columna {n}")))?;
+    }
+    a.atomico(|| {
+        let e = |e: duckdb::Error| Falla::new(Codigo::Api, format!("{nombre}: {e}"), "Repite con --refresh.");
+        a.con.execute("DELETE FROM oferta WHERE anio = ?", [anio]).map_err(e)?;
+        let mut ap = a.con.appender("oferta").map_err(e)?;
+        let (mut n, mut malas) = (0u64, 0u64);
+        for f in filas {
+            let t = |i: usize| f.get(col[i]).and_then(texto);
+            // Sin convocatoria, ítem o postor la fila no dice quién ofertó a qué.
+            let (Some(conv), Some(item), Some(ruc)) = (t(0), t(1), t(2)) else { malas += 1; continue };
+            ap.append_row(params![anio, conv, item, format!("PE-RUC-{ruc}"), t(3), t(4).and_then(|x| x.get(..10).map(str::to_owned))]).map_err(e)?;
+            n += 1;
+        }
+        ap.flush().map_err(e)?;
+        drop(ap);
+        if n == 0 { return Err(cambio("el archivo llegó vacío".into())); }
+        if malas * 5 > n { return Err(cambio(format!("{malas} filas sin convocatoria, ítem o postor"))); }
+        if let Some((filas, _)) = anterior.as_ref().filter(|(f, _)| n * 2 < *f) {
+            return Err(cambio(format!("llegó con {n} filas frente a {filas} de la carga anterior (¿truncado?)")));
+        }
+        a.anotar_fuente(&nombre, url, huella, n)?;
+        Ok(n)
+    })
 }
 
 /// Una lista viva de CONOSCE: tabla, ruta en el portal, columnas que se guardan y filas válidas.
@@ -380,6 +434,38 @@ mod tests {
 
     fn foto(a: &AlmacenDuck) -> Vec<String> {
         valores(a, "SELECT ruc FROM sancion ORDER BY 1")
+    }
+
+    /// SPEC-0001: las ofertas de un año se reemplazan enteras, por nombre de columna, y un archivo malo no borra las buenas.
+    #[test]
+    fn las_ofertas_de_un_anio_se_reemplazan_o_se_conservan() {
+        let hoja = |filas: &[&[&str]]| {
+            let mut r = calamine::Range::new((0, 0), (filas.len() as u32 - 1, 5));
+            for (i, f) in filas.iter().enumerate() {
+                for (j, v) in f.iter().enumerate() { r.set_value((i as u32, j as u32), Data::String((*v).into())); }
+            }
+            r
+        };
+        // Columnas en otro orden que el del portal: se buscan por nombre.
+        let cab: &[&str] = &["N_ITEM", "CODIGO_CONVOCATORIA", "FECHACONVOCATORIA", "RUC_CODIGO_POSTOR", "POSTOR", "FECHA_PRESENTACION_PROPUESTA"];
+        let a = AlmacenDuck::en_memoria().unwrap();
+        let carga = |anio, filas: &[&[&str]]| guardar_ofertas(&a, anio, "u", "h", &hoja(filas));
+        let todo = || valores(&a, "SELECT anio, convocatoria, item, proveedor_id, presentada FROM oferta ORDER BY ALL");
+        carga(2024, &[cab, &["1", "900", "x", "20000000009", "N", "2024-02-01"]]).unwrap();
+        carga(2025, &[cab, &["1", "1000", "x", "20000000001", "A", "2025-04-08"], &["2", "1000", "x", "1808784", "CONSORCIO", "2025-04-08"],
+            &["1", "1001", "x", "20000000002", "B", "2025-04-09"]]).unwrap();
+        let antes = todo();
+        assert_eq!(antes.len(), 4);
+        assert!(antes.iter().any(|f| f.contains("PE-RUC-1808784") && f.contains("2025-04-08")), "{antes:?}");
+        for (malo, dice) in [
+            (vec![&["N_ITEM", "CODIGO_CONVOCATORIA", "F", "RUC", "POSTOR", "FECHA_PRESENTACION_PROPUESTA"][..], &["1", "1", "x", "2", "A", "2025-01-01"][..]], "RUC_CODIGO_POSTOR"),
+            (vec![cab], "vacío"),
+            (vec![cab, &["1", "1000", "x", "20000000001", "A", "2025-04-08"][..]], "3 de la carga anterior"),
+        ] {
+            let e = carga(2025, &malo).expect_err("un archivo malo no debe cargarse");
+            assert!(es_cambio_de_fuente(&e) && e.message.contains(dice), "{}", e.message);
+            assert_eq!(todo(), antes);
+        }
     }
 
     /// DT-008: una columna renombrada es un cambio de la fuente: se avisa y la foto anterior queda intacta.

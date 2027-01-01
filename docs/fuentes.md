@@ -8,6 +8,7 @@
 | CONOSCE: sanciones | conectada | CSV | Sin restricciones, también desde la nube |
 | CONOSCE: conformación jurídica (socios) | conectada | CSV, ~230 MB | Igual |
 | CONOSCE: órdenes de compra | conectada | XLSX por mes | Igual |
+| CONOSCE: listado de ofertantes | conectada | XLSX por año, 6–10 MB | Igual |
 | SEACE: documentos | a pedido | PDF, ZIP, RAR, DOCX | Rechaza ráfagas: ver [incidente](incidentes/2026-12-30-seace-rechaza-descargas.md) |
 | SUNAT: consulta RUC | **bloqueada** | web | HTTP 403 a programas. No se elude |
 
@@ -24,8 +25,13 @@
 - Los CSV separan con `|`, no usan comillas y vienen en **Windows-1252**, no en UTF-8 ni latin-1.
 - Sanciones y socios son una foto de **hoy**. La de sanciones trae también las cumplidas en los últimos años: la del 2026-12-26 tenía 6 886 de 9 802 filas ya vencidas, la más antigua terminada el 2022-12-26. Lo anterior desaparece. Un `FECHA_FIN` vacío (1 104 filas) no dice si la sanción es definitiva. Desde DT-009, `corrup` guarda la historia de cada lista en `sancion_historia` y `socio_historia`: cada fila con `visto_desde` (primera carga en que apareció) y `visto_hasta` (primera carga en que ya no estaba, o NULL si sigue). Lo publicado antes de la primera carga con `corrup` no se puede recuperar.
 - Las órdenes de un mes siguen cambiando semanas después; por eso se vuelven a bajar hasta 45 días tras el cierre.
-- Hay archivos aún sin conectar en la misma base: postores, miembros de comité, consorcios, inhabilitaciones, penalidades, multas, entidades y `Diccionario.xlsx` con las columnas ([SPEC-0004](specs/SPEC-0004-mas-fuentes.md)).
-- `Diccionario.xlsx` está en la raíz de `reportes/`, pero no da rutas. La página `/buscador/` no lista archivos. No adivines rutas: pide el enlace a quien use el portal.
+- **Ofertantes** (`postor/AAAA/POSTORAAAA_0.xlsx`, tabla `oferta`): una fila por convocatoria, ítem y ofertante. Sus trampas:
+  - El año es el de la convocatoria. El enlace con un proceso es la convocatoria: el `adjudicacion_id` del OECE empieza por ella (`1116814-…`) y los OCID recientes terminan en ella (`…-seacev3-1116814`). Un OCID como `2025-2406-329` solo se enlaza si hubo adjudicación.
+  - Un consorcio viene con su código del SEACE (7 cifras), no con el RUC de sus integrantes.
+  - Cuando un ítem se convoca de nuevo, la convocatoria nueva trae solo ese ítem; el reporte del SEACE sigue mostrando los del concurso original.
+  - Falta cerca del 8 % de los procesos competitivos adjudicados, y más de la mitad en el último mes. Sin filas no hay «cero ofertas»: no se sabe.
+- Hay archivos aún sin conectar en la misma base: miembros de comité, consorcios, inhabilitaciones, penalidades, multas, entidades y `Diccionario.xlsx` con las columnas ([SPEC-0004](specs/SPEC-0004-mas-fuentes.md)).
+- `Diccionario.xlsx` está en la raíz de `reportes/`, pero no da rutas. La página `/buscador/` no lista archivos. No adivines rutas: pide el enlace a quien use el portal o busca el código público de otros proyectos que ya lo usan (así apareció la de ofertantes).
 
 - Desde DT-008, si una lista cambia (falta una columna que se usa, fechas que ya no se leen, menos de la mitad de filas, o un 404 donde antes cargaba), `sync` la marca `fuente_cambio` y conserva la foto anterior. Las columnas nuevas se cargan y quedan en `aviso_fuente`. Si el cambio es legítimo, hay que adaptar `Lista` en `crates/infra/src/conosce.rs`.
 

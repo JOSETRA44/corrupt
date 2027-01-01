@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS item (
   cantidad DOUBLE, unidad VARCHAR, monto DOUBLE, moneda VARCHAR, estado VARCHAR);
 -- Empresas que el OECE identifica. NO equivale a «quienes ofertaron»: ver docs/observaciones/OBS-0001.
 CREATE TABLE IF NOT EXISTS postor (mes VARCHAR, ocid VARCHAR, proveedor_id VARCHAR, proveedor VARCHAR);
+-- Quién ofertó, por convocatoria e ítem (SPEC-0001). Un consorcio viene con su código del SEACE, no con un RUC.
+CREATE TABLE IF NOT EXISTS oferta (anio INTEGER, convocatoria VARCHAR, item VARCHAR, proveedor_id VARCHAR, proveedor VARCHAR, presentada DATE);
 CREATE TABLE IF NOT EXISTS adjudicacion (
   mes VARCHAR, ocid VARCHAR, adjudicacion_id VARCHAR, proveedor_id VARCHAR, proveedor VARCHAR,
   monto DOUBLE, moneda VARCHAR, fecha DATE);

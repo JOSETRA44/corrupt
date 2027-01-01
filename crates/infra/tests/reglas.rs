@@ -46,25 +46,36 @@ fn postor_unico() {
     assert_eq!(evaluar("postor-unico", &d), son(&["PE-RUC-A"]));
 }
 
+/// SPEC-0001: una oferta a un ítem de una convocatoria.
+fn oferta(conv: &str, item: u32, prov: &str) -> String {
+    format!("INSERT INTO oferta VALUES (2026,'{conv}','{item}','PE-RUC-{prov}','P{prov}','2026-01-10');")
+}
+
 #[test]
 fn socios_comunes() {
-    // Cada proceso: (id, ofertas, empresas).
-    let casos: [(&str, u32, &[&str]); 5] = [
-        ("pocas", 4, &["A", "B", "C", "D"]),
+    let adj = |o: &str, conv: &str, prov: &str| format!(
+        "INSERT INTO adjudicacion VALUES ('2026-01','{o}','{conv}-{prov}','PE-RUC-{prov}','P{prov}',1,'PEN','2026-02-01');");
+    // Cada proceso: (ocid, convocatoria, ítem y empresas que le ofertaron).
+    type Caso = (&'static str, &'static str, &'static [(u32, &'static str)]);
+    let casos: [Caso; 6] = [
+        // El OCID termina en su convocatoria: se enlaza aunque no haya adjudicación.
+        ("x-seacev3-100", "100", &[(1, "A"), (1, "B"), (1, "C"), (1, "D")]),
         // Con muchas ofertas solo importa si una de las vinculadas ganó.
-        ("muchas", 6, &["A", "E", "1", "2", "3", "4"]),
-        ("gano", 6, &["A", "F", "1", "2", "3", "4"]),
-        // Dos convocatorias: hay más empresas que ofertas y no se sabe quién coincidió con quién.
-        ("reconvocado", 1, &["A", "G"]),
-        ("solo", 1, &["A"]),
+        ("x-seacev3-200", "200", &[(1, "A"), (1, "E"), (1, "1"), (1, "2"), (1, "3"), (1, "4")]),
+        ("gano", "300", &[(1, "A"), (1, "F"), (1, "1"), (1, "2"), (1, "3"), (1, "4")]),
+        // Ítems distintos: no compitieron entre sí.
+        ("x-seacev3-400", "400", &[(1, "A"), (2, "G")]),
+        // Otra convocatoria del mismo proceso, que no es la adjudicada.
+        ("otra", "500", &[(1, "A")]),
+        ("x-seacev3-600", "600", &[(1, "A")]),
     ];
-    let mut d = gana("gano", "F", 1.0, "2026-02-01") + &gana("reconvocado", "G", 1.0, "2026-02-01");
-    for (o, n, empresas) in casos {
-        d += &proceso(o, LP, n, "2026-01-01");
-        for e in empresas {
-            d += &format!("INSERT INTO postor VALUES ('2026-01','{o}','PE-RUC-{e}','P{e}');");
-        }
+    let mut d = adj("gano", "300", "F") + &adj("otra", "500", "A") + &oferta("499", 1, "A") + &oferta("499", 1, "G");
+    for (o, conv, ofertas) in casos {
+        d += &proceso(o, LP, 2, "2026-01-01");
+        for (item, e) in ofertas { d += &oferta(conv, *item, e); }
     }
+    // El OECE lista a G como postora, pero no ofertó: no basta.
+    d += "INSERT INTO postor VALUES ('2026-01','x-seacev3-600','PE-RUC-A','PA'),('2026-01','x-seacev3-600','PE-RUC-G','PG');";
     // C comparte a la persona, pero desde después del proceso; D no comparte.
     for (r, p, desde) in [("A", "x", "2020-01-01"), ("B", "x", "2020-01-01"), ("C", "x", "2026-06-01"), ("D", "y", "2020-01-01"),
         ("E", "x", "2020-01-01"), ("F", "x", "2020-01-01"), ("G", "x", "2020-01-01")] {
@@ -494,10 +505,9 @@ fn con_empates(regla: &str) -> Vec<String> {
             "INSERT INTO sancion VALUES ('20J','P','2026-01-01','2026-12-31','R-1','M');".into(),
             "INSERT INTO sancion VALUES ('20J','P','2026-01-01','2026-12-31','R-2','M');".into()],
         // El mismo RUC escrito con dos nombres en la lista de postores.
-        "socios-comunes" => vec![proceso("sc", LP, 2, "2026-01-01"),
-            "INSERT INTO postor VALUES ('2026-01','sc','PE-RUC-20K','Empresa K');".into(),
-            "INSERT INTO postor VALUES ('2026-01','sc','PE-RUC-20K','EMPRESA K SAC');".into(),
-            "INSERT INTO postor VALUES ('2026-01','sc','PE-RUC-20L','L');".into(), gana("sc", "20K", 10.0, "2026-02-01"),
+        "socios-comunes" => vec![proceso("sc", LP, 2, "2026-01-01"), oferta("700", 1, "20K"),
+            oferta("700", 1, "20K").replace("'P20K'", "'P20K SAC'"), oferta("700", 1, "20L"),
+            gana("sc", "20K", 10.0, "2026-02-01").replace("a-sc", "700-20K"),
             "INSERT INTO socio VALUES ('20K','x','N','SOCIO','2020-01-01');".into(), "INSERT INTO socio VALUES ('20L','x','N','SOCIO','2020-01-01');".into()],
         // Dos ítems del mismo proveedor, con su nombre escrito de dos formas.
         "proveedor-nuevo" => vec![proceso("pn", LP, 3, "2026-01-01"), gana("pn", "20M", 300000.0, "2026-02-01"),
@@ -593,6 +603,7 @@ fn toda_regla_declara_las_fuentes_que_lee() {
         "proceso" | "adjudicacion" | "contrato" | "postor" | "item" | "documento" => Some("oece"),
         "orden" => Some("ordenes"),
         "socio" => Some("socio"),
+        "oferta" => Some("ofertas"),
         "sancion" => Some("sancion"),
         _ => None,
     };
@@ -612,7 +623,7 @@ fn toda_regla_declara_las_fuentes_que_lee() {
 fn sin_su_fuente_una_regla_no_esta_disponible() {
     let a = AlmacenDuck::en_memoria().unwrap();
     let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "socios-comunes").unwrap();
-    assert_eq!(a.faltantes(&r).unwrap(), ["oece", "socio"]);
-    a.ejecutar("INSERT INTO archivo_fuente VALUES ('oece-2026-01','u','h',now()::TIMESTAMP,1), ('socio','u','h',now()::TIMESTAMP,1)").unwrap();
+    assert_eq!(a.faltantes(&r).unwrap(), ["oece", "socio", "ofertas"]);
+    a.ejecutar("INSERT INTO archivo_fuente VALUES ('oece-2026-01','u','h',now()::TIMESTAMP,1), ('socio','u','h',now()::TIMESTAMP,1), ('ofertas-2026','u','h',now()::TIMESTAMP,1)").unwrap();
     assert!(a.faltantes(&r).unwrap().is_empty());
 }

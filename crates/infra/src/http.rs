@@ -406,7 +406,8 @@ mod tests {
         let c = Cliente::compartido(dir.path()).unwrap();
         let inicio = Instant::now();
         c.turno(SITIO).unwrap();
-        assert!(inicio.elapsed() < Duration::from_millis(300), "el primer turno no espera");
+        // Si esperara la pausa tardaría al menos PAUSA; el margen cubre la E/S de los tres archivos del equipo en un CI cargado.
+        assert!(inicio.elapsed() + HOLGURA < PAUSA, "el primer turno no espera: {:?}", inicio.elapsed());
         let mut antes = Instant::now();
         for _ in 0..2 {
             c.turno(SITIO).unwrap();
@@ -414,7 +415,7 @@ mod tests {
             antes = Instant::now();
         }
         c.turno("otro.sitio").unwrap();
-        assert!(antes.elapsed() < Duration::from_millis(300), "cada sitio lleva su propio ritmo");
+        assert!(antes.elapsed() + HOLGURA < PAUSA, "cada sitio lleva su propio ritmo: {:?}", antes.elapsed());
     }
 
     /// Un proceso que muere a mitad de un turno no deja el equipo bloqueado.

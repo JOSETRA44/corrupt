@@ -1,6 +1,6 @@
 # SPEC-0022: ¿ven las reglas nuevas lo que `fraccionamiento` no ve?
 
-Estado: **protocolo fijado; falta calcular** · 2027-01-01 · Sigue a la [fase 2 de SPEC-0002](SPEC-0002-validar-reglas.md#fase-2)
+Estado: **medida** (descriptiva; no cambia ninguna regla) · 2027-01-01 · Sigue a la [fase 2 de SPEC-0002](SPEC-0002-validar-reglas.md#fase-2)
 
 ## Problema
 La fase 2 de SPEC-0002 midió lo que `fraccionamiento` no ve. Revisó 40 celdas al azar sin alerta: entidad × proveedor × objeto × mes, con al menos 3 órdenes menores que juntas superan el tope. 14 tenían la pregunta en pie. De ahí salió que la regla ve ~53 % (IC95 43–65 %) de las celdas con pregunta.
@@ -41,8 +41,23 @@ Esta spec no decide nada ni cambia ninguna regla. Si c sale bajo, se dice que la
 
 ## Criterios de aceptación
 - [x] CA-1. El protocolo se sube a main antes de calcular (commit `ce04ffb`).
-- [ ] CA-2. `scripts/familia.py` calcula la cobertura de las 40 celdas por regla, sin nombres en su salida. Su prueba `scripts/pruebas/probar_familia.py` corre sin red y en CI.
-- [ ] CA-3. c con su IC95 y la sensibilidad de la familia, aquí, en `validacion.md` y en `estado.md`.
+- [x] CA-2. `scripts/familia.py` calcula la cobertura de las 40 celdas por regla, sin nombres en su salida. Su prueba `scripts/pruebas/probar_familia.py` corre sin red y en CI.
+- [x] CA-3. c con su IC95 y la sensibilidad de la familia, aquí, en `validacion.md` y en `estado.md`.
 
 ## Evidencia
-Se completa tras calcular.
+**CA-1 y CA-2.** El commit `ce04ffb` subió el protocolo. El `cd3f1ec` subió `familia.py`, su prueba y la corrección del cruce con lo ya revisado, los dos antes de calcular; CI verde (ejecución `53201988991`). Resultado sin nombres, solo claves, cajas y conteos: [`familia-spec0022.resultado.json`](../muestras/familia-spec0022.resultado.json). Se hallaron las 40 celdas con la clave con que se sellaron. Ninguna alerta que cubre una celda se había revisado en una muestra anterior de su regla.
+
+**CA-3, medida** (versiones vigentes: `fraccionamiento-repartido` v8, `fraccionamiento-corte-de-mes` v3, `fraccionamiento-repartido-corte-de-mes` v2 y `fraccionamiento-persona` v1):
+
+| Celdas de control de la fase 2 | n | Cubiertas | IC95 exacto |
+|---|---|---|---|
+| **Con pregunta en pie** (c) | 14 | **5 (36 %)** | **13–65 %** |
+| Sin pregunta (diagnóstico) | 26 | 3 | |
+
+- **Por regla, entre las 14 con pregunta:** `fraccionamiento-repartido` cubre 4 y `fraccionamiento-corte-de-mes` 1. `fraccionamiento-repartido-corte-de-mes` y `fraccionamiento-persona` no cubren ninguna. Persona no podía, por construcción.
+- **Sensibilidad de la familia:** **~70 % (59–83 %)**, frente al ~53 % (43–65 %) de `fraccionamiento` sola.
+- **Cuántas órdenes de la celda entran** (diagnóstico). En 3 de las 5 cubiertas, la alerta incluye **una sola** orden de la celda: ve una parte de la compra, no la compra que la revisión juzgó. En las otras 2 incluye 2 y 3 órdenes. Con un criterio más estricto, de al menos 2 órdenes, serían 2 de 14 (IC95 2–43 %) y la sensibilidad de la familia, ~59 % (54–73 %). El criterio fijado es el de una orden; el estricto se da para que no se lea de más.
+
+**Qué dice.** Las reglas nuevas cierran una parte del hueco de `fraccionamiento`, no todo. La mayor parte de lo que se escapa, y casi todo si se exige más de una orden, son compras de un solo proveedor en el mismo mes que la revisión juntó como una necesidad y el tema separa. Son las «variantes de la misma necesidad con otro nombre» de la fase 2. Las reglas nuevas no miran eso: miran otros proveedores y otros meses. Cerrar ese hueco es agrupar temas, como intentó la v3 de SPEC-0002 (fase 3), y eso pide su propia medida.
+
+**Lo que esta medida no dice.** Son 14 celdas: el intervalo es ancho. Las cajas son de la revisión de la fase 2 (un agente), que no sabía de estas reglas. La sensibilidad hereda la aproximación de la fase 2, que no propaga la incertidumbre de los escapes y puede estar algo sobreestimada (ver la corrección a la fase 2 en SPEC-0002).

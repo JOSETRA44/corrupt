@@ -93,6 +93,19 @@ Hasta aquí se medía si lo señalado se sostiene. [SPEC-0018](specs/SPEC-0018-c
 - `directa-inusual` v1 y v2: **36 de 50** las dos veces (IC95 58–83 %). No entra.
 - `sin-proceso-habitual`: **13 de 25** (IC95 33–70 %). No entra.
 
+## Conteo con el binario real de las cinco reglas de fraccionamiento, 2027-01-01
+Se repitió la comparación con el binario de Linux del CI (ejecución `53165228892`, commit `b5e076c`, SHA-256 `3649ba16…`), sobre las mismas 10 893 300 órdenes de CONOSCE (2024-01 a 2026-11). `corrup analizar` tardó 447 s con `CORRUP_MEMORIA=500MB`, un hilo y `CORRUP_TEMPORAL=8GB`. Con el tope temporal fijo de 1 GB, el mismo binario fallaba al guardar: de ahí `CORRUP_TEMPORAL` (commit `b5e076c`).
+
+| Regla | Versión | Binario | `medir.py` | Iguales (id, detalle, fecha) | Diferencia máxima en montos |
+|---|---|---|---|---|---|
+| `fraccionamiento` | 2 | 23 104 | 23 104 | sí | 4,7 × 10⁻¹⁰ |
+| `fraccionamiento-repartido` | 7 | 12 624 | 12 624 | sí | 2,9 × 10⁻¹¹ |
+| `fraccionamiento-corte-de-mes` | 2 | 2 923 | 2 923 | sí | 2,9 × 10⁻¹¹ |
+| `fraccionamiento-persona` | 1 | 324 | 324 | sí | 0 |
+| `fraccionamiento-repartido-corte-de-mes` | 1 | 5 265 | 5 265 | sí | 2,9 × 10⁻¹¹ |
+
+Ninguna alerta está solo en uno de los dos. Las siete reglas que leen el OECE dijeron «no disponible».
+
 ## Conteo con el binario real, 2027-01-01
 El binario de Linux del CI (ejecución `53125405106`, commit `e31fa9f`, SHA-256 `7d2e6afc…`) ejecutó `corrup analizar` sobre las mismas 10 893 300 órdenes de CONOSCE (2024-01 a 2026-11) con las que `medir.py` contó todo lo de esta página. Tardó 208 s con `CORRUP_MEMORIA=350MB` y un hilo. `scripts/comparar_binario.py` comparó las alertas una por una:
 - `fraccionamiento` v2: **23 104 en los dos**, con los mismos `id`, detalles y fechas.

@@ -128,3 +128,52 @@ Los 2 «sin pregunta» de la rama vinculada son descripciones que no dicen qué 
 1. **Confirmar (c) con una muestra nueva, fijada antes**: semilla nueva, solo celdas de **2 proveedores** en las dos ramas, el criterio de «misma necesidad» escrito caso por caso antes de sellar (incluido qué hacer con proyectos distintos) y, si se puede, una persona que repita la revisión. Con 29 frente a 11 no hay potencia; hacen falta más celdas de base de 2 proveedores (la submuestra de 1/16 tiene 174 en la mitad de prueba; subir a 1/8 las duplica).
 2. Si (c) se confirma, escribir `reglas/fraccionamiento-vinculado.toml` y `.sql` con `requiere = ["ordenes", "socio"]`, experimental, con sus pruebas en `crates/infra/tests/reglas.rs` y su caso de empates. Si no se confirma, la pregunta firme es la de la línea base («la misma necesidad repartida entre dos proveedores»), que necesita su propia spec y su propia medida; el vínculo quedaría como dato de contexto en el expediente, no como regla.
 3. Lo que espera datos: postores, consorcios y comités en el grafo (OECE, 403 aquí; CONOSCE sin explorar, SPEC-0004).
+
+<a id="confirmacion"></a>
+## Confirmación (2027-01-01): ¿aporta el vínculo entre dos proveedores?
+Cumple el punto 1 del «Siguiente paso». La pregunta es una sola: **entre celdas de exactamente 2 proveedores, ¿la pregunta se sostiene más a menudo cuando comparten persona que cuando no?** Si no, el vínculo no aporta sobre agrupar la misma necesidad entre dos proveedores cualesquiera.
+
+### Qué cambia respecto de la primera muestra
+- **Solo celdas de 2 proveedores** en las dos ramas. Así la hoja ya no deja adivinar la rama por el número de proveedores.
+- **Línea base sobre 1/8** de las celdas entidad × mes (`md5` que empieza por `0` o `1`), en vez de 1/16. La submuestra anterior (solo `0`) queda dentro, con las mismas claves.
+- **Mismas mitades** (`corrup-vinculos`) y la misma mitad de prueba. Quedan **fuera las 60 celdas ya revisadas** (`--excluir` con el resultado de `spec0005-vinculos-1`). La primera muestra no ajustó nada: ni parámetros ni criterio se tocaron después de abrirla, salvo fijar por escrito el criterio de abajo.
+- Lista de socios: la misma copia seudonimizada de la exploración (`socio_parquet_sha256` en el sello); no se vuelve a bajar.
+
+### Totales antes de sellar (solo conteos)
+Con la base en 1/8 (`vinculos.py celdas`, 51 s): celdas nuevas en la mitad de prueba, **281 vinculadas de 2 proveedores** (307 en total) y **327 de base de 2 proveedores** en la submuestra (1 717 en total, unas 13 700 en todo el universo). Sin las 60 ya revisadas quedan unas 252 y 316. La comprobación contra la salida real de la v2 sacó 3 celdas.
+
+### Muestra
+Semilla **`spec0005-vinculos-confirmacion-1`**, **50 celdas por rama**, barajadas en una hoja ciega: proveedor como A o B, sin nombres ni rama. El sello se publica antes de revisar.
+
+**Potencia**, calculada antes de sellar con la regla de abajo (exacta sobre la binomial):
+
+| Realidad supuesta (vinculada frente a base) | Probabilidad de confirmar |
+|---|---|
+| 93 % frente a 60 % | 0,99 |
+| 93 % frente a 70 % | 0,89 |
+| 93 % frente a 75 % | 0,74 |
+| 93 % frente a 82 % (lo que sugería la primera muestra en celdas de 2) | 0,40 |
+| 85 % frente a 85 % (el vínculo no aporta) | 0,03 |
+
+Un negativo, entonces, quiere decir «no hay una diferencia grande», no «no hay diferencia». Detectar 93 frente a 82 pediría unas 150 celdas por rama: más de lo que un agente revisa con cuidado en una ventana.
+
+### Criterio de «misma necesidad», fijado antes de sellar
+Se mira solo el registro (fecha, monto, descripción). Se aplica igual a las dos ramas.
+1. **Bienes del mismo tipo** (el mismo producto o la misma familia: cemento, combustible, cánulas, repuestos, útiles) son la misma necesidad, aunque cambien el área usuaria, el destino, la cantidad, la marca o la obra a la que van. Los bienes se pueden consolidar en una sola compra.
+2. **Servicios del mismo tipo sobre bienes o locales de la entidad** (alquiler de maquinaria o vehículos, mantenimiento de vehículos o maquinaria, seguros, transporte, refrigerios, publicidad) son la misma necesidad aunque cambie el vehículo, el local o el área.
+3. **Obras, servicios de ejecución y estudios para proyectos, obras o sitios distintos nombrados** (rehabilitar el colegio X y el colegio Y, mantener el camino X y el camino Y, la ficha técnica del proyecto X y la del Y) **no** son la misma necesidad (caja 2), salvo que citen el mismo proyecto, CUI o meta.
+4. **Lo que cita el mismo proyecto, CUI o meta** es la misma necesidad aunque los bienes o servicios sean distintos.
+5. **Mantenimientos de clase distinta** (ascensores, tableros, central telefónica, servicios higiénicos) son necesidades distintas, aunque compartan la palabra «mantenimiento».
+6. **Sin objeto claro** (descripciones que no dicen qué se compró: «servicios comerciales», «productos farmacéuticos», «material médico», o solo el nombre de una clase del catálogo) → caja 2.
+7. **No son compras nuevas** (pagos de periodos ya ejecutados, recibos, actualizaciones, pagos que citan una orden o contrato previos) → caja 2.
+8. **Suma.** Las órdenes de la misma necesidad que sean compras nuevas deben ser 3 o más, venir de **los dos** proveedores y superar juntas el tope. Si solo se llega al tope sumando otra cosa → caja 2.
+
+Las cajas son las de la primera muestra (1 dato incorrecto, 2 sin pregunta, 3 explicación inocente visible, 4 pregunta en pie).
+
+### Regla de decisión, fijada antes de sellar
+La misma de la primera muestra (`vinculos.py abrir` la aplica tal cual), ahora sobre celdas de 2 proveedores:
+- (a) al menos 100 celdas vinculadas de 2 proveedores en la mitad de prueba, sin contar las ya revisadas;
+- (b) en la rama vinculada, pregunta en pie en al menos el 80 % y con el extremo inferior del IC95 en al menos el 60 % (con 50 casos: 40 o más);
+- (c) la rama vinculada supera a la base con p < 0,05 (Fisher, una cola).
+
+**Si se cumplen las tres: se confirma** y nace `fraccionamiento-vinculado` como regla experimental (punto 2 del «Siguiente paso»). **Si falla cualquiera: no se confirma.** El negativo se publica aquí, no se escribe la regla, y la pregunta de la línea base («la misma necesidad repartida entre dos proveedores») queda para su propia spec. No hay una tercera vía ni se mira otra lectura del criterio para rescatarla.

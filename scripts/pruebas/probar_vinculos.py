@@ -94,6 +94,14 @@ comprobar(res["ramas"]["vinculada"]["pregunta_en_pie"][:2] == [2, 2] and res["ra
           "abre la llave y cuenta por rama")
 comprobar(res["veredicto"].startswith("descartada: no aporta volumen"), "con 2 celdas, la regla la descarta por volumen")
 
+# La confirmación: solo celdas de 2 proveedores y nada de lo ya revisado.
+vinculos.sellar("prueba-2", 5, empresas="2", excluir=[str(carpeta / "resultado.json")])
+sello2 = json.loads((DATOS / "muestras" / "vinculos-prueba-2" / "sello.json").read_text(encoding="utf-8"))
+comprobar(sello2["excluidas_por_revisadas"] == 3 and sello2["casos"] == 0, "no vuelve a sacar celdas ya revisadas")
+vinculos.sellar("prueba-3", 5, empresas="2")
+llave3 = json.loads((DATOS / "muestras" / "vinculos-prueba-3" / "llave.json").read_text(encoding="utf-8"))["casos"]
+comprobar(len(llave3) == 3 and all(d["empresas"] == 2 for d in llave3.values()), "con --empresas=2, las dos ramas solo traen celdas de 2")
+
 # La regla de decisión, tal como la fija la spec.
 comprobar(vinculos.decidir(307, 24, 30, 10, 30)[0] == "candidata experimental", "24/30 frente a 10/30 pasa")
 comprobar(vinculos.decidir(307, 23, 30, 5, 30)[0].startswith("descartada: la pregunta"), "23/30 no llega al 80 %")

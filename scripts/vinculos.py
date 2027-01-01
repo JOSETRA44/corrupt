@@ -10,7 +10,8 @@ Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos de `medir.py`
                                       RUC, seudónimo de la persona (la fórmula de corrup), cargo y fecha
   vinculos.py grupos                  grafo empresa-persona: aristas directas entre proveedores y grupos
   vinculos.py celdas [--reusar]       celdas nuevas (rama vinculada) y la línea base sin vínculo, por mitades
-  vinculos.py sellar <semilla> <n>    n celdas de cada rama, de la mitad de prueba, en una hoja ciega
+  vinculos.py sellar <semilla> <n> [--empresas=2] [--excluir=resultado.json,...]
+                                      n celdas de cada rama, de la mitad de prueba, en una hoja ciega
   vinculos.py abrir <carpeta>         junta la revisión con la llave y aplica la regla de decisión de la spec
 
 Nada de esto sale del equipo: la hoja lleva nombres de entidades y descripciones; lo publicable es el sello y
@@ -32,9 +33,10 @@ MAX_EMPRESAS = 10
 # Mitad de ajuste y de prueba propias, para no tocar la partición de fraccionamiento (SPEC-0002).
 PARTICION = ("substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || "
              "strftime(periodo, '%m/%Y')), 1, 1)")
-# La línea base se calcula sobre 1/16 de las celdas entidad × mes: agrupar por tema todas las órdenes agota la memoria.
-SUBMUESTRA_BASE = "substr(md5('corrup-vinculos-base|' || entidad_ruc || '|' || strftime(periodo, '%m/%Y')), 1, 1) = '0'"
-FACTOR_BASE = 16
+# La línea base se calcula sobre 1/8 de las celdas entidad × mes: agrupar por tema todas las órdenes agota la memoria.
+# La primera muestra (spec0005-vinculos-1) usó 1/16, solo el '0': es un subconjunto de esta, con las mismas claves.
+SUBMUESTRA_BASE = "substr(md5('corrup-vinculos-base|' || entidad_ruc || '|' || strftime(periodo, '%m/%Y')), 1, 1) IN ('0', '1')"
+FACTOR_BASE = 8
 # La rama vinculada casi siempre junta 2 o 3 empresas (en la mitad de prueba, nunca más de 3); la base, hasta 31.
 # Para comparar lo comparable, la muestra de la base solo toma celdas de 2 o 3 proveedores.
 BASE_MAX_EMPRESAS = 3
@@ -242,16 +244,25 @@ def celdas(reusar=False):
     return resumen
 
 
-def sellar(semilla, n):
-    """n celdas nuevas de cada rama, de la mitad de prueba, barajadas en una hoja que no dice de qué rama son."""
+def sellar(semilla, n, empresas=None, excluir=()):
+    """n celdas nuevas de cada rama, de la mitad de prueba, barajadas en una hoja que no dice de qué rama son.
+
+    Con `empresas`, las dos ramas solo toman celdas de ese número de proveedores (la confirmación usa 2).
+    `excluir` son resultados ya abiertos: sus celdas no vuelven a entrar."""
     c = medir.conectar()
     destino = DATOS / "muestras" / f"vinculos-{semilla}"
     if destino.exists():
         sys.exit(f"{destino} ya existe: una muestra sellada no se rehace.")
     casos = {}
     poblacion = {}
+    vistas = sorted({x["clave"] for r in excluir for x in json.loads(Path(r).read_text(encoding="utf-8"))["casos"]})
+    cargar_filas(c, "vista", [("clave", "VARCHAR")], [[k] for k in vistas] or [["-"]])
     for rama in ("vinculada", "base"):
-        filtro = f" AND empresas <= {BASE_MAX_EMPRESAS}" if rama == "base" else ""
+        if empresas:
+            filtro = f" AND empresas = {int(empresas)}"
+        else:
+            filtro = f" AND empresas <= {BASE_MAX_EMPRESAS}" if rama == "base" else ""
+        filtro += " AND clave NOT IN (SELECT clave FROM vista)"
         poblacion[rama], = c.execute(f"SELECT count(*) FROM celda_nueva WHERE rama = '{rama}' AND prueba{filtro}").fetchone()
         for f in c.execute(f"""SELECT clave, rama, entidad, objeto, tema, strftime(periodo, '%m/%Y'), tope, n, total, empresas, detalle
                                FROM celda_nueva WHERE rama = '{rama}' AND prueba{filtro} ORDER BY md5(? || '|' || clave) LIMIT ?""",
@@ -287,7 +298,9 @@ def sellar(semilla, n):
     sello = {"spec": "SPEC-0005", "semilla": semilla, "n_por_rama": n, "casos": len(orden),
              "mitad": f"prueba: {PARTICION} >= '8'", "meses": f"{meses[0]} a {meses[-1]} ({len(meses)})",
              "poblacion_mitad_prueba": poblacion, "submuestra_base": f"{SUBMUESTRA_BASE} (x{FACTOR_BASE})",
-             "max_empresas_por_persona": MAX_EMPRESAS, "base_max_empresas": BASE_MAX_EMPRESAS,
+             "max_empresas_por_persona": MAX_EMPRESAS,
+             "empresas_por_celda": int(empresas) if empresas else f"base hasta {BASE_MAX_EMPRESAS}",
+             "excluidas_por_revisadas": len(vistas),
              "fraccionamiento_sha256": medir.huella_regla("fraccionamiento", medir.RAIZ / "reglas"),
              "vinculos_py_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
              "socio_parquet_sha256": hashlib.sha256(SOCIOS.read_bytes()).hexdigest(),
@@ -365,8 +378,9 @@ if __name__ == "__main__":
             grupos()
         elif a[:1] == ["celdas"] and a[1:] in ([], ["--reusar"]):
             celdas(reusar=a[1:] == ["--reusar"])
-        elif a[:1] == ["sellar"] and len(a) == 3:
-            sellar(a[1], int(a[2]))
+        elif a[:1] == ["sellar"] and len(a) >= 3:
+            op = dict(x[2:].split("=", 1) for x in a[3:] if x.startswith("--") and "=" in x)
+            sellar(a[1], int(a[2]), op.get("empresas"), [x for x in op.get("excluir", "").split(",") if x])
         elif a[:1] == ["abrir"] and len(a) == 2:
             abrir(a[1])
         else:

@@ -3,7 +3,7 @@
 Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos de `medir.py`):
 
   repartida.py alertas [carpeta]                cuenta las alertas de la candidata en todos los meses cargados
-  repartida.py sellar <semilla> <n> <n_control> [carpeta]
+  repartida.py sellar <semilla> <n> <n_control> [carpeta] [--solo=SERVICIOS]
                                                 n alertas y n_control celdas que solo quitan los filtros nuevos,
                                                 de la mitad de ajuste de `corrup-vinculos`, en una hoja ciega
   repartida.py abrir <carpeta de la muestra>    junta la revisión con la llave y aplica la regla de SPEC-0006
@@ -20,7 +20,8 @@ DATOS = medir.DATOS
 IDENT = "fraccionamiento-repartido"
 CANDIDATA = medir.RAIZ / "reglas"
 # La misma partición que SPEC-0005. Su mitad de prueba ya se revisó; aquí se mide solo en la de ajuste, nunca mirada.
-PARTICION = ("substr(md5('corrup-vinculos|' || entidad_ruc || '|' || 'BIENES' || '|' || tema || '|' || "
+# Con bienes solos (v1), `objeto` vale siempre 'BIENES': la partición es la misma que se usó en SPEC-0006.
+PARTICION = ("substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || "
              "strftime(periodo, '%m/%Y')), 1, 1)")
 MITAD = f"{PARTICION} < '8'"
 CAJAS = {1: "dato incorrecto", 2: "sin pregunta", 3: "explicación inocente", 4: "pregunta en pie"}
@@ -40,22 +41,27 @@ def celdas(c, carpeta, tabla, neutra=False):
             if sql.count(viejo) != 1:
                 sys.exit(f"No se pudo neutralizar {nombre}.")
             sql = sql.replace(viejo, medir.parametro_sql(nuevo))
+    # La v1 solo tiene bienes y no lleva `objeto` en la celda; la v2 sí.
+    con_objeto = "entidad_ruc, objeto, tema, periodo" in sql
+    clave, objeto = ("entidad_ruc, objeto, tema, periodo", "k.objeto") if con_objeto else ("entidad_ruc, tema, periodo", "'BIENES'")
     # La regla no guarda las descripciones; para la hoja se traen solo las de las órdenes de cada celda.
-    c.execute(f"CREATE OR REPLACE TABLE {tabla} AS " + sql[:sql.index(CORTE)] + """, o_con_texto AS (
+    c.execute(f"CREATE OR REPLACE TABLE {tabla} AS " + sql[:sql.index(CORTE)] + f""", o_con_texto AS (
           SELECT o.*, d.descripcion FROM o JOIN (
             SELECT entidad_ruc, proveedor_ruc, numero, min(descripcion) AS descripcion FROM orden
-            WHERE objeto = 'BIENES' AND (entidad_ruc, proveedor_ruc, numero) IN (
-              SELECT (entidad_ruc, proveedor_ruc, numero) FROM o SEMI JOIN celda USING (entidad_ruc, tema, periodo))
+            WHERE (entidad_ruc, proveedor_ruc, numero) IN (
+              SELECT (entidad_ruc, proveedor_ruc, numero) FROM o SEMI JOIN celda USING ({clave}))
             GROUP BY ALL) d USING (entidad_ruc, proveedor_ruc, numero)
         )
-        SELECT k.entidad_ruc, k.tema, k.periodo, k.entidad, k.tope, k.proveedores, k.n, k.s, m.ids,
-               list({'ruc': t.proveedor_ruc, 'numero': t.numero, 'emision': t.emision, 'monto': t.monto, 'descripcion': t.descripcion}
+        SELECT k.entidad_ruc, {objeto} AS objeto, k.tema, k.periodo, k.entidad, k.tope, k.proveedores, k.n, k.s, m.ids,
+               list({{'ruc': t.proveedor_ruc, 'numero': t.numero, 'emision': t.emision, 'monto': t.monto, 'descripcion': t.descripcion}}
                     ORDER BY t.proveedor_ruc, t.emision, t.numero) AS ordenes
-        FROM celda k JOIN miembros m USING (entidad_ruc, tema, periodo)
+        FROM celda k JOIN miembros m USING ({clave})
              JOIN o_con_texto t ON t.entidad_ruc = k.entidad_ruc AND t.tema = k.tema AND t.periodo = k.periodo
+                  {"AND t.objeto = k.objeto" if con_objeto else ""}
         GROUP BY ALL""")
     c.execute(f"""ALTER TABLE {tabla} ADD COLUMN clave VARCHAR;
-        UPDATE {tabla} SET clave = left(md5(concat_ws('|', entidad_ruc, tema, strftime(periodo, '%Y-%m'), array_to_string(ids, ','))), 10)""")
+        UPDATE {tabla} SET clave = left(md5(concat_ws('|', entidad_ruc, tema, strftime(periodo, '%Y-%m'), array_to_string(ids, ','))
+                                            || CASE WHEN objeto = 'SERVICIOS' THEN '|servicios' ELSE '' END), 10)""")
     return ficha
 
 
@@ -73,15 +79,19 @@ def alertas(carpeta=CANDIDATA):
     (n_alertas, ids), = c.execute(f"SELECT count(*), count(DISTINCT id) FROM {tabla}").fetchall()
     (n_celdas, ajuste, proveedores_2, soles), = c.execute(
         f"SELECT count(*), count(*) FILTER ({MITAD}), count(*) FILTER (proveedores = 2), sum(s)::BIGINT FROM repartida_celda").fetchall()
+    por_objeto = {o: [k, a] for o, k, a in c.execute(
+        f"SELECT objeto, count(*), count(*) FILTER ({MITAD}) FROM repartida_celda GROUP BY 1 ORDER BY 1").fetchall()}
     if n_celdas != n_alertas:
         sys.exit(f"{n_celdas} celdas y {n_alertas} alertas: la reconstrucción no coincide con la regla.")
     resumen = {"regla": IDENT, "version": ficha["version"], "alertas": n_alertas, "ids_distintos": ids,
-               "mitad_de_ajuste": ajuste, "con_2_proveedores": proveedores_2, "soles": soles}
+               "mitad_de_ajuste": ajuste, "con_2_proveedores": proveedores_2, "soles": soles,
+               "por_objeto_total_y_ajuste": por_objeto}
     print(json.dumps(resumen, ensure_ascii=False))
     return resumen
 
 
-def sellar(semilla, n, n_control, carpeta=CANDIDATA):
+def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None):
+    """Con `solo_objeto`, la candidata solo toma celdas de ese objeto (SPEC-0008 mide solo lo nuevo: servicios)."""
     destino = DATOS / "muestras" / f"{IDENT}-{semilla}"
     if destino.exists():
         sys.exit(f"{destino} ya existe: una muestra sellada no se rehace.")
@@ -94,9 +104,10 @@ def sellar(semilla, n, n_control, carpeta=CANDIDATA):
         WHERE NOT EXISTS (SELECT 1 FROM repartida_celda k WHERE k.entidad_ruc = x.entidad_ruc AND k.tema = x.tema AND k.periodo = x.periodo)""")
     casos, poblacion = {}, {}
     for rama, tabla, cuantos in (("candidata", "repartida_celda", n), ("control", "repartida_control", n_control)):
-        poblacion[rama], = c.execute(f"SELECT count(*) FROM {tabla} WHERE {MITAD}").fetchone()
-        for f in c.execute(f"""SELECT clave, entidad, tema, strftime(periodo, '%m/%Y'), tope, n, s, proveedores, ordenes
-                               FROM {tabla} WHERE {MITAD} ORDER BY md5(? || '|' || clave) LIMIT ?""", [semilla, cuantos]).fetchall():
+        filtro = f" AND objeto = '{solo_objeto}'" if solo_objeto and rama == "candidata" else ""
+        poblacion[rama], = c.execute(f"SELECT count(*) FROM {tabla} WHERE {MITAD}{filtro}").fetchone()
+        for f in c.execute(f"""SELECT clave, entidad, tema, strftime(periodo, '%m/%Y'), tope, n, s, proveedores, ordenes, objeto
+                               FROM {tabla} WHERE {MITAD}{filtro} ORDER BY md5(? || '|' || clave) LIMIT ?""", [semilla, cuantos]).fetchall():
             casos[f[0]] = (rama, *f[1:])
     orden = sorted(casos, key=lambda k: hashlib.md5(f"{semilla}|hoja|{k}".encode()).hexdigest())
     numero = {k: f"R{i + 1:03}" for i, k in enumerate(orden)}
@@ -105,9 +116,9 @@ def sellar(semilla, n, n_control, carpeta=CANDIDATA):
     hoja += [f"{k}. **{v}**" for k, v in CAJAS.items()]
     hoja += ["", "Criterio en docs/specs/SPEC-0006-compra-repartida.md (el de la confirmación de SPEC-0005). Sin nombres en la nota.", ""]
     for k in orden:
-        _, entidad, tema, mes, tope, cuantas, total, proveedores, ordenes = casos[k]
+        _, entidad, tema, mes, tope, cuantas, total, proveedores, ordenes, objeto = casos[k]
         letras = {r: chr(ord("A") + i) for i, r in enumerate(sorted({o["ruc"] for o in ordenes}))}
-        hoja += ["---", f"## {numero[k]}", f"Entidad: {entidad} · BIENES · {mes}",
+        hoja += ["---", f"## {numero[k]}", f"Entidad: {entidad} · {objeto} · {mes}",
                  f"{cuantas} órdenes de {proveedores} proveedores sobre «{tema.lower()}» suman S/ {total:,.2f}; el límite por "
                  f"contrato menor es S/ {tope:,.0f}.", ""]
         for o in ordenes[:16]:
@@ -120,10 +131,10 @@ def sellar(semilla, n, n_control, carpeta=CANDIDATA):
     (destino / "hoja.md").write_text("\n".join(hoja), encoding="utf-8")
     llave = {"casos": {numero[k]: {"clave": k, "rama": casos[k][0], "proveedores": casos[k][7]} for k in orden}}
     (destino / "llave.json").write_text(json.dumps(llave, indent=1, ensure_ascii=False), encoding="utf-8")
-    total, = c.execute("SELECT count(*) FROM repartida_celda").fetchone()
+    total, = c.execute("SELECT count(*) FROM repartida_celda" + (f" WHERE objeto = '{solo_objeto}'" if solo_objeto else "")).fetchone()
     meses = sorted(p.stem for p in (DATOS / "ordenes").glob("*.parquet"))
     sello = {"spec": "SPEC-0006", "regla": IDENT, "version": ficha["version"], "semilla": semilla,
-             "n": n, "n_control": n_control, "casos": len(orden), "mitad": f"ajuste: {MITAD}",
+             "n": n, "n_control": n_control, "solo_objeto": solo_objeto, "casos": len(orden), "mitad": f"ajuste: {MITAD}",
              "meses": f"{meses[0]} a {meses[-1]} ({len(meses)})", "alertas_totales": total,
              "poblacion_mitad_de_ajuste": poblacion, "regla_sha256": medir.huella_regla(IDENT, carpeta),
              "repartida_py_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -188,8 +199,10 @@ if __name__ == "__main__":
     try:
         if a[:1] == ["alertas"] and len(a) <= 2:
             alertas(a[1] if len(a) == 2 else CANDIDATA)
-        elif a[:1] == ["sellar"] and len(a) in (4, 5):
-            sellar(a[1], int(a[2]), int(a[3]), a[4] if len(a) == 5 else CANDIDATA)
+        elif a[:1] == ["sellar"] and 4 <= len(a) <= 6:
+            op = [x for x in a[4:] if x.startswith("--solo=")]
+            resto = [x for x in a[4:] if not x.startswith("--solo=")]
+            sellar(a[1], int(a[2]), int(a[3]), resto[0] if resto else CANDIDATA, op[0][7:] if op else None)
         elif a[:1] == ["abrir"] and len(a) == 2:
             abrir(a[1])
         else:

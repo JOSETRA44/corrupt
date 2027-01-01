@@ -59,7 +59,7 @@ else:
             rango = (f"strftime(emision, '%Y') = '{mes[:4]}'" if anual else
                      f"mes BETWEEN strftime({fin} - INTERVAL 1 MONTH, '%Y-%m') AND strftime({fin} + INTERVAL 1 MONTH, '%Y-%m') AND strftime(emision, '%Y-%m') = '{mes}'")
             numeros = f["detalle"].split("Órdenes: ")[-1].rstrip(".").replace("'", "''")
-            d = sql(f"""SELECT x FROM (SELECT DISTINCT emision, concat(strftime(emision, '%d/%m'), ' ', monto::INT, ' ', descripcion) AS x FROM orden WHERE {rango}
+            d = sql(f"""SELECT x FROM (SELECT DISTINCT emision, numero, concat(strftime(emision, '%d/%m'), ' ', monto::INT, ' ', descripcion) AS x FROM orden WHERE {rango}
                 AND entidad_ruc = '{f['entidad_id'][7:]}' AND proveedor_ruc = '{f['sujeto_id'][7:]}'
                 AND list_contains(string_split('{numeros}', ', '), numero)) ORDER BY emision, x""")
         print(f"{n}. {corto(f['entidad'], 45)} | {corto(f['detalle'], 75)}")

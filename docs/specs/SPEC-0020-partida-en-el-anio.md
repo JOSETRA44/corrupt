@@ -1,6 +1,6 @@
 # SPEC-0020: la misma compra partida a lo largo del año
 
-Estado: v1 medida y retirada; v2 sellada, **sin revisar** · 2027-01-01 · Origen: [SPEC-0018](SPEC-0018-casos-conocidos.md), casos de Monsefú y Arequipa
+Estado: **hecha; la v2 nace como experimental** · 2027-01-01 · Origen: [SPEC-0018](SPEC-0018-casos-conocidos.md), casos de Monsefú y Arequipa
 
 ## Problema
 Todas las reglas de fraccionamiento miran un mes o 30 días. Dos casos documentados partieron la compra en 40 días y en nueve meses, y ninguna regla los vio. La ley habla de la necesidad anual.
@@ -42,3 +42,12 @@ Está en [`docs/candidatas/fraccionamiento-anual-v2/`](../candidatas/fraccionami
 **Conteo antes de sellar:** 7 420 alertas distintas, por S/ 511 millones.
 
 **Protocolo de la v2, fijado antes de sellar.** El mismo criterio, la misma medida y la misma regla de decisión. Semilla `spec0020-anual-2`, 50 alertas, sin ninguna entidad del diseño ni de la primera muestra (77 entidades). Se añade una condición: también debe pasar si **todos los casos dudosos** se cuentan en contra. El [sello](../muestras/fraccionamiento-anual-v2-spec0020-anual-2.sello.json) se sube antes de revisar.
+
+## Resultado de la v2: nace
+El sello se subió en `75f4e45`, antes de revisar. Pregunta en pie en **45 de 50 (IC95 78–97 %)**. Con los dos casos dudosos en contra (refrigerios para actos distintos y catéteres de balón de distinto tipo), 43 de 50. Cumple las dos condiciones. [Cajas por caso](../muestras/fraccionamiento-anual-v2-spec0020-anual-2.resultado.json).
+
+Los 5 sin pregunta: 4 son nombres de clase («ferretería» tres veces y «materiales eléctricos») y 1 es el nombre de un proyecto, sin decir qué se compró. «Ferretería» se contó en contra para juzgar igual que en la v1.
+
+La lógica pasó a `reglas/` sin cambios. El peso es 3 y no 4: repetir una compra durante el año tiene más explicaciones normales que partirla en un mes.
+
+**Lo que esta medida no dice.** Revisó las dos muestras el mismo agente que diseñó la regla, y ve los nombres de las entidades. Falta que una persona repita 20 casos (SPEC-0007). No mide si hubo fraccionamiento.

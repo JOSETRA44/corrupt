@@ -4,7 +4,7 @@
 
 CLI y servidor MCP que descargan los datos abiertos de contrataciones del Perú, aplican las mismas reglas a todos y señalan **qué merece investigarse**, con la fuente de cada dato. Para periodistas, ciudadanos y autoridades.
 
-> Una alerta es una pregunta, no una acusación. Las reglas son **experimentales**: solo las cinco de fraccionamiento tienen 30 o más [casos revisados](docs/validacion.md), y falta que una persona los repita.
+> Una alerta es una pregunta, no una acusación. Las reglas son **experimentales**: solo las seis de fraccionamiento tienen 30 o más [casos revisados](docs/validacion.md), y falta que una persona los repita.
 
 ## Qué puedes preguntarle
 
@@ -116,6 +116,7 @@ No usa claves ni contraseñas.
 | `fraccionamiento-repartido` | ¿Se repartió una compra entre varios proveedores para que ninguna orden superara el tope? | 3 |
 | `fraccionamiento-repartido-corte-de-mes` | ¿Se repartió una compra entre varios proveedores y entre dos meses para no convocar un concurso? | 3 |
 | `fraccionamiento-corte-de-mes` | ¿Se dividió una compra entre el final de un mes y el comienzo del siguiente para no convocar un concurso? | 4 |
+| `fraccionamiento-anual` | ¿Por qué una necesidad que se repitió durante el año no se convocó en un solo procedimiento de selección? | 3 |
 | `fraccionamiento-persona` | ¿Se dividió un servicio de una misma persona para no convocar un procedimiento de selección? | 3 |
 | `monto-crece` | ¿Qué justificó que el costo final creciera tanto? | 4 |
 | `postor-unico` | ¿Por qué solo una empresa presentó oferta? | 3 |

@@ -96,6 +96,10 @@ Hasta aquí se medía si lo señalado se sostiene. [SPEC-0018](specs/SPEC-0018-c
 - `directa-inusual` v1 y v2: **36 de 50** las dos veces (IC95 58–83 %). No entra.
 - `sin-proceso-habitual`: **13 de 25** (IC95 33–70 %). No entra.
 
+## Muestras selladas, 2027-01-01: `fraccionamiento-anual`
+- v1, semilla `spec0020-anual-1`: **40 de 50 (IC95 66–90 %)**, tres discutibles. Se retiró.
+- v2, semilla `spec0020-anual-2`, en entidades no vistas: **45 de 50 (IC95 78–97 %)**; 43 con los dudosos en contra. Entra como experimental ([SPEC-0020](specs/SPEC-0020-partida-en-el-anio.md)).
+
 ## Conteo con el binario real de las versiones de SPEC-0021, 2027-01-01
 Con el binario de Linux del CI de la adopción (ejecución `53197017499`, commit `33bfe1d`, SHA-256 `092f3dc4…`), sobre las mismas 10 893 300 órdenes. `corrup analizar` tardó 455 s con `CORRUP_MEMORIA=500MB`, un hilo y `CORRUP_TEMPORAL=8GB`. `scripts/comparar_binario.py` comparó alerta por alerta las tres reglas que cambiaron:
 

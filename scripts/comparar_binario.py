@@ -20,7 +20,7 @@ import medir  # noqa: E402
 
 duckdb = medir.duckdb
 POR_DEFECTO = ("fraccionamiento", "fraccionamiento-repartido", "fraccionamiento-corte-de-mes", "fraccionamiento-persona",
-               "fraccionamiento-repartido-corte-de-mes")
+               "fraccionamiento-repartido-corte-de-mes", "fraccionamiento-anual")
 
 
 def base_desde_parquet(destino):

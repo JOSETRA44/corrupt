@@ -33,6 +33,13 @@ En la duda, no está en pie. Solo se miran los datos abiertos, no la resolución
 
 **Decisión:** la regla entra si la pregunta está en pie en el 80 % o más. Si no, queda como candidata y se publica el resultado.
 
+### Resultado de la primera muestra
+- `directa-inusual` v1: en pie en **36 de 50** (72 %, IC95 58–83 %). No pasa.
+- `sin-proceso-habitual`: en pie en **13 de 25** (52 %, IC95 34–70 %). No pasa y queda en [candidatas](../candidatas/sin-proceso-habitual/). Detecta su caso de diseño, el seguro médico del Congreso, pero la mitad de lo demás son temas sin objeto.
+
+### Segunda medida, fijada antes de revisar
+La v2 de `directa-inusual` quita lo que explicaba 7 de los 14 fallos: supervisiones, emergencias escritas de otro modo, compras excepcionales y las que ordena una ley. Se mide con 50 alertas nuevas (semilla `spec0017-directa-2`), sin las vistas al diseñar ni las 50 de la v1. Mismo criterio y misma decisión. Es el último intento de esta spec: si no pasa, queda como candidata.
+
 ## Criterios de aceptación
 - [ ] CA-1. Las muestras se sellan en un commit anterior a su revisión.
 - [ ] CA-2. `scripts/casos.py` dice por cada caso si se detecta, se escapa o no es visible.

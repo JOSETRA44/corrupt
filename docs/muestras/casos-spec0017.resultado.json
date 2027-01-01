@@ -1,0 +1,393 @@
+{
+ "spec": "SPEC-0017",
+ "revisor": "agente, solo con datos abiertos",
+ "fecha": "2027-01-01",
+ "directa-inusual": {
+  "en_pie": 36,
+  "de": 50,
+  "decisiones": [
+   {
+    "n": 1,
+    "ocid": "ocds-dgv273-seacev3-985765",
+    "en_pie": true
+   },
+   {
+    "n": 2,
+    "ocid": "ocds-dgv273-seacev3-1058447",
+    "en_pie": true
+   },
+   {
+    "n": 3,
+    "ocid": "ocds-dgv273-seacev3-1270265",
+    "en_pie": false,
+    "por_que_no": "emergencia en el texto"
+   },
+   {
+    "n": 4,
+    "ocid": "ocds-dgv273-seacev3-1010483",
+    "en_pie": false,
+    "por_que_no": "proveedor ligado al fondo de bienestar de la propia policía: en duda"
+   },
+   {
+    "n": 5,
+    "ocid": "ocds-dgv273-seacev3-1229428",
+    "en_pie": true
+   },
+   {
+    "n": 6,
+    "ocid": "ocds-dgv273-seacev3-1188863",
+    "en_pie": true
+   },
+   {
+    "n": 7,
+    "ocid": "ocds-dgv273-seacev3-1158593",
+    "en_pie": true
+   },
+   {
+    "n": 8,
+    "ocid": "ocds-dgv273-seacev3-1036146",
+    "en_pie": true
+   },
+   {
+    "n": 9,
+    "ocid": "ocds-dgv273-seacev3-1184647",
+    "en_pie": true
+   },
+   {
+    "n": 10,
+    "ocid": "ocds-dgv273-seacev3-1179098",
+    "en_pie": true
+   },
+   {
+    "n": 11,
+    "ocid": "ocds-dgv273-seacev3-1114602",
+    "en_pie": true
+   },
+   {
+    "n": 12,
+    "ocid": "ocds-dgv273-seacev3-1123900",
+    "en_pie": true
+   },
+   {
+    "n": 13,
+    "ocid": "ocds-dgv273-seacev3-1264409",
+    "en_pie": false,
+    "por_que_no": "segunda vuelta electoral, calendario forzado: en duda"
+   },
+   {
+    "n": 14,
+    "ocid": "ocds-dgv273-seacev3-1195522",
+    "en_pie": true
+   },
+   {
+    "n": 15,
+    "ocid": "ocds-dgv273-seacev3-1159152",
+    "en_pie": true
+   },
+   {
+    "n": 16,
+    "ocid": "ocds-dgv273-seacev3-1136418",
+    "en_pie": true
+   },
+   {
+    "n": 17,
+    "ocid": "ocds-dgv273-seacev3-1018898",
+    "en_pie": true
+   },
+   {
+    "n": 18,
+    "ocid": "ocds-dgv273-seacev3-1140751",
+    "en_pie": true
+   },
+   {
+    "n": 19,
+    "ocid": "ocds-dgv273-seacev3-1189117",
+    "en_pie": false,
+    "por_que_no": "alquiler temporal y excepcional: en duda"
+   },
+   {
+    "n": 20,
+    "ocid": "ocds-dgv273-seacev3-1268084",
+    "en_pie": true
+   },
+   {
+    "n": 21,
+    "ocid": "ocds-dgv273-seacev3-1169026",
+    "en_pie": true
+   },
+   {
+    "n": 22,
+    "ocid": "ocds-dgv273-seacev3-1157309",
+    "en_pie": true
+   },
+   {
+    "n": 23,
+    "ocid": "ocds-dgv273-seacev3-1263151",
+    "en_pie": false,
+    "por_que_no": "la ley de presupuesto lo ordena"
+   },
+   {
+    "n": 24,
+    "ocid": "ocds-dgv273-seacev3-1185283",
+    "en_pie": false,
+    "por_que_no": "posible continuidad de una concesión terminada: en duda"
+   },
+   {
+    "n": 25,
+    "ocid": "ocds-dgv273-seacev3-1114470",
+    "en_pie": true
+   },
+   {
+    "n": 26,
+    "ocid": "ocds-dgv273-seacev3-1019228",
+    "en_pie": false,
+    "por_que_no": "supervisión de obra"
+   },
+   {
+    "n": 27,
+    "ocid": "ocds-dgv273-seacev3-1076548",
+    "en_pie": true
+   },
+   {
+    "n": 28,
+    "ocid": "ocds-dgv273-seacev3-1171258",
+    "en_pie": true
+   },
+   {
+    "n": 29,
+    "ocid": "ocds-dgv273-seacev3-1241675",
+    "en_pie": false,
+    "por_que_no": "compra a productores agrarios, posible régimen especial: en duda"
+   },
+   {
+    "n": 30,
+    "ocid": "ocds-dgv273-seacev3-1196403",
+    "en_pie": false,
+    "por_que_no": "posible continuidad de una concesión terminada: en duda"
+   },
+   {
+    "n": 31,
+    "ocid": "ocds-dgv273-seacev3-1254037",
+    "en_pie": true
+   },
+   {
+    "n": 32,
+    "ocid": "ocds-dgv273-seacev3-1199809",
+    "en_pie": true
+   },
+   {
+    "n": 33,
+    "ocid": "ocds-dgv273-seacev3-1028072",
+    "en_pie": true
+   },
+   {
+    "n": 34,
+    "ocid": "ocds-dgv273-seacev3-1186315",
+    "en_pie": true
+   },
+   {
+    "n": 35,
+    "ocid": "ocds-dgv273-seacev3-1186809",
+    "en_pie": true
+   },
+   {
+    "n": 36,
+    "ocid": "ocds-dgv273-seacev3-1226169",
+    "en_pie": true
+   },
+   {
+    "n": 37,
+    "ocid": "ocds-dgv273-seacev3-1159209",
+    "en_pie": true
+   },
+   {
+    "n": 38,
+    "ocid": "ocds-dgv273-seacev3-1144653",
+    "en_pie": false,
+    "por_que_no": "mantenimiento atado al equipo: en duda"
+   },
+   {
+    "n": 39,
+    "ocid": "ocds-dgv273-seacev3-1170483",
+    "en_pie": true
+   },
+   {
+    "n": 40,
+    "ocid": "ocds-dgv273-seacev3-1109454",
+    "en_pie": true
+   },
+   {
+    "n": 41,
+    "ocid": "ocds-dgv273-seacev3-987395",
+    "en_pie": true
+   },
+   {
+    "n": 42,
+    "ocid": "ocds-dgv273-seacev3-1126234",
+    "en_pie": false,
+    "por_que_no": "supervisión de obra"
+   },
+   {
+    "n": 43,
+    "ocid": "ocds-dgv273-seacev3-1243671",
+    "en_pie": true
+   },
+   {
+    "n": 44,
+    "ocid": "ocds-dgv273-seacev3-985790",
+    "en_pie": true
+   },
+   {
+    "n": 45,
+    "ocid": "ocds-dgv273-seacev3-1178294",
+    "en_pie": true
+   },
+   {
+    "n": 46,
+    "ocid": "ocds-dgv273-seacev3-1252419",
+    "en_pie": false,
+    "por_que_no": "supervisión de un contrato complementario"
+   },
+   {
+    "n": 47,
+    "ocid": "ocds-dgv273-seacev3-1098258",
+    "en_pie": true
+   },
+   {
+    "n": 48,
+    "ocid": "ocds-dgv273-seacev3-1243554",
+    "en_pie": true
+   },
+   {
+    "n": 49,
+    "ocid": "ocds-dgv273-seacev3-1209039",
+    "en_pie": false,
+    "por_que_no": "emergencia vial"
+   },
+   {
+    "n": 50,
+    "ocid": "ocds-dgv273-seacev3-1139157",
+    "en_pie": false,
+    "por_que_no": "insumo atado a la marca del equipo"
+   }
+  ]
+ },
+ "sin-proceso-habitual": {
+  "en_pie": 13,
+  "de": 25,
+  "decisiones": [
+   {
+    "n": 1,
+    "en_pie": false,
+    "por_que_no": "mantenimiento posiblemente atado a la marca"
+   },
+   {
+    "n": 2,
+    "en_pie": true
+   },
+   {
+    "n": 3,
+    "en_pie": false,
+    "por_que_no": "tema genérico de salud"
+   },
+   {
+    "n": 4,
+    "en_pie": false,
+    "por_que_no": "tema ilegible"
+   },
+   {
+    "n": 5,
+    "en_pie": true
+   },
+   {
+    "n": 6,
+    "en_pie": false,
+    "por_que_no": "tema ilegible"
+   },
+   {
+    "n": 7,
+    "en_pie": false,
+    "por_que_no": "tema genérico de salud"
+   },
+   {
+    "n": 8,
+    "en_pie": false,
+    "por_que_no": "no dice qué se compró"
+   },
+   {
+    "n": 9,
+    "en_pie": false,
+    "por_que_no": "tema genérico de salud"
+   },
+   {
+    "n": 10,
+    "en_pie": false,
+    "por_que_no": "no dice de qué"
+   },
+   {
+    "n": 11,
+    "en_pie": true
+   },
+   {
+    "n": 12,
+    "en_pie": true
+   },
+   {
+    "n": 13,
+    "en_pie": false,
+    "por_que_no": "aporte de salud regulado"
+   },
+   {
+    "n": 14,
+    "en_pie": true
+   },
+   {
+    "n": 15,
+    "en_pie": true
+   },
+   {
+    "n": 16,
+    "en_pie": true
+   },
+   {
+    "n": 17,
+    "en_pie": false,
+    "por_que_no": "tema genérico de salud"
+   },
+   {
+    "n": 18,
+    "en_pie": false,
+    "por_que_no": "posible proveedor único local"
+   },
+   {
+    "n": 19,
+    "en_pie": false,
+    "por_que_no": "tema genérico de salud"
+   },
+   {
+    "n": 20,
+    "en_pie": true
+   },
+   {
+    "n": 21,
+    "en_pie": true
+   },
+   {
+    "n": 22,
+    "en_pie": true
+   },
+   {
+    "n": 23,
+    "en_pie": true
+   },
+   {
+    "n": 24,
+    "en_pie": true
+   },
+   {
+    "n": 25,
+    "en_pie": true
+   }
+  ]
+ }
+}

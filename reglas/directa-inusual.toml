@@ -1,5 +1,5 @@
 id = "directa-inusual"
-version = 1
+version = 2
 titulo = "Compra directa de algo que otras entidades compran con concurso"
 pregunta = "¿Qué justificó comprar sin concurso lo que otras entidades casi siempre compran con concurso?"
 madurez = "experimental"
@@ -23,12 +23,12 @@ limites = [
   "El dato abierto no dice qué supuesto legal se invocó: está en la resolución.",
   "Compara por el código de catálogo del bien o servicio (CUBSO). Si la entidad eligió mal el código, la comparación falla.",
   "No ve lo que compran pocas entidades ni las compras de menos de un millón de soles.",
-  "No señala las compras cuyo texto ya declara una emergencia, un saldo de obra o una marca: tienen una explicación a la vista, que puede no ser cierta.",
+  "No señala las compras cuyo texto ya declara una emergencia, un saldo de obra, una supervisión, una ley que la ordena o una marca: tienen una explicación a la vista, que puede no ser cierta.",
   "Solo mira bienes y servicios. Las obras directas suelen ser emergencias por lluvias o saldos de obra, que tienen su propio supuesto legal.",
 ]
 [parametros]
 monto_minimo = 1000000
 minimo_entidades = 10
 cuota = 0.8
-excluye = "SALDO|SUPERVISION DE LA OBRA|FENOMENO|FEN 20|SITUACION DE EMERGENCIA|DECLARATORIA DE EMERGENCIA|POR EMERGENCIA|DECRETO SUPREMO|DESASTRE|INTERVENCION INMEDIATA|AYUDA HUMANITARIA|DESCOLMATA|MARCA |HUMANITARI"
+excluye = "SALDO|SUPERVISI|DE EMERGENCIA |EMERGENCIA VIAL|EXCEPCIONAL|LEY N|FENOMENO|FEN 20|SITUACION DE EMERGENCIA|POR EMERGENCIA|DECRETO SUPREMO|DESASTRE|INTERVENCION INMEDIATA|AYUDA HUMANITARIA|DESCOLMATA|MARCA |HUMANITARI"
 metodos = "^(Licitación|Concurso|Subasta|Adjudicación Simplificada)"

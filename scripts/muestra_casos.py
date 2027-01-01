@@ -1,4 +1,4 @@
-"""SPEC-0017: fija las muestras de las dos reglas nuevas y las muestra para revisar. No publica nombres.
+"""SPEC-0017: fija la muestra de `directa-inusual` v2 y la muestra para revisar (la de la v1, en el commit 2b73edb). No publica nombres.
 Uso: python -I -X utf8 scripts/muestra_casos.py sellar|ver"""
 import hashlib, json, sys
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ejecutar_regla import RAIZ, consulta, sql
 
-SELLO = RAIZ / "docs/muestras/casos-spec0017.sello.json"
+SELLO = RAIZ / "docs/muestras/casos-spec0017-v2.sello.json"
 
 
 def huella(ident):
@@ -15,25 +15,17 @@ def huella(ident):
 
 def directa(vistas):
     filtro = " AND ".join(f"ocid NOT IN ({', '.join(repr(o) for o in v)})" for v in vistas if v)
-    return [f["ocid"] for f in sql(f"SELECT ocid FROM ({consulta('directa-inusual')}) WHERE {filtro} ORDER BY md5('spec0017-directa-1' || ocid) LIMIT 50")]
-
-
-def habitual():
-    return sql(f"SELECT entidad, sujeto, detalle, monto FROM ({consulta('sin-proceso-habitual')}) WHERE monto < 1000000 "
-               "ORDER BY md5(concat('spec0017-habitual-1', entidad_id, sujeto_id, detalle))")
+    return [f["ocid"] for f in sql(f"SELECT ocid FROM ({consulta('directa-inusual')}) WHERE {filtro} ORDER BY md5('spec0017-directa-2' || ocid) LIMIT 50")]
 
 
 if sys.argv[1] == "sellar":
     vistas = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
-    d, h = directa([vistas]), habitual()
+    d = directa([vistas])
     SELLO.write_text(json.dumps({
-        "spec": "SPEC-0017", "reglas": {i: huella(i) for i in ("directa-inusual", "sin-proceso-habitual")},
-        "directa-inusual": {"semilla": "spec0017-directa-1", "excluidas_por_vistas": len(vistas), "casos": d},
-        # Estas alertas son de órdenes, sin OCID: se sella la huella de la lista, no los nombres.
-        "sin-proceso-habitual": {"semilla": "spec0017-habitual-1", "casos": len(h),
-                                 "huella": hashlib.sha256(json.dumps(h, ensure_ascii=False, sort_keys=True).encode()).hexdigest()},
+        "spec": "SPEC-0017", "reglas": {i: huella(i) for i in ("directa-inusual",)},
+        "directa-inusual": {"semilla": "spec0017-directa-2", "excluidas_por_vistas": len(vistas), "casos": d},
     }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    print(len(d), len(h))
+    print(len(d))
 else:
     s = json.loads(SELLO.read_text(encoding="utf-8"))
     assert all(huella(i) == v for i, v in s["reglas"].items()), "las reglas cambiaron después del sello"
@@ -45,7 +37,3 @@ else:
     for n, o in enumerate(ocids, 1):
         f = filas[o]
         print(f"D{n} {o[-9:]} S/{f['m']} | {limpio(f['entidad'], 45)} | {limpio(f['descripcion'], 260)} | IT: {limpio(f['items'], 90)} | {limpio(f['sujeto'], 40)}")
-    h = habitual()
-    assert hashlib.sha256(json.dumps(h, ensure_ascii=False, sort_keys=True).encode()).hexdigest() == s["sin-proceso-habitual"]["huella"]
-    for n, f in enumerate(h, 1):
-        print(f"H{n} {limpio(f['entidad'], 60)} | {limpio(f['sujeto'], 45)} | {limpio(f['detalle'], 230)}")

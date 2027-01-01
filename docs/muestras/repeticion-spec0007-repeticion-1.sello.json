@@ -1,0 +1,21 @@
+{
+ "spec": "SPEC-0007",
+ "semilla": "spec0007-repeticion-1",
+ "n_por_regla": 20,
+ "casos": 40,
+ "origen": {
+  "fraccionamiento": {
+   "muestra": "fraccionamiento-spec0002-fraccionamiento-1",
+   "sello_sha256": "da5e706029e2a436d2fca1e69baca5d3e125c03d4a9753e4f9b6a96cbebc32ea"
+  },
+  "fraccionamiento-repartido": {
+   "muestra": "fraccionamiento-repartido-spec0006-repartida-1",
+   "sello_sha256": "0c1b45c9eb1032e2010255f323c9ead37b48fc97e943c7827c387c525bb44806"
+  }
+ },
+ "minimo_acuerdo": 0.85,
+ "repetir_py_sha256": "9cafe7629630242e9d3d23a29b15245b793b786be64ef9e02ccd86afd47298f1",
+ "sha256_hoja": "11c5cbea062aa6d1af5e218623063db97473ba2175798eccc25ce0c40b506f79",
+ "sha256_llave": "0eecf5ae0cba7696a6f2c28db7ff1b3cceaede1d0455d8f193457ef5b581fb8f",
+ "sellado": "2027-01-01T06:28:13+00:00"
+}

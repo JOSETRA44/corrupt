@@ -1,0 +1,146 @@
+"""SPEC-0007: repetición humana de casos ya revisados por el agente, para medir el acuerdo. Sin red y sin el binario.
+
+Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos de `medir.py`):
+
+  repetir.py preparar <semilla> [n]   n casos (20 por defecto) de cada muestra revisada de REGLAS, en una hoja nueva,
+                                      barajados y sin las cajas ni las notas del agente
+  repetir.py abrir <carpeta>          junta la revisión de la persona con la llave: acuerdo, kappa y precisión
+
+La hoja reutiliza el texto de cada caso tal como lo vio el agente (la hoja sellada original, que no sale del equipo)
+y lleva nombres de entidades: no se publica. Se publican el sello y el resultado sin nombres.
+"""
+import csv, datetime, hashlib, json, re, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import medir  # noqa: E402
+
+DATOS = medir.DATOS
+PUBLICADAS = medir.RAIZ / "docs" / "muestras"
+# Regla, muestra sellada, qué casos entran, letra de la parte y criterio que la persona debe aplicar.
+REGLAS = [
+    ("fraccionamiento", "fraccionamiento-spec0002-fraccionamiento-1", lambda c: "v2" in c.get("versiones", []), "A",
+     "docs/specs/SPEC-0002-validar-reglas.md, fase 1 (Protocolo, cajas)"),
+    ("fraccionamiento-repartido", "fraccionamiento-repartido-spec0006-repartida-1", lambda c: c.get("rama") == "candidata", "B",
+     "docs/specs/SPEC-0005-vinculos.md, Confirmación (criterio de «misma necesidad», reglas 1 a 8)"),
+]
+CAJAS = {1: "dato incorrecto", 2: "regla mal aplicada o sin pregunta", 3: "explicación inocente visible", 4: "pregunta en pie"}
+# Regla de SPEC-0007, fijada antes de que nadie revise: la medida del agente se da por repetida si la persona
+# coincide en «pregunta en pie o no» en al menos 17 de 20 casos (85 %).
+MINIMO_ACUERDO = 0.85
+
+
+def bloques(hoja):
+    """Cada caso de una hoja sellada, por su número: desde «## X001» hasta la siguiente línea «---»."""
+    partes, actual, nombre = {}, [], None
+    for linea in hoja.splitlines():
+        m = re.fullmatch(r"## ([A-Z]\d{3})", linea.strip())
+        if m:
+            if nombre:
+                partes[nombre] = actual
+            nombre, actual = m.group(1), []
+        elif linea.strip() == "---":
+            if nombre:
+                partes[nombre], nombre, actual = actual, None, []
+        elif nombre:
+            actual.append(linea)
+    if nombre:
+        partes[nombre] = actual
+    return partes
+
+
+def preparar(semilla, n=20):
+    destino = DATOS / "muestras" / f"repeticion-{semilla}"
+    if destino.exists():
+        sys.exit(f"{destino} ya existe: una hoja sellada no se rehace.")
+    hoja = [f"# Repetición humana, semilla «{semilla}»", "",
+            "Casos que ya revisó un agente. No se muestra lo que decidió. Lee cada caso y anota en `revision.csv`",
+            "(caso,caja,nota) una caja por caso, con el criterio que indica cada parte. La nota no lleva nombres.", ""]
+    hoja += [f"{k}. **{v}**" for k, v in CAJAS.items()]
+    llave, origen = {}, {}
+    for regla, muestra, entra, letra, criterio in REGLAS:
+        resultado = json.loads((PUBLICADAS / f"{muestra}.resultado.json").read_text(encoding="utf-8"))
+        texto = bloques((DATOS / "muestras" / muestra / "hoja.md").read_text(encoding="utf-8"))
+        casos = sorted((c for c in resultado["casos"] if entra(c)),
+                       key=lambda c: hashlib.md5(f"{semilla}|{regla}|{c['clave']}".encode()).hexdigest())[:n]
+        if len(casos) < n:
+            sys.exit(f"{muestra}: solo hay {len(casos)} casos.")
+        hoja += ["", f"# Parte {letra}: `{regla}`", "", f"Criterio: {criterio}.", ""]
+        for i, c in enumerate(casos, 1):
+            numero = f"{letra}{i:02}"
+            if c["caso"] not in texto:
+                sys.exit(f"{muestra}: la hoja sellada no tiene el caso {c['caso']}.")
+            hoja += ["---", f"## {numero}", *texto[c["caso"]], ""]
+            llave[numero] = {"regla": regla, "muestra": muestra, "caso": c["caso"], "clave": c["clave"], "caja_agente": c["caja"]}
+        origen[regla] = {"muestra": muestra, "sello_sha256": hashlib.sha256((PUBLICADAS / f"{muestra}.sello.json").read_bytes()).hexdigest()}
+    destino.mkdir(parents=True)
+    (destino / "hoja.md").write_text("\n".join(hoja) + "\n", encoding="utf-8")
+    (destino / "llave.json").write_text(json.dumps({"casos": llave}, indent=1, ensure_ascii=False), encoding="utf-8")
+    with open(destino / "revision.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["caso", "caja", "nota"])
+        w.writerows([k, "", ""] for k in llave)
+    sello = {"spec": "SPEC-0007", "semilla": semilla, "n_por_regla": n, "casos": len(llave), "origen": origen,
+             "minimo_acuerdo": MINIMO_ACUERDO,
+             "repetir_py_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+             "sha256_hoja": hashlib.sha256((destino / "hoja.md").read_bytes()).hexdigest(),
+             "sha256_llave": hashlib.sha256((destino / "llave.json").read_bytes()).hexdigest(),
+             "sellado": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+    (destino / "sello.json").write_text(json.dumps(sello, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps(sello, indent=1, ensure_ascii=False))
+    print(f"\nHoja para la persona: {destino / 'hoja.md'}; plantilla: {destino / 'revision.csv'}. No abras llave.json.")
+
+
+def kappa(pares):
+    """Kappa de Cohen para dos juicios binarios (pregunta en pie o no)."""
+    n = len(pares)
+    po = sum(a == b for a, b in pares) / n
+    pa, pb = sum(a for a, _ in pares) / n, sum(b for _, b in pares) / n
+    pe = pa * pb + (1 - pa) * (1 - pb)
+    return 1.0 if pe == 1 else (po - pe) / (1 - pe)
+
+
+def abrir(carpeta):
+    carpeta = Path(carpeta)
+    sello = json.loads((carpeta / "sello.json").read_text(encoding="utf-8"))
+    if hashlib.sha256((carpeta / "llave.json").read_bytes()).hexdigest() != sello["sha256_llave"]:
+        sys.exit("La llave no coincide con el sello: la repetición no vale.")
+    llave = json.loads((carpeta / "llave.json").read_text(encoding="utf-8"))["casos"]
+    with open(carpeta / "revision.csv", encoding="utf-8", newline="") as f:
+        revision = {r["caso"].strip(): r for r in csv.DictReader(f)}
+    faltan = [c for c in llave if not (revision.get(c, {}).get("caja") or "").strip()]
+    if faltan or set(revision) != set(llave) or any(int(r["caja"]) not in CAJAS for r in revision.values()):
+        sys.exit(f"Faltan casos o hay cajas no válidas: {', '.join(faltan) or 'revisa revision.csv'}")
+    resultado = {"sello": sello, "reglas": {}, "desacuerdos": []}
+    for regla in dict.fromkeys(d["regla"] for d in llave.values()):
+        casos = [(c, d) for c, d in llave.items() if d["regla"] == regla]
+        pares = [(int(revision[c]["caja"]) == 4, d["caja_agente"] == 4) for c, d in casos]
+        n, acuerdo = len(pares), sum(a == b for a, b in pares)
+        persona, agente = sum(a for a, _ in pares), sum(b for _, b in pares)
+        resultado["reglas"][regla] = {
+            "n": n, "acuerdo": [acuerdo, n, *[round(x, 3) for x in medir.clopper_pearson(acuerdo, n)]],
+            "kappa": round(kappa(pares), 3),
+            "pregunta_en_pie_persona": [persona, n, *[round(x, 3) for x in medir.clopper_pearson(persona, n)]],
+            "pregunta_en_pie_agente": [agente, n],
+            "veredicto": "repetida" if acuerdo / n >= MINIMO_ACUERDO else "en duda"}
+        resultado["desacuerdos"] += [{"caso": c, "regla": regla, "muestra_caso": d["caso"], "clave": d["clave"],
+                                      "caja_persona": int(revision[c]["caja"]), "caja_agente": d["caja_agente"],
+                                      "nota": revision[c]["nota"].strip()}
+                                     for c, d in casos if (int(revision[c]["caja"]) == 4) != (d["caja_agente"] == 4)]
+    (carpeta / "resultado.json").write_text(json.dumps(resultado, indent=1, ensure_ascii=False), encoding="utf-8")
+    for regla, r in resultado["reglas"].items():
+        k, n, lo, hi = r["acuerdo"]
+        p, _, plo, phi = r["pregunta_en_pie_persona"]
+        print(f"{regla}: acuerdo {k}/{n} (IC95 {lo:.0%}–{hi:.0%}), kappa {r['kappa']}; pregunta en pie según la persona "
+              f"{p}/{n} (IC95 {plo:.0%}–{phi:.0%}), según el agente {r['pregunta_en_pie_agente'][0]}/{n}: {r['veredicto']}")
+    print(f"\nResultado sin nombres: {carpeta / 'resultado.json'}")
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["preparar"] and len(a) in (2, 3):
+        preparar(a[1], int(a[2]) if len(a) == 3 else 20)
+    elif a[:1] == ["abrir"] and len(a) == 2:
+        abrir(a[1])
+    else:
+        sys.exit(__doc__)

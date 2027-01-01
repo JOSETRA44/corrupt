@@ -1,0 +1,50 @@
+# SPEC-0007: que una persona repita 20 casos por regla
+
+Estado: **lista para ejecutar** · 2027-01-01 · La hoja está preparada y sellada; falta que una persona la revise
+
+## Problema
+Todas las medidas de precisión del proyecto las hizo un agente:
+- `fraccionamiento` v2: 38 de 40;
+- `fraccionamiento-repartido` v1: 42 de 50;
+- las muestras de SPEC-0005.
+
+Cada una dice lo mismo: «falta que una persona repita al menos 20 casos». Sin esa repetición no se sabe si el criterio del agente coincide con el de una persona, y ninguna regla puede pasar a `validada` (Constitución II.4). Preparar la repetición no necesita a nadie; revisarla sí necesita a una persona.
+
+## Qué se hace
+`scripts/repetir.py preparar` toma, de cada regla medida, 20 casos al azar de su muestra sellada:
+- de `fraccionamiento`, los de la muestra de la v2;
+- de `fraccionamiento-repartido`, los de la rama candidata.
+
+Los orden por `md5(semilla|regla|clave)` y los pone en una hoja nueva, en dos partes, cada una con su criterio. **La hoja no muestra lo que decidió el agente**, ni su caja ni su nota. El texto de cada caso es el mismo que vio el agente.
+
+## Protocolo, fijado antes de que nadie revise
+- **Semilla:** `spec0007-repeticion-1`. 40 casos: A01–A20 (`fraccionamiento`) y B01–B20 (`fraccionamiento-repartido`).
+- **Sello:** [`repeticion-spec0007-repeticion-1.sello.json`](../muestras/repeticion-spec0007-repeticion-1.sello.json), con las huellas de la hoja, la llave, el script y los sellos de origen.
+- **Revisión:** la persona anota en `revision.csv` una caja por caso:
+  1. dato incorrecto;
+  2. regla mal aplicada o sin pregunta;
+  3. explicación inocente visible;
+  4. pregunta en pie.
+
+  Usa el criterio de la parte: [SPEC-0002, fase 1](SPEC-0002-validar-reglas.md#fase-1) para la A y la [confirmación de SPEC-0005](SPEC-0005-vinculos.md#confirmacion) para la B. No abre `llave.json` hasta terminar.
+- **Medidas, por regla:**
+  - acuerdo en «pregunta en pie o no» entre persona y agente, con su IC95 exacto;
+  - kappa de Cohen;
+  - pregunta en pie según la persona, con su IC95.
+- **Regla de decisión:** la medida del agente se da por **repetida** para una regla si la persona coincide en al menos **17 de 20** casos (85 %). Si no, queda **en duda**. En ese caso [validación](../validacion.md) lo dice junto a la cifra, y los desacuerdos se listan por clave, sin nombres.
+
+## Cómo ejecutarla (unos 40 minutos)
+1. En el equipo donde están las muestras (`CORRUP_MEDIR`; aquí, `~/corrup-datos/medir`), abrir `muestras/repeticion-spec0007-repeticion-1/hoja.md`. Lleva nombres de entidades: no se publica.
+2. Llenar `revision.csv` en esa misma carpeta (ya trae los 40 casos y las columnas).
+3. Ejecutar `python -I -X utf8 scripts/repetir.py abrir <carpeta>`. Comprueba la llave contra el sello y escribe `resultado.json`, sin nombres, para publicar.
+
+En otro equipo, la hoja se regenera igual con `repetir.py preparar spec0007-repeticion-1 20` si están las dos hojas selladas de origen. Solo están en este equipo: no se publican, porque llevan nombres.
+
+## Criterios de aceptación
+- [x] CA-1. `repetir.py preparar` genera la hoja sin la decisión del agente, con el texto original de cada caso, y la sella.
+- [x] CA-2. `scripts/pruebas/probar_repetir.py`, sin red y en CI, comprueba CA-1, que la revisión incompleta no se abre, y que el acuerdo, el kappa, el umbral de 17 de 20 y la lista de desacuerdos son correctos.
+- [ ] CA-3. Una persona revisa los 40 casos, y el resultado se publica con el veredicto por regla. **Depende de una persona; el agente no puede hacerlo.**
+
+## Fuera de alcance
+- Que el agente rellene la hoja: sería medirse a sí mismo.
+- Las muestras de SPEC-0005: su regla no nació.

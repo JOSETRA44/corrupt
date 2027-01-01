@@ -3,7 +3,7 @@
 Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos de `medir.py`):
 
   repartida.py alertas [carpeta]                cuenta las alertas de la candidata en todos los meses cargados
-  repartida.py sellar <semilla> <n> <n_control> [carpeta] [--solo=SERVICIOS]
+  repartida.py sellar <semilla> <n> <n_control> [carpeta] [--solo=SERVICIOS] [--tema=MANTENIMIENTO]
                                                 n alertas y n_control celdas que solo quitan los filtros nuevos,
                                                 de la mitad de ajuste de `corrup-vinculos`, en una hoja ciega
   repartida.py abrir <carpeta de la muestra>    junta la revisión con la llave y aplica la regla de SPEC-0006
@@ -90,7 +90,7 @@ def alertas(carpeta=CANDIDATA):
     return resumen
 
 
-def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None):
+def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None, solo_tema=None):
     """Con `solo_objeto`, la candidata solo toma celdas de ese objeto (SPEC-0008 mide solo lo nuevo: servicios)."""
     destino = DATOS / "muestras" / f"{IDENT}-{semilla}"
     if destino.exists():
@@ -105,6 +105,8 @@ def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None):
     casos, poblacion = {}, {}
     for rama, tabla, cuantos in (("candidata", "repartida_celda", n), ("control", "repartida_control", n_control)):
         filtro = f" AND objeto = '{solo_objeto}'" if solo_objeto and rama == "candidata" else ""
+        if solo_tema and rama == "candidata":
+            filtro += f" AND split_part(tema, ' ', 1) = '{solo_tema}'"
         poblacion[rama], = c.execute(f"SELECT count(*) FROM {tabla} WHERE {MITAD}{filtro}").fetchone()
         for f in c.execute(f"""SELECT clave, entidad, tema, strftime(periodo, '%m/%Y'), tope, n, s, proveedores, ordenes, objeto
                                FROM {tabla} WHERE {MITAD}{filtro} ORDER BY md5(? || '|' || clave) LIMIT ?""", [semilla, cuantos]).fetchall():
@@ -131,10 +133,12 @@ def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None):
     (destino / "hoja.md").write_text("\n".join(hoja), encoding="utf-8")
     llave = {"casos": {numero[k]: {"clave": k, "rama": casos[k][0], "proveedores": casos[k][7]} for k in orden}}
     (destino / "llave.json").write_text(json.dumps(llave, indent=1, ensure_ascii=False), encoding="utf-8")
-    total, = c.execute("SELECT count(*) FROM repartida_celda" + (f" WHERE objeto = '{solo_objeto}'" if solo_objeto else "")).fetchone()
+    donde = [f"objeto = '{solo_objeto}'"] if solo_objeto else []
+    donde += [f"split_part(tema, ' ', 1) = '{solo_tema}'"] if solo_tema else []
+    total, = c.execute("SELECT count(*) FROM repartida_celda" + (" WHERE " + " AND ".join(donde) if donde else "")).fetchone()
     meses = sorted(p.stem for p in (DATOS / "ordenes").glob("*.parquet"))
     sello = {"spec": "SPEC-0006", "regla": IDENT, "version": ficha["version"], "semilla": semilla,
-             "n": n, "n_control": n_control, "solo_objeto": solo_objeto, "casos": len(orden), "mitad": f"ajuste: {MITAD}",
+             "n": n, "n_control": n_control, "solo_objeto": solo_objeto, "solo_tema": solo_tema, "casos": len(orden), "mitad": f"ajuste: {MITAD}",
              "meses": f"{meses[0]} a {meses[-1]} ({len(meses)})", "alertas_totales": total,
              "poblacion_mitad_de_ajuste": poblacion, "regla_sha256": medir.huella_regla(IDENT, carpeta),
              "repartida_py_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -199,10 +203,10 @@ if __name__ == "__main__":
     try:
         if a[:1] == ["alertas"] and len(a) <= 2:
             alertas(a[1] if len(a) == 2 else CANDIDATA)
-        elif a[:1] == ["sellar"] and 4 <= len(a) <= 6:
-            op = [x for x in a[4:] if x.startswith("--solo=")]
-            resto = [x for x in a[4:] if not x.startswith("--solo=")]
-            sellar(a[1], int(a[2]), int(a[3]), resto[0] if resto else CANDIDATA, op[0][7:] if op else None)
+        elif a[:1] == ["sellar"] and 4 <= len(a) <= 7:
+            op = dict(x[2:].split("=", 1) for x in a[4:] if x.startswith("--"))
+            resto = [x for x in a[4:] if not x.startswith("--")]
+            sellar(a[1], int(a[2]), int(a[3]), resto[0] if resto else CANDIDATA, op.get("solo"), op.get("tema"))
         elif a[:1] == ["abrir"] and len(a) == 2:
             abrir(a[1])
         else:

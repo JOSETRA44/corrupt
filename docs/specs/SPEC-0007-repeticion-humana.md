@@ -33,8 +33,16 @@ Los orden por `md5(semilla|regla|clave)` y los pone en una hoja nueva, en dos pa
   - pregunta en pie según la persona, con su IC95.
 - **Regla de decisión:** la medida del agente se da por **repetida** para una regla si la persona coincide en al menos **17 de 20** casos (85 %). Si no, queda **en duda**. En ese caso [validación](../validacion.md) lo dice junto a la cifra, y los desacuerdos se listan por clave, sin nombres.
 
-## Cómo ejecutarla (unos 40 minutos)
-1. En el equipo donde están las muestras (`CORRUP_MEDIR`; aquí, `~/corrup-datos/medir`), abrir `muestras/repeticion-spec0007-repeticion-1/hoja.md`. Lleva nombres de entidades: no se publica.
+## Parte C: el tramo que pasó por un caso (añadida el 2027-01-01)
+[SPEC-0011](SPEC-0011-repartida-v5.md) amplió `fraccionamiento-repartido` a celdas de 4 a 6 proveedores con 41 de 50, un caso por encima del umbral. Es la medida donde más vale una persona. Hay una segunda hoja, que no cambia la primera:
+- semilla **`spec0007-repeticion-c-1`**, 20 casos de la muestra de SPEC-0011 ([sello](../muestras/repeticion-spec0007-repeticion-c-1.sello.json));
+- se prepara con `repetir.py preparar spec0007-repeticion-c-1 20 --partes=C` y se abre igual;
+- la misma regla de decisión: repetida si la persona coincide en 17 de 20.
+
+La hoja 1 se regeneró con el script nuevo y dio la misma huella que su sello (`11c5cbea…`).
+
+## Cómo ejecutarla (unos 40 minutos, más unos 20 de la parte C)
+1. En el equipo donde están las muestras (`CORRUP_MEDIR`; aquí, `~/corrup-datos/medir`), abrir `muestras/repeticion-spec0007-repeticion-1/hoja.md` y, después, `muestras/repeticion-spec0007-repeticion-c-1/hoja.md`. Lleva nombres de entidades: no se publica.
 2. Llenar `revision.csv` en esa misma carpeta (ya trae los 40 casos y las columnas).
 3. Ejecutar `python -I -X utf8 scripts/repetir.py abrir <carpeta>`. Comprueba la llave contra el sello y escribe `resultado.json`, sin nombres, para publicar.
 

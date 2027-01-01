@@ -34,6 +34,9 @@ for regla, muestra, _, letra, _ in repetir.REGLAS:
     (DATOS / "muestras" / muestra / "hoja.md").write_text("\n".join(hoja), encoding="utf-8")
 
 repetir.preparar("prueba-1", 20)
+repetir.preparar("prueba-c", 20, ("C",))
+llave_c = json.loads((DATOS / "muestras" / "repeticion-prueba-c" / "llave.json").read_text(encoding="utf-8"))["casos"]
+comprobar(len(llave_c) == 20 and all(k.startswith("C") for k in llave_c), "--partes=C prepara solo la parte C")
 carpeta = DATOS / "muestras" / "repeticion-prueba-1"
 hoja = (carpeta / "hoja.md").read_text(encoding="utf-8")
 llave = json.loads((carpeta / "llave.json").read_text(encoding="utf-8"))["casos"]

@@ -1,0 +1,20 @@
+{
+ "spec": "SPEC-0007",
+ "semilla": "spec0007-repeticion-c-1",
+ "n_por_regla": 20,
+ "casos": 20,
+ "origen": {
+  "fraccionamiento-repartido v5, de 4 a 6 proveedores": {
+   "muestra": "fraccionamiento-repartido-spec0011-v5-1",
+   "sello_sha256": "e4d8809808e26182b4b1f6ebe625fd0163616ff833e1f725e5afc37ad4611459"
+  }
+ },
+ "partes": [
+  "C"
+ ],
+ "minimo_acuerdo": 0.85,
+ "repetir_py_sha256": "87b21f15cbff5fd7dad63f844fae037a9d2560fb5122c7cff4a0c8d88e89d946",
+ "sha256_hoja": "803caf786a2e177ee881cb0ef3d7195a2e9493b29585451d4ba738bb8163999c",
+ "sha256_llave": "fc6e42015136a1ff809ab13f01ff0b50ac5ae94bdb5e15c7cdacb8029503e2bb",
+ "sellado": "2027-01-01T07:54:34+00:00"
+}

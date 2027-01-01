@@ -2,7 +2,8 @@
 
 Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos de `medir.py`):
 
-  repetir.py preparar <semilla> [n]   n casos (20 por defecto) de cada muestra revisada de REGLAS, en una hoja nueva,
+  repetir.py preparar <semilla> [n] [--partes=A,B|C]
+                                      n casos (20 por defecto) de cada muestra revisada de REGLAS, en una hoja nueva,
                                       barajados y sin las cajas ni las notas del agente
   repetir.py abrir <carpeta>          junta la revisión de la persona con la llave: acuerdo, kappa y precisión
 
@@ -23,7 +24,11 @@ REGLAS = [
      "docs/specs/SPEC-0002-validar-reglas.md, fase 1 (Protocolo, cajas)"),
     ("fraccionamiento-repartido", "fraccionamiento-repartido-spec0006-repartida-1", lambda c: c.get("rama") == "candidata", "B",
      "docs/specs/SPEC-0005-vinculos.md, Confirmación (criterio de «misma necesidad», reglas 1 a 8)"),
+    # SPEC-0011 pasó por un solo caso: es donde más vale la repetición. Va aparte (--partes=C) para que la hoja 1 no cambie.
+    ("fraccionamiento-repartido v5, de 4 a 6 proveedores", "fraccionamiento-repartido-spec0011-v5-1", lambda c: c.get("rama") == "candidata",
+     "C", "docs/specs/SPEC-0005-vinculos.md, Confirmación (criterio de «misma necesidad», reglas 1 a 8)"),
 ]
+PARTES_POR_DEFECTO = ("A", "B")
 CAJAS = {1: "dato incorrecto", 2: "regla mal aplicada o sin pregunta", 3: "explicación inocente visible", 4: "pregunta en pie"}
 # Regla de SPEC-0007, fijada antes de que nadie revise: la medida del agente se da por repetida si la persona
 # coincide en «pregunta en pie o no» en al menos 17 de 20 casos (85 %).
@@ -49,7 +54,7 @@ def bloques(hoja):
     return partes
 
 
-def preparar(semilla, n=20):
+def preparar(semilla, n=20, partes=PARTES_POR_DEFECTO):
     destino = DATOS / "muestras" / f"repeticion-{semilla}"
     if destino.exists():
         sys.exit(f"{destino} ya existe: una hoja sellada no se rehace.")
@@ -58,7 +63,7 @@ def preparar(semilla, n=20):
             "(caso,caja,nota) una caja por caso, con el criterio que indica cada parte. La nota no lleva nombres.", ""]
     hoja += [f"{k}. **{v}**" for k, v in CAJAS.items()]
     llave, origen = {}, {}
-    for regla, muestra, entra, letra, criterio in REGLAS:
+    for regla, muestra, entra, letra, criterio in (r for r in REGLAS if r[3] in partes):
         resultado = json.loads((PUBLICADAS / f"{muestra}.resultado.json").read_text(encoding="utf-8"))
         texto = bloques((DATOS / "muestras" / muestra / "hoja.md").read_text(encoding="utf-8"))
         casos = sorted((c for c in resultado["casos"] if entra(c)),
@@ -81,6 +86,7 @@ def preparar(semilla, n=20):
         w.writerow(["caso", "caja", "nota"])
         w.writerows([k, "", ""] for k in llave)
     sello = {"spec": "SPEC-0007", "semilla": semilla, "n_por_regla": n, "casos": len(llave), "origen": origen,
+             **({"partes": list(partes)} if tuple(partes) != PARTES_POR_DEFECTO else {}),
              "minimo_acuerdo": MINIMO_ACUERDO,
              "repetir_py_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
              "sha256_hoja": hashlib.sha256((destino / "hoja.md").read_bytes()).hexdigest(),
@@ -138,8 +144,10 @@ def abrir(carpeta):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if a[:1] == ["preparar"] and len(a) in (2, 3):
-        preparar(a[1], int(a[2]) if len(a) == 3 else 20)
+    if a[:1] == ["preparar"] and 2 <= len(a) <= 4:
+        op = [x for x in a[2:] if x.startswith("--partes=")]
+        num = [x for x in a[2:] if not x.startswith("--")]
+        preparar(a[1], int(num[0]) if num else 20, tuple(op[0][9:].split(",")) if op else PARTES_POR_DEFECTO)
     elif a[:1] == ["abrir"] and len(a) == 2:
         abrir(a[1])
     else:

@@ -53,10 +53,15 @@ else:
         if f["ocid"]:
             d = sql(f"SELECT descripcion AS x FROM proceso WHERE ocid = '{f['ocid']}' LIMIT 1")
         else:
-            mes = f["fecha"][:7]
-            d = sql(f"""SELECT DISTINCT concat(strftime(emision, '%d/%m'), ' ', monto::INT, ' ', descripcion) AS x FROM orden WHERE mes BETWEEN
-                strftime(DATE '{mes}-01' - INTERVAL 1 MONTH, '%Y-%m') AND strftime(DATE '{mes}-01' + INTERVAL 1 MONTH, '%Y-%m') AND strftime(emision, '%Y-%m') = '{mes}'
-                AND entidad_ruc = '{f['entidad_id'][7:]}' AND proveedor_ruc = '{f['sujeto_id'][7:]}' AND contains('{f['detalle'].replace("'", "''")}', numero) ORDER BY 1""")
+            # Una alerta anual («entre el… y el…») cita órdenes de todo el año; las demás, del mes y sus vecinos.
+            mes, anual = f["fecha"][:7], "» entre el " in f["detalle"]
+            fin = f"DATE '{mes}-01'"
+            rango = (f"strftime(emision, '%Y') = '{mes[:4]}'" if anual else
+                     f"mes BETWEEN strftime({fin} - INTERVAL 1 MONTH, '%Y-%m') AND strftime({fin} + INTERVAL 1 MONTH, '%Y-%m') AND strftime(emision, '%Y-%m') = '{mes}'")
+            numeros = f["detalle"].split("Órdenes: ")[-1].rstrip(".").replace("'", "''")
+            d = sql(f"""SELECT x FROM (SELECT DISTINCT emision, concat(strftime(emision, '%d/%m'), ' ', monto::INT, ' ', descripcion) AS x FROM orden WHERE {rango}
+                AND entidad_ruc = '{f['entidad_id'][7:]}' AND proveedor_ruc = '{f['sujeto_id'][7:]}'
+                AND list_contains(string_split('{numeros}', ', '), numero)) ORDER BY emision, x""")
         print(f"{n}. {corto(f['entidad'], 45)} | {corto(f['detalle'], 75)}")
         for x in d:
             print("     ", corto(x["x"], 175))

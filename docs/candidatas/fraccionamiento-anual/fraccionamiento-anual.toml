@@ -1,0 +1,47 @@
+id = "fraccionamiento-anual"
+version = 1
+titulo = "La misma compra repetida durante el año, que junta exigía un concurso"
+pregunta = "¿Por qué una necesidad que se repitió durante el año no se convocó en un solo procedimiento de selección?"
+madurez = "experimental"
+requiere = ["ordenes"]
+peso = 4
+norma = "Ley 32069, artículos 34 (contratos menores hasta 8 UIT) y 50 (prohibición de fraccionar)"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículos 5.1.a (contrataciones de hasta 8 UIT) y 20 (prohibición de fraccionar)"
+referencia = "Texto consolidado de la Ley 32069; UIT 2026 de S/ 5 500 (DS 301-2025-EF); UIT 2027 de S/ 5 700 (DS 325-2026-EF, El Peruano, 30-12-2026)"
+explicaciones_inocentes = [
+  "Necesidades distintas atendidas por el mismo proveedor.",
+  "Una necesidad imprevisible adicional o falta de recursos para la compra completa (artículo 50.2).",
+  "Necesidades que aparecieron durante el año y no se podían prever al programarlo.",
+]
+como_verificar = [
+  "Leer las descripciones: ¿es el mismo bien o servicio?",
+  "Pedir los requerimientos del área usuaria y comparar sus fechas.",
+  "Revisar si el Plan Anual de Contrataciones ya preveía la necesidad total.",
+]
+limites = [
+  "Solo ve lo que ningún tramo de 30 días ni ningún mes supera por sí solo: lo demás es de `fraccionamiento`, `fraccionamiento-persona` y `fraccionamiento-corte-de-mes`.",
+  "Solo bienes y los servicios sobre bienes o locales de la entidad (alquiler, transporte, limpieza, seguros, refrigerios, difusión). Una asesoría partida en varias órdenes no se ve: en los datos no se distingue de un pago de locación.",
+  "Cuenta solo órdenes de al menos el 10 % del tope, para que una compra grande con varias muy pequeñas no alerte.",
+  "Un año en curso está incompleto: la misma compra puede alertar más adelante.",
+  "Las entidades no siempre registran todas sus órdenes.",
+]
+[parametros]
+tramite = "\\b(OFICIO|MEMORANDUM|MEMORANDO|MEMO|INFORME|NOTA|PEDIDO|ANEXO|PROVEIDO|CARTA|SOLICITUD|EXPEDIENTE|EXP|RJ|RD|RM|RS|RG|RESOLUCION( [A-Z]+)?|TRANSF?|P/C|SIAF)\\s*(N[°ºª.]?|NRO\\.?)?\\s*[^ ]*[0-9][^ ]*"
+antesala = "\\bPARA (EL |LA |LOS |LAS )?(ADQUISI|CONTRATACI|COMPRA|PRESTACI|SERVICIO)"
+destino = "\\s(PARA|USUARI[OA]S?|DESTINAD[OA]S?|CON DESTINO|SEGUN|MARCA|PROCEDENCIA|CORRESPONDIENTE|A FAVOR)\\b.*$"
+uit_2024 = 5150
+uit_2025 = 5350
+uit_2026 = 5500
+uit_2027 = 5700
+uit_por_contrato = 8
+minimo_ordenes = 3
+# Un tramo de estos días que ya supera el tope es de las otras reglas.
+dias = 30
+# Parte del tope que una orden debe alcanzar para contar. Fijada antes de medir (SPEC-0020).
+parte_minima = 0.1
+descarta = "PROCESO DE SELEC|CONCURSO|LICITACION|SUBASTA|ADJUDICACION|CONTRATO N|CONTRATO COMPLEM|ACUERDO MARCO|CATALOGO ELECT|RECIBO|SUMINISTRO DE ENERGIA|CONSUMO DE (AGUA|ENERGIA)|(SERVICIO|PAGO|CONSUMO|FACTURACION)( DEL?)?( SERVICIO)?( DE)? (AGUA POTABLE|ENERGIA ELECTRICA|ALCANTARILLADO|FLUIDO ELECTRICO|ALUMBRADO PUBLICO)|^(AGUA POTABLE|ENERGIA ELECTRICA)|ACTUALIZACION DE (LA )?ORDEN|RECONOCIMIENTO DE (LA )?DEUDA"
+palabras_genericas = "^(ADQUISI.*|OBJETO|PRESENTE|TIENE|GENERA|EMITE|ANEXO|METAS?|CUMPLIMIENTO|PROGRAMADAS?|OFICIO|NOTA|CONTRATADOS?|CONTRATACION|COMPRA|SERVICIOS?|PRESTACION|SUMINISTRO|REQUERIMIENTO|PEDIDO|ORDEN|PAGO|PARA|POR|CON|DEL|LOS|LAS|SEGUN|BIENES|MATERIAL|MATERIALES|VARIOS|DIVERSOS|OTROS|MEDICOS?|PACIENTES?|TODO|COSTO)$"
+ya_servido = "CORRESPONDIENTE AL MES|EFECTOS DE PAGO|PARA REGISTRAR|\\bDEL [0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4} AL [0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4}"
+emergencia = "EMERGENCIA"
+sin_objeto = "^(COMPROMISO|MENSUAL|INSUMOS?|DISPOSITIVOS?|DISPOSITOVS|DELEGADOS?|LOCAL|ESTRATEGICOS?|MEDICAMENTOS?|PRODUCTOS?|FARMACEUTICOS?|EQUIPOS?|APOYO|GENERAL|RUBRO|EDIFICIOS|ESTRUCTURAS|TRANSFERENCIA|EXPEDIENTE|VIRTUD|ESPECIFICACIONES|INSTITUCIONAL|LABORATORIO|FARMACIA|MANTENIMIENTO|USUARIO|HNERMUSUARIO|ARTICULOS|DIVERSAS|DIVERSOS|REACTIVOS?|QUIMICOS?|DROGAS?|INCENTIVOS?|SOLICITADOS?|ANUAL|AGRICOLAS?|[A-Z]*USUARIO|DEBE|FUERA|PETITORIO|CCMN|FINALIDAD?|GENERICAS?)$"
+servicios_sobre_bienes = "^(ALQUILER|TRANSPORTE|TRASLADO|FLETE|FLETES|LIMPIEZA|SEGURO|SEGUROS|ALMUERZO|ALMUERZOS|REFRIGERIO|REFRIGERIOS|ALIMENTACION|COFFEE|COFFE|TRANSMISION|DIFUSION|PUBLICIDAD)$"

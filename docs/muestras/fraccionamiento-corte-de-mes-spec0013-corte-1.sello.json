@@ -1,0 +1,18 @@
+{
+ "spec": "SPEC-0013",
+ "regla": "fraccionamiento-corte-de-mes",
+ "version": 1,
+ "semilla": "spec0013-corte-1",
+ "n": 50,
+ "excluidas": 0,
+ "casos": 50,
+ "mitad": "ajuste, los dos meses: substr(md5('corrup-particion|PE-RUC-' || entidad_ruc || '|PE-RUC-' || proveedor_ruc || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8' AND substr(md5('corrup-particion|PE-RUC-' || entidad_ruc || '|PE-RUC-' || proveedor_ruc || '|' || strftime(periodo + INTERVAL 1 MONTH, '%m/%Y')), 1, 1) < '8'",
+ "meses": "2024-01 a 2026-11 (35)",
+ "alertas_totales": 5249,
+ "poblacion_mitad_de_ajuste": 1345,
+ "regla_sha256": "95eee49af9d436099b59a6533da3ecff5b7d85988c6f3afd42288a1dab283df8",
+ "corte_mes_py_sha256": "2de01fde5c0a33df2a31d4acfa07e4e334de4d83fa8adc625e4c71dd3ba9ee10",
+ "sha256_hoja": "6ea4610d6890604a53e849b55c07dd9761de01e0b898c61f1c83f34516fa22d7",
+ "sha256_llave": "a3a9512c9c55964fa17d458328bd40a6df0793d92a5bb91feeb5db52c6110764",
+ "sellado": "2027-01-01T10:45:50+00:00"
+}

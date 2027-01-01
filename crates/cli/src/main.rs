@@ -1,15 +1,19 @@
+mod consola;
 mod mcp;
+mod revisiones;
 mod salida;
 mod servicio;
+mod territorio;
 
 use clap::{Args, CommandFactory, Parser, Subcommand};
-use corrup_aplicacion::{sincronizar, Almacen, Codigo, Falla, Resultado};
+use corrup_aplicacion::{sincronizar, Codigo, Falla, Resultado};
 use corrup_dominio::Mes;
 use corrup_infra::{AlmacenDuck, Cliente, Conosce, Oece};
 use salida::{Formato, Respuesta, Salida};
 use serde_json::{json, Value};
 use servicio::{extracto, Filtro, Servicio};
-use std::{path::PathBuf, process::exit};
+use std::{io::IsTerminal, path::PathBuf, process::exit};
+use territorio::FiltroEntidades;
 
 /// Vigila las compras del Estado peruano: datos abiertos convertidos en alertas verificables.
 #[derive(Parser)]
@@ -17,8 +21,9 @@ use std::{path::PathBuf, process::exit};
 struct Cli {
     #[command(flatten)]
     global: Global,
+    /// Sin comando, en una terminal, abre la consola
     #[command(subcommand)]
-    comando: Comando,
+    comando: Option<Comando>,
 }
 
 #[derive(Args)]
@@ -82,6 +87,50 @@ enum Comando {
         #[command(flatten)]
         pag: Pagina,
     },
+    /// Programa interactivo para investigar con el teclado (también se abre al ejecutar corrup sin comando)
+    Consola,
+    /// Compras y alertas por departamento
+    Regiones,
+    /// Entidades públicas con sus compras y alertas
+    Entidades {
+        /// RUC o parte del nombre
+        #[arg(long, default_value = "")]
+        texto: String,
+        /// Departamento exacto
+        #[arg(long, default_value = "")]
+        departamento: String,
+        /// alertas, tasa (alertas por mil compras), monto o nombre
+        #[arg(long, default_value = "alertas")]
+        orden: String,
+        #[command(flatten)]
+        pag: Pagina,
+    },
+    /// Perfil de una entidad: cuánto compra, cómo, a quién y con qué alertas
+    Entidad { ruc: String },
+    /// Proveedores que aparecen en alertas, primero los que activan más reglas distintas
+    Proveedores {
+        /// RUC o parte del nombre
+        #[arg(long, default_value = "")]
+        texto: String,
+        #[command(flatten)]
+        pag: Pagina,
+    },
+    /// Una alerta de órdenes con las órdenes que la sustentan
+    Caso {
+        /// La «clave» que devuelve alertas
+        clave: String,
+    },
+    /// Anota lo que concluiste de un caso; queda solo en este equipo
+    Revisar {
+        /// OCID o «clave» del caso
+        clave: String,
+        #[arg(value_parser = revisiones::VEREDICTOS)]
+        veredicto: String,
+        #[arg(long, default_value = "")]
+        nota: String,
+    },
+    /// Tus anotaciones, la última de cada caso
+    Revisiones,
     /// Busca procesos por entidad, objeto, código o proveedor
     Buscar {
         texto: String,
@@ -151,14 +200,22 @@ impl Comando {
             Self::Documento { .. } => "documento", Self::Informe { .. } => "informe", Self::Solicitud { .. } => "solicitud",
             Self::Reglas => "reglas", Self::Sql { .. } => "sql", Self::Estado => "estado", Self::Cache { .. } => "cache",
             Self::Describe { .. } => "describe", Self::Mcp => "mcp",
+            Self::Consola => "consola", Self::Regiones => "regiones", Self::Entidades { .. } => "entidades", Self::Entidad { .. } => "entidad",
+            Self::Proveedores { .. } => "proveedores", Self::Caso { .. } => "caso", Self::Revisar { .. } => "revisar", Self::Revisiones => "revisiones",
         }
     }
 }
 
 fn main() {
-    let cli = Cli::parse();
-    let salida = Salida { formato: cli.global.format, archivo: cli.global.output.clone(), comando: cli.comando.nombre() };
-    let r = correr(cli).and_then(|(r, parcial)| salida.emitir(&r).map(|()| parcial));
+    let Cli { global, comando } = Cli::parse();
+    let comando = comando.unwrap_or_else(|| {
+        // Quien abre el programa sin saber sus comandos encuentra la consola; un guion, la ayuda y un error de uso.
+        if std::io::stdin().is_terminal() && std::io::stdout().is_terminal() { return Comando::Consola; }
+        let _ = Cli::command().write_help(&mut std::io::stderr());
+        exit(Codigo::Usage.salida())
+    });
+    let salida = Salida { formato: global.format, archivo: global.output.clone(), comando: comando.nombre() };
+    let r = correr(global, comando).and_then(|(r, parcial)| salida.emitir(&r).map(|()| parcial));
     match r {
         Ok(None) => {}
         Ok(Some(f)) => {
@@ -173,12 +230,12 @@ fn main() {
 }
 
 /// Devuelve la respuesta y, si algo quedó a medias, la primera falla.
-fn correr(cli: Cli) -> Resultado<(Respuesta, Option<Falla>)> {
-    let g = cli.global;
+fn correr(g: Global, comando: Comando) -> Resultado<(Respuesta, Option<Falla>)> {
     let s = Servicio::new(g.reglas_propias)?;
     let avisar = |t: &str| if !g.quiet { eprintln!("{t}") };
     let datos = |v: Value| Respuesta { datos: v, ..Respuesta::default() };
-    let r = match cli.comando {
+    let objetos = |v: &Value| v.as_array().into_iter().flatten().filter_map(|x| x.as_object().cloned()).collect::<Vec<_>>();
+    let r = match comando {
         Comando::Sync { desde, hasta, solo_procesos, sin_socios } => {
             let hasta = match hasta { Some(m) => m, None => salida::ahora()[..7].parse()? };
             if hasta < desde {
@@ -205,23 +262,7 @@ fn correr(cli: Cli) -> Resultado<(Respuesta, Option<Falla>)> {
             return Ok((Respuesta::filas(filas), falla));
         }
         Comando::Analizar => {
-            let reglas = s.reglas()?;
-            let mut a = AlmacenDuck::abrir(&s.rutas)?;
-            let (mut filas, mut falla) = (vec![], None);
-            for r in &reglas {
-                avisar(&format!("{}: evaluando", r.id));
-                let faltan = a.faltantes(r)?;
-                // Se evalúa igual, para retirar alertas de una fuente que ya no está.
-                let alertas = match a.evaluar(r) {
-                    Ok(n) if faltan.is_empty() => json!(n),
-                    Ok(_) => json!(format!("no disponible: falta cargar {}", faltan.join(", "))),
-                    Err(e) => {
-                        falla = falla.or(Some(e));
-                        json!("error: conserva el resultado anterior")
-                    }
-                };
-                if let Value::Object(f) = json!({"regla": r.id, "alertas": alertas, "madurez": r.madurez, "titulo": r.titulo}) { filas.push(f); }
-            }
+            let (filas, falla) = s.analizar(&avisar)?;
             return Ok((Respuesta::filas(filas), falla));
         }
         Comando::Alertas { regla, entidad, departamento, desde, monto_minimo, pag } => {
@@ -229,6 +270,29 @@ fn correr(cli: Cli) -> Resultado<(Respuesta, Option<Falla>)> {
             avisar(&format!("{total} casos. {}", servicio::AVISO));
             Respuesta { meta: json!({"total": total, "page": pag.pagina, "per_page": pag.max}), ..Respuesta::filas(filas) }
         }
+        Comando::Consola => {
+            consola::abrir(s, !g.no_color && std::env::var_os("NO_COLOR").is_none())?;
+            exit(0)
+        }
+        Comando::Regiones => {
+            let v = s.regiones()?;
+            avisar(v["lectura"].as_str().unwrap_or_default());
+            Respuesta { filas: objetos(&v["regiones"]), datos: v, ..Respuesta::default() }
+        }
+        Comando::Entidades { texto, departamento, orden, pag } => {
+            let (total, filas) = s.entidades(&FiltroEntidades { texto, departamento, orden, limite: pag.max.min(200), pagina: pag.pagina })?;
+            avisar(&format!("{total} entidades. Las alertas dependen del tamaño: mira también la tasa por mil compras."));
+            Respuesta { meta: json!({"total": total, "page": pag.pagina, "per_page": pag.max}), ..Respuesta::filas(filas) }
+        }
+        Comando::Entidad { ruc } => datos(s.entidad(&ruc)?),
+        Comando::Proveedores { texto, pag } => {
+            let (total, filas) = s.proveedores(&texto, pag.max.min(200), pag.pagina)?;
+            avisar(&format!("{total} proveedores. {}", servicio::AVISO));
+            Respuesta { meta: json!({"total": total, "page": pag.pagina, "per_page": pag.max}), ..Respuesta::filas(filas) }
+        }
+        Comando::Caso { clave } => datos(s.caso(&clave)?),
+        Comando::Revisar { clave, veredicto, nota } => datos(json!(s.revisar_caso(&clave, veredicto, nota)?)),
+        Comando::Revisiones => Respuesta::filas(objetos(&json!(s.revisiones()?.into_values().collect::<Vec<_>>()))),
         Comando::Buscar { texto, pag } => Respuesta::filas(s.buscar(&texto, pag.max, pag.pagina)?),
         Comando::Expediente { ocid } => datos(s.expediente(&ocid)?),
         Comando::Proveedor { ruc } => datos(s.proveedor(&ruc)?),

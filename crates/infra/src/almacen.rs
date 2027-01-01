@@ -7,6 +7,8 @@ use std::{fs::File, io::BufReader, path::Path};
 /// Tablas que cada mes del OECE reemplaza completas (y cuya versión anterior guarda `version_oece`, DT-010).
 const TABLAS_DEL_MES: [&str; 6] = ["proceso", "item", "postor", "adjudicacion", "contrato", "documento"];
 
+const ESQUEMA: &str = include_str!("esquema.sql");
+
 pub struct AlmacenDuck {
     pub(crate) con: Connection,
 }
@@ -47,6 +49,13 @@ fn limites_con(memoria: Option<&str>, hilos: Option<&str>, temporal: Option<&str
     Ok(s)
 }
 
+fn le_faltan_tablas(con: &Connection) -> Resultado<bool> {
+    for t in ESQUEMA.lines().filter_map(|l| l.strip_prefix("CREATE TABLE IF NOT EXISTS ")).filter_map(|l| l.split([' ', '(']).next()) {
+        if con.query_row("SELECT count(*) = 0 FROM duckdb_tables() WHERE table_name = ?", [t], |r| r.get(0)).map_err(sql)? { return Ok(true); }
+    }
+    Ok(false)
+}
+
 fn sql(e: duckdb::Error) -> Falla {
     let m = e.to_string();
     if m.contains("being used by another process") || m.contains("Conflicting lock") {
@@ -72,7 +81,7 @@ impl AlmacenDuck {
 
     fn con(con: Connection) -> Resultado<Self> {
         con.execute_batch(&limites()?).map_err(sql)?;
-        con.execute_batch(include_str!("esquema.sql")).map_err(sql)?;
+        con.execute_batch(ESQUEMA).map_err(sql)?;
         Ok(Self { con })
     }
 
@@ -83,8 +92,15 @@ impl AlmacenDuck {
             return Err(Falla::new(Codigo::NotFound, "todavía no hay datos cargados",
                 "Ejecuta: corrup sync --desde 2026-01  y luego: corrup analizar"));
         }
-        let cfg = Config::default().access_mode(AccessMode::ReadOnly).map_err(sql)?;
-        let con = Connection::open_with_flags(base, cfg).map_err(sql)?;
+        let abrir = || Connection::open_with_flags(&base, Config::default().access_mode(AccessMode::ReadOnly).map_err(sql)?).map_err(sql);
+        let mut con = abrir()?;
+        // Una base de una versión anterior del programa puede no tener una tabla nueva, y de solo lectura no se crea:
+        // se abre una vez para añadir las que falten, vacías, y se vuelve a la lectura.
+        if le_faltan_tablas(&con)? {
+            drop(con);
+            drop(Self::abrir(rutas)?);
+            con = abrir()?;
+        }
         con.execute_batch(&limites()?).map_err(sql)?;
         con.execute_batch("SET enable_external_access=false; SET lock_configuration=true;").map_err(sql)?;
         Ok(Self { con })
@@ -241,6 +257,8 @@ impl Almacen for AlmacenDuck {
                            now()::TIMESTAMP
                     FROM ({consulta})", id = r.id.replace('\'', ""), v = r.version, p = r.peso), [])
                 .map_err(|e| Falla::interna(format!("regla {}: {e}", r.id)))?;
+            self.con.execute("DELETE FROM evaluacion WHERE regla = ?", [&r.id]).map_err(sql)?;
+            self.con.execute("INSERT INTO evaluacion VALUES (?, ?, ?, now()::TIMESTAMP)", params![r.id, r.version, n as i64]).map_err(sql)?;
             Ok(n as u64)
         })
     }
@@ -268,6 +286,17 @@ impl Almacen for AlmacenDuck {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn una_base_de_una_version_anterior_se_puede_leer() {
+        let t = tempfile::tempdir().unwrap();
+        let rutas = Rutas { base: t.path().to_owned() };
+        AlmacenDuck::abrir(&rutas).unwrap().ejecutar("INSERT INTO sancion VALUES ('1','P',NULL,NULL,'R','M'); DROP TABLE evaluacion; DROP TABLE aviso_fuente;").unwrap();
+        let a = AlmacenDuck::abrir_lectura(&rutas).unwrap();
+        assert!(a.filas("SELECT * FROM evaluacion", &[]).unwrap().is_empty());
+        assert_eq!(a.filas("SELECT * FROM sancion", &[]).unwrap().len(), 1, "no se pierde nada");
+        assert!(a.ejecutar("DROP TABLE sancion").is_err(), "sigue siendo de solo lectura");
+    }
 
     /// `CORRUP_MEMORIA` y `CORRUP_HILOS` solo admiten cantidades: el valor va dentro de un `SET`.
     #[test]

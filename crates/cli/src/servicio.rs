@@ -1,4 +1,5 @@
 //! Consultas que comparten el CLI y el MCP: una sola respuesta para ambos.
+use crate::territorio::ubicadas;
 use corrup_aplicacion::{informe_md, solicitud_md, Almacen, Codigo, DatosSolicitud, Falla, Fila, Resultado};
 use corrup_dominio::{Regla, Ruc};
 use corrup_infra::{cargar_reglas, AlmacenDuck, Cliente, Documentos, Lectura, Rutas};
@@ -13,7 +14,7 @@ pub struct Servicio {
     pub reglas_propias: Option<PathBuf>,
 }
 
-#[derive(Default, Clone)]
+#[derive(Default, Clone, Debug, PartialEq)]
 pub struct Filtro {
     pub regla: String,
     pub entidad: String,
@@ -25,7 +26,11 @@ pub struct Filtro {
 }
 
 fn pagina(limite: u32, pagina: u32) -> String {
-    let l = limite.clamp(1, MAX_FILAS);
+    pagina_hasta(limite, pagina, MAX_FILAS)
+}
+
+pub fn pagina_hasta(limite: u32, pagina: u32, tope: u32) -> String {
+    let l = limite.clamp(1, tope);
     format!("LIMIT {l} OFFSET {}", l * pagina.max(1).saturating_sub(1))
 }
 
@@ -33,11 +38,32 @@ impl Servicio {
     pub fn new(reglas_propias: Option<PathBuf>) -> Resultado<Self> {
         Ok(Self { rutas: Rutas::del_sistema()?, reglas_propias })
     }
-    fn db(&self) -> Resultado<AlmacenDuck> {
+    pub fn db(&self) -> Resultado<AlmacenDuck> {
         AlmacenDuck::abrir_lectura(&self.rutas)
     }
     pub fn reglas(&self) -> Resultado<Vec<Regla>> {
         cargar_reglas(self.reglas_propias.as_deref())
+    }
+
+    /// Evalúa todas las reglas y reemplaza sus alertas. Devuelve una fila por regla y la primera falla, si la hubo.
+    pub fn analizar(&self, avisar: &dyn Fn(&str)) -> Resultado<(Vec<Fila>, Option<Falla>)> {
+        let mut a = AlmacenDuck::abrir(&self.rutas)?;
+        let (mut filas, mut falla) = (vec![], None);
+        for r in &self.reglas()? {
+            avisar(&format!("{}: evaluando", r.id));
+            let faltan = a.faltantes(r)?;
+            // Se evalúa igual, para retirar alertas de una fuente que ya no está.
+            let alertas = match a.evaluar(r) {
+                Ok(n) if faltan.is_empty() => json!(n),
+                Ok(_) => json!(format!("no disponible: falta cargar {}", faltan.join(", "))),
+                Err(e) => {
+                    falla = falla.or(Some(e));
+                    json!("error: conserva el resultado anterior")
+                }
+            };
+            if let Value::Object(f) = json!({"regla": r.id, "alertas": alertas, "madurez": r.madurez, "titulo": r.titulo}) { filas.push(f); }
+        }
+        Ok((filas, falla))
     }
 
     pub fn estado(&self) -> Resultado<Value> {
@@ -55,6 +81,7 @@ impl Servicio {
             "avisos_de_fuentes": a.filas("SELECT nombre, cuando, aviso FROM aviso_fuente ORDER BY cuando DESC LIMIT 20", &[])?,
             "alertas": a.filas("SELECT regla, count(*) AS alertas, max(evaluada) AS evaluada FROM alerta GROUP BY regla ORDER BY 2 DESC", &[])?,
             "reglas_no_disponibles_por_falta_de_fuente": sin_datos,
+            "reglas_por_reevaluar": self.por_reevaluar()?,
             "tablas": a.filas("SELECT table_name AS tabla, string_agg(column_name, ', ' ORDER BY column_index) AS columnas
                 FROM duckdb_columns() WHERE NOT internal GROUP BY 1 ORDER BY 1", &[])?,
         }))
@@ -63,19 +90,19 @@ impl Servicio {
     /// Procesos con señales, primero los que reúnen más peso y después los de mayor monto.
     pub fn alertas(&self, f: &Filtro) -> Resultado<(i64, Vec<Fila>)> {
         let a = self.db()?;
-        let sql = "WITH c AS (
+        let sql = format!("WITH {}, c AS (
               SELECT coalesce(a.ocid, a.id) AS clave, any_value(a.ocid) AS ocid, any_value(coalesce(p.entidad, a.entidad)) AS entidad,
-                     any_value(p.titulo) AS titulo, left(any_value(p.descripcion), 160) AS objeto, any_value(p.departamento) AS departamento,
-                     max(a.monto) AS monto_pen, max(a.fecha) AS fecha, list_sum(list_distinct(list({'r': a.regla, 'p': a.peso})).list_transform(lambda x: x.p)) AS puntaje,
+                     any_value(p.titulo) AS titulo, left(any_value(p.descripcion), 160) AS objeto, any_value(a.departamento) AS departamento, any_value(a.entidad_ruc) AS entidad_ruc,
+                     max(a.monto) AS monto_pen, max(a.fecha) AS fecha, list_sum(list_distinct(list({{'r': a.regla, 'p': a.peso}})).list_transform(lambda x: x.p)) AS puntaje,
                      list(DISTINCT a.regla ORDER BY a.regla) AS reglas,
                      list(a.sujeto || ': ' || a.detalle ORDER BY a.peso DESC)[1:3] AS senales
-              FROM alerta a LEFT JOIN proceso p ON p.ocid = a.ocid GROUP BY 1)
+              FROM ubicada a LEFT JOIN proceso p ON p.ocid = a.ocid GROUP BY 1)
             SELECT *, count(*) OVER () AS total FROM c
             WHERE ($1 = '' OR list_contains(reglas, $1))
-              AND ($2 = '' OR strip_accents(entidad) ILIKE '%' || strip_accents($2) || '%')
+              AND ($2 = '' OR entidad_ruc = $2 OR strip_accents(entidad) ILIKE '%' || strip_accents($2) || '%')
               AND ($3 = '' OR strip_accents(departamento) ILIKE strip_accents($3))
               AND ($4 = '' OR fecha >= try_cast($4 AS DATE)) AND coalesce(monto_pen, 0) >= $5::DOUBLE
-            ORDER BY puntaje DESC, monto_pen DESC NULLS LAST, clave";
+            ORDER BY puntaje DESC, monto_pen DESC NULLS LAST, clave", ubicadas());
         if !f.regla.is_empty() && !self.reglas()?.iter().any(|r| r.id == f.regla) {
             return Err(Falla::new(Codigo::Usage, format!("no existe la regla «{}»", f.regla), "Mira los ids con: corrup reglas"));
         }
@@ -126,6 +153,7 @@ impl Servicio {
             "contratos": de("SELECT * EXCLUDE (mes, ocid) FROM contrato WHERE ocid = $1 ORDER BY firmado LIMIT 50")?,
             "items": de("SELECT * EXCLUDE (mes, ocid) FROM item WHERE ocid = $1 ORDER BY monto DESC LIMIT 20")?,
             "documentos": de("SELECT tipo, titulo, formato, publicado, url FROM documento WHERE ocid = $1 ORDER BY publicado LIMIT 60")?,
+            "revision_de_la_persona": self.revisiones()?.get(&ocid),
             "fuente": a.filas("SELECT url, obtenido, sha256 FROM archivo_fuente WHERE nombre = 'oece-' || $1", &[&mes])?.first(),
         }))
     }
@@ -155,7 +183,7 @@ impl Servicio {
             "rivales_frecuentes": de("SELECT y.proveedor_id, any_value(y.proveedor) AS proveedor, count(DISTINCT y.ocid) AS veces
                 FROM postor x JOIN postor y ON x.ocid = y.ocid AND y.proveedor_id <> x.proveedor_id
                 WHERE x.proveedor_id = 'PE-RUC-' || $1 GROUP BY 1 HAVING veces > 1 ORDER BY 3 DESC, 1 LIMIT 15")?,
-            "alertas": de("SELECT regla, ocid, entidad, detalle, fecha FROM alerta WHERE contains(sujeto_id, $1) ORDER BY peso DESC, monto DESC LIMIT 25")?,
+            "alertas": de("SELECT id, regla, ocid, entidad, detalle, fecha FROM alerta WHERE contains(sujeto_id, $1) ORDER BY peso DESC, monto DESC LIMIT 25")?,
         }))
     }
 

@@ -20,6 +20,10 @@ Reglas que se cumplen siempre. Las que tienen prueba se vigilan solas con `cargo
 | INV-14 | Los enlaces, pruebas y reglas que cita la documentación existen | `los_enlaces_llevan_a_un_archivo`, `las_pruebas_citadas_existen`, `el_readme_nombra_todas_las_reglas` |
 | INV-20 | El SQL del agente no escribe, no lee archivos ni el entorno, no adjunta bases, no carga extensiones ni cambia su configuración | `el_sql_del_agente_no_escribe_ni_lee_archivos` (31 intentos por la vía real; solo pasa un SELECT), `la_conexion_de_lectura_rechaza_escribir_leer_archivos_y_extensiones` (sentencias crudas), `sin_las_protecciones_los_ataques_si_funcionan` (control) |
 | INV-15 | Mismos datos, mismo `id`: el orden de las filas no cambia ninguna alerta, y dos alertas no comparten `id` | `el_id_distingue_alertas_del_mismo_par_y_fecha`, `el_id_no_depende_del_orden_de_los_datos` |
+| INV-16 | Ninguna alerta se muestra en la consola sin sus explicaciones inocentes y su madurez | `toda_alerta_se_ve_con_sus_explicaciones` |
+| INV-17 | Filtrar por departamento no esconde alertas de órdenes | `filtrar_por_departamento_no_esconde_las_alertas_de_ordenes` |
+| INV-18 | Una base de una versión anterior se abre para leer sin perder nada, y el programa avisa si sus alertas son de otra versión de las reglas | `una_base_de_una_version_anterior_se_puede_leer`, `avisa_si_las_alertas_son_de_otra_version` |
+| INV-19 | Lo que la persona anota no toca la base y volver a analizar no lo borra | `la_ultima_revision_manda_y_una_linea_rota_no_se_calla`, `una_revision_se_guarda_y_se_ve_en_la_lista` |
 
 ## Sin prueba automática
 Se comprueban a mano; convertirlas en prueba es deuda.

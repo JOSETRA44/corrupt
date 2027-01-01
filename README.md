@@ -4,7 +4,7 @@
 
 CLI y servidor MCP que descargan los datos abiertos de contrataciones del Perú, aplican las mismas reglas a todos y señalan **qué merece investigarse**, con la fuente de cada dato. Para periodistas, ciudadanos y autoridades.
 
-> Una alerta es una pregunta, no una acusación. Las reglas son **experimentales**: solo dos tienen una primera [muestra revisada](docs/validacion.md), aún insuficiente.
+> Una alerta es una pregunta, no una acusación. Las reglas son **experimentales**: solo las cinco de fraccionamiento tienen 30 o más [casos revisados](docs/validacion.md), y falta que una persona los repita.
 
 ## Qué puedes preguntarle
 
@@ -12,6 +12,8 @@ CLI y servidor MCP que descargan los datos abiertos de contrataciones del Perú,
 |---|---|
 | «¿Qué casos conviene revisar en Puno?» | `corrup_alertas` |
 | «¿Hubo competidores con un socio en común?» | `corrup_alertas` (`regla="socios-comunes"`) |
+| «¿Cuánto compra esta municipalidad, a quién y con qué alertas?» | `corrup_entidad` |
+| «Muéstrame las órdenes detrás de esta alerta» | `corrup_caso` |
 | «Cuéntame todo sobre este proceso» | `corrup_expediente` |
 | «¿Con qué empresas está vinculado este RUC?» | `corrup_proveedor` |
 | «¿Qué experiencia exigían las bases?» | `corrup_documento` (`buscar="experiencia"`) |
@@ -24,7 +26,10 @@ Requisitos: Windows x64, Rust 1.90 o posterior y las herramientas de C++ de Visu
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/preparar.ps1   # DuckDB y PDFium, con SHA-256 verificado
 cargo build --release
+powershell -ExecutionPolicy Bypass -File scripts/instalar.ps1   # lo copia y lo añade al PATH de tu usuario
 ```
+
+Desde una terminal nueva basta con escribir `corrup`. Para actualizar, compila y repite el último paso; para quitarlo, añádele `-Quitar`.
 
 **Linux (x86-64).** Cada ejecución del CI en main deja el artefacto `corrup-linux-x86_64` (30 días; no es una release): `corrup`, `libduckdb.so` y `libpdfium.so`, que van en la misma carpeta, con sus SHA-256. Para compilarlo: `sh scripts/preparar.sh` y `cargo build --release`. Con poca memoria, `CORRUP_MEMORIA=600MB` y `CORRUP_HILOS=2` bajan los topes de DuckDB, y `CORRUP_TEMPORAL=4GB` le deja más disco temporal.
 
@@ -38,9 +43,32 @@ target\release\corrup alertas --max 10
 
 Cada mes pesa unos 27 MB; la lista de socios, unos 230 MB (se omite con `--sin-socios`).
 
+## Consola
+
+```powershell
+corrup
+```
+
+Sin comando, en una terminal, abre un programa para investigar con el teclado. Parte de preguntas («¿qué caso miro primero?», «¿qué pasa en una entidad?», «¿quién es este proveedor?») y cada pantalla lleva a la siguiente: región → entidad → caso → órdenes → proveedor.
+
+| Tecla | Qué hace |
+|---|---|
+| Enter, Esc | abrir, volver a donde estabas |
+| Tab | siguiente pestaña |
+| `/`, `b` | filtrar la lista, buscar en todo |
+| `o`, `O` | ordenar por otra columna, invertir |
+| `>`, `<` | página siguiente, anterior |
+| `m` | anotar qué concluiste: en pie, explicada o dudosa |
+| `e` | guardar lo que ves en CSV o texto |
+| `?`, `q` | todas las teclas, salir |
+
+Tus anotaciones quedan en `revisiones.jsonl`, en la carpeta de datos, y solo en tu equipo.
+
+## Conectarlo a un agente
+
 **Claude Code**
 ```powershell
-claude mcp add corrup -- C:\ruta\a\corrup\target\release\corrup.exe mcp
+claude mcp add corrup -- corrup mcp
 ```
 
 **Claude Desktop** (`%APPDATA%\Claude\claude_desktop_config.json`), **Cursor** y otros
@@ -65,6 +93,11 @@ No usa claves ni contraseñas.
 | `corrup_estado` | Qué datos hay y qué falta | ninguno |
 | `corrup_alertas` | Casos por prioridad | `regla`, `entidad`, `departamento`, `desde`, `monto_minimo`, `limite`, `pagina` |
 | `corrup_buscar` | Buscar procesos por texto | `texto`, `limite`, `pagina` |
+| `corrup_caso` | Una alerta de órdenes con las órdenes que la sustentan | `clave` |
+| `corrup_regiones` | Compras y alertas por departamento | ninguno |
+| `corrup_entidades` | Entidades con sus compras y alertas | `texto`, `departamento`, `orden`, `limite`, `pagina` |
+| `corrup_entidad` | Perfil de una entidad: cuánto, cómo y a quién compra | `ruc` |
+| `corrup_proveedores` | Proveedores que aparecen en alertas | `texto`, `limite`, `pagina` |
 | `corrup_expediente` | Todo sobre un proceso | `ocid` |
 | `corrup_proveedor` | Perfil y vínculos de una empresa | `ruc` |
 | `corrup_documento` | Leer un documento por página | `url`, `desde_pagina`, `hasta_pagina`, `buscar` |
@@ -99,6 +132,8 @@ Salida: 0 bien · 1 fuente o programa · 2 uso · 3 no encontrado · 4 acceso bl
 
 ```bash
 corrup alertas --departamento PUNO --max 200 -f csv -o puno.csv
+corrup entidades --departamento PUNO --orden tasa --max 20
+corrup entidad 20131378620
 corrup alertas --regla socios-comunes -f jsonl | jq -r .ocid
 corrup informe 1266169 -o informe.md
 corrup sql "SELECT metodo, count(*) n, avg(ofertas) FROM proceso GROUP BY 1 ORDER BY 2 DESC" -f md

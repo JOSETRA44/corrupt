@@ -27,9 +27,11 @@ Lee solo lo demás que necesites:
 powershell -ExecutionPolicy Bypass -File scripts/preparar.ps1   # una vez: DuckDB y PDFium
 sh scripts/preparar.sh                                          # en Linux, una vez: DuckDB (o usa el artefacto del CI)
 cargo build --release                                           # ~2,5 min y ~1,3 GB
+powershell -ExecutionPolicy Bypass -File scripts/instalar.ps1   # copia lo compilado y lo pone en el PATH del usuario
 cargo test --release --workspace                                # sin red
 cargo clippy --release --workspace --all-targets -- -D warnings
 target\release\corrup estado -f json                            # qué datos hay
+target\release\corrup                                           # consola para investigar (SPEC-0019)
 python -I -X utf8 scripts/probar_mcp.py                         # MCP de punta a punta, sin red
 python -I -X utf8 scripts/validar.py                            # muestras para medir reglas
 python -I -X utf8 scripts/casos.py                              # ¿ven las reglas los casos ya documentados?

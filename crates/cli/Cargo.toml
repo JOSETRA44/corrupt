@@ -12,5 +12,6 @@ corrup-infra.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 clap = { version = "4.6", features = ["derive", "env"] }
+ratatui = { version = "0.30", default-features = false, features = ["crossterm", "layout-cache"] }
 rmcp = { version = "3.17", default-features = false, features = ["base64", "macros", "server", "transport-io", "schemars"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

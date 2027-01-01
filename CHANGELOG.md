@@ -2,6 +2,8 @@
 
 ## [Sin publicar]
 ### Corregido
+- SPEC-0019: filtrar alertas por departamento escondía todas las de órdenes, porque usaba el departamento del proceso y una orden no tiene proceso. En la base local eran 25 369 de 40 622 (62 %). Ahora se usa el de la entidad, y Callao es uno solo. La suma por departamentos es igual al total: 38 400 casos.
+- Una base creada por una versión anterior del programa fallaba en `corrup estado` si le faltaba una tabla nueva (`aviso_fuente`). Al abrirla para leer se añaden, vacías, las que falten.
 - DT-006 (en parte): `corrup documento` pasa por OCR las imágenes de un DOCX, como un acta escaneada pegada en Word. Antes esa página quedaba sin texto.
   - **Qué se lee:** una página sin texto legible que trae imágenes pasa por OCR, con el mismo cupo de páginas que los PDF. La lectura la marca con `ocr`. La imagen se busca por su `r:embed` en `word/_rels/document.xml.rels`.
   - **Formatos:** PNG y JPEG, en Rust puro (`png` y `zune-jpeg`). Una imagen de más de 40 millones de puntos o de más de 20 MB no se decodifica.
@@ -70,10 +72,15 @@
 - `fraccionamiento` (v2) toma el tema del objeto de la orden, no del destino («… para el hospital»), de la fórmula de trámite («la presente orden tiene por objeto…») ni de los códigos de documento; ya no cuenta recibos de agua y luz, actualizaciones de órdenes ni reconocimientos de deuda. En una muestra sellada de 40 alertas, lo que afirma se sostiene en 38 (IC95 83–99 %), frente a 33 de la v1 (67–93 %), y conserva las 33 preguntas en pie de la v1. Alertas de 2024-01 a 2026-11: 25 369 → 23 104 (SPEC-0002, fase 1).
 - `postor-unico` y `socios-comunes` (v2) ya no llaman «ofertas» a los postores que cuenta el OECE: en 20 de 21 procesos revisados son más que las ofertas reales. La detección no cambia todavía (OBS-0001).
 ### Añadido
+- `scripts/instalar.ps1`: copia el programa a `%LOCALAPPDATA%\Programs\corrup` y lo añade al PATH del usuario, sin administrador. Actualiza aunque el servidor MCP esté abierto, y `-Quitar` lo desinstala.
 - `scripts/sin_objeto.py` (SPEC-0021): cuenta, sella y abre una muestra de lo que una lista `sin_objeto` nueva quita en las tres reglas que la usan, en una sola hoja ciega que no dice regla ni rama. Lo prueba `scripts/pruebas/probar_sin_objeto.py`, sin red y en CI.
 - Conteo con el binario real de Linux de las cinco reglas de fraccionamiento sobre los datos de CONOSCE: el binario y `medir.py` dan las mismas alertas, una por una (23 104, 12 624, 2 923, 324 y 5 265). Incluye las tres contadas hasta ahora solo con `medir.py`.
 - `CORRUP_TEMPORAL` («4GB») sube el tope del disco temporal de DuckDB, que sigue en 1 GB si no se define. Con `CORRUP_MEMORIA=500MB`, `corrup analizar` sobre 35 meses de órdenes llenaba 1 GB al guardar y fallaba. `comparar_binario.py` usa `CORRUP_HILOS` también en su lado de `medir.py`.
 - SPEC-0007, parte E: `repetir.py preparar … --partes=E` prepara 20 casos de SPEC-0017 (`fraccionamiento-repartido-corte-de-mes`) para la repetición humana (semilla `spec0007-repeticion-e-1`, sellada). Las hojas 1, C y D siguen iguales. Quedan 100 casos en cinco partes para una persona.
+- SPEC-0019: consola para investigar con el teclado, al ejecutar `corrup` sin comando en una terminal o con `corrup consola`. Comandos `regiones`, `entidades`, `entidad`, `proveedores`, `caso`, `revisar` y `revisiones`, y cinco herramientas MCP (`corrup_regiones`, `corrup_entidades`, `corrup_entidad`, `corrup_proveedores`, `corrup_caso`). Las tres puertas usan las mismas consultas.
+  - **Alertas de órdenes:** `caso` muestra las órdenes que la sustentan y marca las que cita.
+  - **Anotaciones:** lo que concluyes de un caso queda en `revisiones.jsonl`, en tu equipo, fuera de la base.
+  - **Versión de las reglas:** la tabla `evaluacion` guarda con qué versión se evaluó cada regla. `estado` y la consola avisan si falta reevaluar.
 - Regla `fraccionamiento-repartido-corte-de-mes` (v1, experimental, SPEC-0017): la misma compra repartida entre 2 y 6 proveedores y partida por el cambio de mes, en una ventana de 30 días dentro del mismo año. Usa el tema, el tope, los descartes y los filtros de `fraccionamiento-repartido` v7. No ve lo que ya ve esa regla en uno de los dos meses, ni a un proveedor que llega solo al tope. Da 5 265 alertas en 2024-01 a 2026-11. En una muestra sellada de ventanas nunca usadas para diseñarla, la pregunta se sostiene en 43 de 50 (IC95 73–94 %). Con sus pruebas en `reglas.rs`, `scripts/repartida_corte.py` y su prueba en CI, y su comparación con el binario.
 - SPEC-0018: banco de casos ya documentados (`casos/casos.json`) y `scripts/casos.py`, que dice cuáles ven las reglas, cuáles se les escapan y cuáles no están en los datos.
 - Regla `fraccionamiento-persona` v1 (experimental): 324 alertas, pregunta en pie en 44 de 50 (IC95 76–94 %). Sale de un caso que ninguna regla veía.

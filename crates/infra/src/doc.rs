@@ -67,7 +67,7 @@ pub(crate) fn del_doc(bytes: &[u8]) -> Result<Vec<String>, String> {
     if clx.get(i) != Some(&0x02) { return Err(malo()); }
     let lcb = u32_en(clx, i + 1).ok_or_else(malo)? as usize;
     let plc = clx.get(i + 5..i + 5 + lcb).ok_or_else(malo)?;
-    if lcb < 4 || (lcb - 4) % 12 != 0 { return Err(malo()); }
+    if lcb < 4 || !(lcb - 4).is_multiple_of(12) { return Err(malo()); }
     let n = (lcb - 4) / 12;
     let mut texto = String::new();
     let mut quedan = ccp_text;

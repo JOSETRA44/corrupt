@@ -66,6 +66,10 @@ orden(e1, P, "ADQUISICION DE CALAMINA GALVANIZADA", 15000, "2024-04-03")
 orden(e1, P, "ADQUISICION DE YESO BOLSA", 12000, "2024-03-29")
 orden(e1, P, "ADQUISICION DE YESO BOLSA", 12000, "2024-03-29")
 orden(e1, P, "ADQUISICION DE YESO BOLSA", 12000, "2024-04-02")
+# SPEC-0014: un tema sin objeto y servicios que no son sobre bienes; la v1 los ve, la v2 no.
+orden(e1, P, "ADQUISICION DE MEDICAMENTOS PARA FARMACIA", 15000, "2024-03-25")
+orden(e1, P, "ADQUISICION DE MEDICAMENTOS PARA FARMACIA", 15000, "2024-03-29")
+orden(e1, P, "ADQUISICION DE MEDICAMENTOS PARA FARMACIA", 15000, "2024-04-04")
 c = duckdb.connect()
 c.execute(corte_mes.medir.ESQUEMA)
 c.executemany("INSERT INTO orden VALUES (" + ", ".join("?" * 14) + ")", filas)
@@ -74,10 +78,10 @@ for mes in sorted({f[0] for f in filas}):
 c.close()
 
 r = corte_mes.alertas()
-comprobar(r["alertas"] == 1 and r["celdas"] == 1 and r["mitad_de_ajuste"] == 1,
-          "una alerta: el cemento partido entre marzo y abril; ni lo que ve fraccionamiento, ni diciembre-enero, ni más de 30 días")
+comprobar(r["alertas"] == 2 and r["celdas"] == 2 and r["mitad_de_ajuste"] == 2,
+          "v1: el cemento y los medicamentos partidos entre marzo y abril; ni lo que ve fraccionamiento, ni diciembre-enero, ni más de 30 días")
 db = duckdb.connect(str(DATOS / "medir.duckdb"), read_only=True)
-detalle, valor = db.execute("SELECT detalle, valor FROM alerta_fraccionamiento_corte_de_mes_v1").fetchone()
+detalle, valor = db.execute("SELECT detalle, valor FROM alerta_fraccionamiento_corte_de_mes_v1 WHERE detalle LIKE '%cemento%'").fetchone()
 db.close()
 comprobar(detalle.startswith("3 órdenes sobre «cemento portland» del 25/03 al 05/04/2024 suman S/ 45000.00") and valor == 45000,
           "el detalle da la ventana y la suma exactas")
@@ -88,7 +92,7 @@ hoja = (carpeta / "hoja.md").read_text(encoding="utf-8")
 comprobar("PROVEEDOR 2" not in hoja and "2024-03-25" in hoja and "2024-04-05" in hoja and "PINTURA" not in hoja,
           "la hoja no muestra el proveedor y solo trae las órdenes de la ventana")
 sello = json.loads((carpeta / "sello.json").read_text(encoding="utf-8"))
-comprobar(sello["alertas_totales"] == 1 and sello["poblacion_mitad_de_ajuste"] == 1 and len(sello["regla_sha256"]) == 64, "el sello anota totales y huellas")
+comprobar(sello["alertas_totales"] == 2 and sello["poblacion_mitad_de_ajuste"] == 2 and len(sello["regla_sha256"]) == 64, "el sello anota totales y huellas")
 try:
     corte_mes.abrir(carpeta)
     comprobar(False, "no abre una revisión vacía")
@@ -101,11 +105,17 @@ with open(carpeta / "revision.csv", "w", encoding="utf-8", newline="") as f:
     w.writerows([k, 4, "prueba"] for k in llave)
 corte_mes.abrir(carpeta)
 res = json.loads((carpeta / "resultado.json").read_text(encoding="utf-8"))
-comprobar(res["veredicto"] == "no nace: no aporta volumen" and res["pregunta_en_pie"][:2] == [1, 1], "con 1 alerta no nace por volumen")
+comprobar(res["veredicto"] == "no nace: no aporta volumen" and res["pregunta_en_pie"][:2] == [2, 2], "con 2 alertas no nace por volumen")
 excl = DATOS / "llave_vieja.json"
 excl.write_text(json.dumps({"casos": {"X": {"clave": next(iter(llave.values()))["clave"]}}}), encoding="utf-8")
 corte_mes.sellar("prueba-2", 5, corte_mes.CANDIDATA, [str(excl)])
-comprobar(json.loads((DATOS / "muestras" / "fraccionamiento-corte-de-mes-prueba-2" / "sello.json").read_text(encoding="utf-8"))["casos"] == 0,
+comprobar(json.loads((DATOS / "muestras" / "fraccionamiento-corte-de-mes-prueba-2" / "sello.json").read_text(encoding="utf-8"))["casos"] == 1,
           "--excluir deja fuera las celdas ya vistas")
+V2 = corte_mes.medir.RAIZ / "docs" / "candidatas" / "fraccionamiento-corte-de-mes-v2"
+r2 = corte_mes.alertas(V2)
+db = duckdb.connect(str(DATOS / "medir.duckdb"), read_only=True)
+d2, = db.execute("SELECT detalle FROM alerta_fraccionamiento_corte_de_mes_v2").fetchone()
+db.close()
+comprobar(r2["version"] == 2 and r2["alertas"] == 1 and "cemento" in d2, "v2 (SPEC-0014): queda el cemento; el tema sin objeto («medicamentos») sale")
 t.cleanup()
 print("todo bien")

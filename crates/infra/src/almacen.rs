@@ -15,26 +15,28 @@ pub struct AlmacenDuck {
 /// salvo que `CORRUP_MEMORIA` pida otra («600MB», «1GB»), y los hilos los que DuckDB elija salvo `CORRUP_HILOS`:
 /// en un equipo con poca memoria, DuckDB pasa al disco temporal en vez de agotarla.
 fn limites() -> Resultado<String> {
-    limites_con(std::env::var("CORRUP_MEMORIA").ok().as_deref(), std::env::var("CORRUP_HILOS").ok().as_deref())
+    let var = |n: &str| std::env::var(n).ok();
+    limites_con(var("CORRUP_MEMORIA").as_deref(), var("CORRUP_HILOS").as_deref(), var("CORRUP_TEMPORAL").as_deref())
 }
 
-fn limites_con(memoria: Option<&str>, hilos: Option<&str>) -> Resultado<String> {
+/// `CORRUP_TEMPORAL` sube el tope del disco temporal (1 GB): con poca memoria, DuckDB pasa más al disco, y con 500 MB
+/// `analizar` llegó a llenar 1 GB al guardar (2027-01-01, datos de 2024-01 a 2026-11).
+fn limites_con(memoria: Option<&str>, hilos: Option<&str>, temporal: Option<&str>) -> Resultado<String> {
     fn vacio(v: Option<&str>) -> Option<&str> {
         v.map(str::trim).filter(|v| !v.is_empty())
     }
-    let mut s = String::from("SET max_temp_directory_size='1GB'; SET preserve_insertion_order=false; ");
-    match vacio(memoria) {
-        None => s.push_str("SET memory_limit='2GB';"),
-        Some(m) => {
-            let corte = m.find(|c: char| !c.is_ascii_digit()).unwrap_or(m.len());
-            let (n, unidad) = m.split_at(corte);
-            if !matches!(n.parse::<u32>(), Ok(x) if x > 0) || !["MB", "GB"].contains(&unidad.to_ascii_uppercase().as_str()) {
-                return Err(Falla::new(Codigo::Usage, format!("CORRUP_MEMORIA no es una cantidad: «{m}»"),
-                    "Usa un entero con MB o GB, por ejemplo CORRUP_MEMORIA=600MB."));
-            }
-            s.push_str(&format!("SET memory_limit='{n}{}';", unidad.to_ascii_uppercase()));
+    fn cantidad(variable: &str, valor: &str) -> Resultado<String> {
+        let corte = valor.find(|c: char| !c.is_ascii_digit()).unwrap_or(valor.len());
+        let (n, unidad) = valor.split_at(corte);
+        if !matches!(n.parse::<u32>(), Ok(x) if x > 0) || !["MB", "GB"].contains(&unidad.to_ascii_uppercase().as_str()) {
+            return Err(Falla::new(Codigo::Usage, format!("{variable} no es una cantidad: «{valor}»"),
+                format!("Usa un entero con MB o GB, por ejemplo {variable}=600MB.")));
         }
+        Ok(format!("{n}{}", unidad.to_ascii_uppercase()))
     }
+    let temporal = vacio(temporal).map(|t| cantidad("CORRUP_TEMPORAL", t)).transpose()?.unwrap_or_else(|| "1GB".into());
+    let memoria = vacio(memoria).map(|m| cantidad("CORRUP_MEMORIA", m)).transpose()?.unwrap_or_else(|| "2GB".into());
+    let mut s = format!("SET max_temp_directory_size='{temporal}'; SET preserve_insertion_order=false; SET memory_limit='{memoria}';");
     if let Some(h) = vacio(hilos) {
         match h.parse::<u16>() {
             Ok(n) if n > 0 => s.push_str(&format!(" SET threads={n};")),
@@ -270,20 +272,22 @@ mod tests {
     /// `CORRUP_MEMORIA` y `CORRUP_HILOS` solo admiten cantidades: el valor va dentro de un `SET`.
     #[test]
     fn los_topes_de_memoria_e_hilos_se_leen_y_se_validan() {
-        let s = limites_con(None, None).unwrap();
+        let s = limites_con(None, None, None).unwrap();
         assert!(s.contains("memory_limit='2GB'") && !s.contains("threads"), "{s}");
-        let s = limites_con(Some(" 600mb "), Some("2")).unwrap();
-        assert!(s.contains("memory_limit='600MB'") && s.contains("SET threads=2;"), "{s}");
-        assert!(limites_con(Some(""), Some("")).unwrap().contains("memory_limit='2GB'"));
+        let s = limites_con(Some(" 600mb "), Some("2"), Some("8gb")).unwrap();
+        assert!(s.contains("memory_limit='600MB'") && s.contains("SET threads=2;") && s.contains("max_temp_directory_size='8GB'"), "{s}");
+        assert!(limites_con(None, None, None).unwrap().contains("max_temp_directory_size='1GB'"));
+        assert!(limites_con(None, None, Some("1GB'; SET x=1")).is_err() && limites_con(None, None, Some("0MB")).is_err());
+        assert!(limites_con(Some(""), Some(""), Some("")).unwrap().contains("memory_limit='2GB'"));
         for malo in ["600", "MB", "0GB", "1TB", "1GB'; DROP TABLE orden; --", "-1GB", "1.5GB"] {
-            assert!(limites_con(Some(malo), None).is_err(), "{malo}");
+            assert!(limites_con(Some(malo), None, None).is_err(), "{malo}");
         }
         for malo in ["0", "-2", "dos", "2; SET x=1"] {
-            assert!(limites_con(None, Some(malo)).is_err(), "{malo}");
+            assert!(limites_con(None, Some(malo), None).is_err(), "{malo}");
         }
         // Lo que sale es SQL válido para DuckDB.
         let a = AlmacenDuck::en_memoria().unwrap();
-        a.con.execute_batch(&limites_con(Some("300MB"), Some("1")).unwrap()).unwrap();
+        a.con.execute_batch(&limites_con(Some("300MB"), Some("1"), None).unwrap()).unwrap();
         let (m, h): (String, i64) = a.con.query_row("SELECT current_setting('memory_limit'), current_setting('threads')", [], |f| Ok((f.get(0)?, f.get(1)?))).unwrap();
         assert!(m.contains("286") || m.contains("300"), "{m}");
         assert_eq!(h, 1);

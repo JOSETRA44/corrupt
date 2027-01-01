@@ -1,4 +1,4 @@
--- Candidata de SPEC-0006: la misma necesidad repartida entre 2 o 3 proveedores en el mes, de modo que ninguno
+-- SPEC-0006: la misma necesidad repartida entre 2 o 3 proveedores en el mes, de modo que ninguno
 -- supera el tope solo. Mismo tema, tope y descartes que `fraccionamiento` v2; solo bienes.
 -- Primero se descartan, con una suma barata, las entidades y meses que no pueden superar el límite.
 WITH base AS NOT MATERIALIZED (

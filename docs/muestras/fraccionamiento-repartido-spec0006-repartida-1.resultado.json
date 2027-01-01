@@ -1,0 +1,664 @@
+{
+ "sello": {
+  "spec": "SPEC-0006",
+  "regla": "fraccionamiento-repartido",
+  "version": 1,
+  "semilla": "spec0006-repartida-1",
+  "n": 50,
+  "n_control": 25,
+  "casos": 75,
+  "mitad": "ajuste: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || 'BIENES' || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "alertas_totales": 6485,
+  "poblacion_mitad_de_ajuste": {
+   "candidata": 3250,
+   "control": 439
+  },
+  "regla_sha256": "5835442a27a631b0c1014377438831d2401dc466c2161aafc61980a7f8c0aa00",
+  "repartida_py_sha256": "b52bd08b7b6829aa24579a0aeb88e712bd95d4fecdb0c0a6c5dbbb32cf6b6cb5",
+  "sha256_hoja": "d86fd19715c50c2dfbf7f9fbe8f6342192d6e6de128c0a045b832509deb3ac65",
+  "sha256_llave": "1e2e6580786076e103262b26e8dae71e9f99500e9daf4653771554946bba66b5",
+  "sellado": "2027-01-01T06:07:33+00:00"
+ },
+ "ramas": {
+  "candidata": {
+   "n": 50,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 7,
+    "explicación inocente": 1,
+    "pregunta en pie": 42
+   },
+   "pregunta_en_pie": [
+    42,
+    50,
+    0.709,
+    0.928
+   ]
+  },
+  "control": {
+   "n": 25,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 21,
+    "explicación inocente": 0,
+    "pregunta en pie": 4
+   },
+   "pregunta_en_pie": [
+    4,
+    25,
+    0.045,
+    0.361
+   ]
+  }
+ },
+ "casos": [
+  {
+   "caso": "R001",
+   "clave": "6eecec410c",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "insumos para cosas distintas (6)"
+  },
+  {
+   "caso": "R002",
+   "clave": "e903cc56aa",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«insumos de laboratorio» sin detalle (6)"
+  },
+  {
+   "caso": "R003",
+   "clave": "b94bf36a9f",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "material de afirmado para tramos distintos; bienes consolidables (1)"
+  },
+  {
+   "caso": "R004",
+   "clave": "2802e3d77a",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "camisetas de algodón (1)"
+  },
+  {
+   "caso": "R005",
+   "clave": "e22157d4f2",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "agregados (1)"
+  },
+  {
+   "caso": "R006",
+   "clave": "c15956f52d",
+   "rama": "control",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "insumos del vaso de leche; mismo programa"
+  },
+  {
+   "caso": "R007",
+   "clave": "3c67522997",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "cemento (1)"
+  },
+  {
+   "caso": "R008",
+   "clave": "e605441caa",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "agregados (1)"
+  },
+  {
+   "caso": "R009",
+   "clave": "d4c8cea060",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "materiales de limpieza (1)"
+  },
+  {
+   "caso": "R010",
+   "clave": "ccf5c03537",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "equipos para el mismo CUI (4)"
+  },
+  {
+   "caso": "R011",
+   "clave": "032b5d9aa8",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«insumos de laboratorio» sin detalle (6)"
+  },
+  {
+   "caso": "R012",
+   "clave": "ae73eb8456",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "dos órdenes son consumo de meses anteriores; sin ellas quedan dos (7 y 8)"
+  },
+  {
+   "caso": "R013",
+   "clave": "01cdf08fad",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«dispositivos médicos» sin detalle (6)"
+  },
+  {
+   "caso": "R014",
+   "clave": "edbfda8908",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "uniforme de trabajo"
+  },
+  {
+   "caso": "R015",
+   "clave": "cb384473ac",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "aceites lubricantes y grasa (1)"
+  },
+  {
+   "caso": "R016",
+   "clave": "6db99f424f",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "repuestos y accesorios para vehículos y maquinaria (1)"
+  },
+  {
+   "caso": "R017",
+   "clave": "463ba560c1",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«dispositivos médicos» sin detalle (6)"
+  },
+  {
+   "caso": "R018",
+   "clave": "75c09a7056",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "«insumos agrícolas» sin detalle; lo del mismo proyecto es de un solo proveedor (6 y 8)"
+  },
+  {
+   "caso": "R019",
+   "clave": "5c5b54b017",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "R020",
+   "clave": "0e2592a8da",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«medicamentos» sin detalle (6)"
+  },
+  {
+   "caso": "R021",
+   "clave": "51ea39bb06",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "prótesis totales; misma familia (1)"
+  },
+  {
+   "caso": "R022",
+   "clave": "b3cab338bb",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«insumo médico» sin detalle (6)"
+  },
+  {
+   "caso": "R023",
+   "clave": "7db16f5e1a",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  },
+  {
+   "caso": "R024",
+   "clave": "38c3245ff5",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "filtros y lubricantes (1)"
+  },
+  {
+   "caso": "R025",
+   "clave": "2ead1e5447",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "oxígeno medicinal (1)"
+  },
+  {
+   "caso": "R026",
+   "clave": "612c774ac4",
+   "rama": "control",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "equipos de venoclisis y de transfusión; misma familia (1)"
+  },
+  {
+   "caso": "R027",
+   "clave": "32b887ce60",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«medicamentos» sin detalle (6)"
+  },
+  {
+   "caso": "R028",
+   "clave": "d2526d7632",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«artículos» para cosas distintas (6)"
+  },
+  {
+   "caso": "R029",
+   "clave": "7ebff14773",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«materiales e insumos» sin detalle (6)"
+  },
+  {
+   "caso": "R030",
+   "clave": "21026d4d62",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "medicamentos del mismo memorando e informe citados; ambiguo frente a la regla 6"
+  },
+  {
+   "caso": "R031",
+   "clave": "959d853b35",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«dispositivos médicos» sin detalle (6)"
+  },
+  {
+   "caso": "R032",
+   "clave": "246d89a5ce",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "R033",
+   "clave": "1f051ce7c3",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mandil descartable (1)"
+  },
+  {
+   "caso": "R034",
+   "clave": "bb475bfc8b",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "material de escritorio (1)"
+  },
+  {
+   "caso": "R035",
+   "clave": "e21794731c",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«insumos médicos y productos sanitarios» sin detalle (6)"
+  },
+  {
+   "caso": "R036",
+   "clave": "df52fbf655",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "«material médico» sin detalle (6)"
+  },
+  {
+   "caso": "R037",
+   "clave": "c856ac1691",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "R038",
+   "clave": "0f7e40975e",
+   "rama": "control",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "«medicamentos» sin detalle; lo del mismo oficio no llega al tope (6)"
+  },
+  {
+   "caso": "R039",
+   "clave": "af79d8afd9",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "cemento portland (1)"
+  },
+  {
+   "caso": "R040",
+   "clave": "1ebc36f7bb",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "cemento (1)"
+  },
+  {
+   "caso": "R041",
+   "clave": "5dbfbcfbf9",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "cemento (1)"
+  },
+  {
+   "caso": "R042",
+   "clave": "8907e38ad1",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«insumos médicos» sin detalle (6)"
+  },
+  {
+   "caso": "R043",
+   "clave": "6360ddc26c",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "repuestos de maquinaria y un kit de hemodiálisis: bienes distintos (8)"
+  },
+  {
+   "caso": "R044",
+   "clave": "89cf82bea1",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "agregados (1)"
+  },
+  {
+   "caso": "R045",
+   "clave": "aa918132d1",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "parte es del año anterior; sin ella no llega al tope (7 y 8)"
+  },
+  {
+   "caso": "R046",
+   "clave": "decbc0ee14",
+   "rama": "control",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "medicamentos distintos nombrados"
+  },
+  {
+   "caso": "R047",
+   "clave": "852302a902",
+   "rama": "control",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "atención prehospitalaria; «emergencia» es el nombre del servicio"
+  },
+  {
+   "caso": "R048",
+   "clave": "91277f0aec",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "concreto premezclado; cuatro órdenes justo bajo el tope"
+  },
+  {
+   "caso": "R049",
+   "clave": "d907c2d95c",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "agregados para obras distintas; bienes consolidables (1)"
+  },
+  {
+   "caso": "R050",
+   "clave": "f2ee665701",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "artículos de primera necesidad (1)"
+  },
+  {
+   "caso": "R051",
+   "clave": "004b9eb691",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "cemento (1)"
+  },
+  {
+   "caso": "R052",
+   "clave": "ac500e0e67",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "alimentos para pacientes hospitalizados"
+  },
+  {
+   "caso": "R053",
+   "clave": "07cad936a1",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "insumos para cosas distintas (6)"
+  },
+  {
+   "caso": "R054",
+   "clave": "4eb4b5e81a",
+   "rama": "control",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "«productos farmacéuticos» sin detalle (6)"
+  },
+  {
+   "caso": "R055",
+   "clave": "63e83942a1",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "materiales de ferretería (1)"
+  },
+  {
+   "caso": "R056",
+   "clave": "f9bd9f529e",
+   "rama": "control",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "«medicamentos e insumos» sin detalle (6)"
+  },
+  {
+   "caso": "R057",
+   "clave": "efb45b32d2",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "R058",
+   "clave": "ec750563c4",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "insumos distintos o sin detalle (6)"
+  },
+  {
+   "caso": "R059",
+   "clave": "db9b15fd1e",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "equipos de cómputo (1)"
+  },
+  {
+   "caso": "R060",
+   "clave": "f483850c9d",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«insumos» sin detalle (6)"
+  },
+  {
+   "caso": "R061",
+   "clave": "e3007a7266",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "agregados (1)"
+  },
+  {
+   "caso": "R062",
+   "clave": "a8724648ec",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "R063",
+   "clave": "027e8387f8",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "medicamentos distintos nombrados; los de la misma clase son de un solo proveedor"
+  },
+  {
+   "caso": "R064",
+   "clave": "94ea05fb98",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "tóner (1)"
+  },
+  {
+   "caso": "R065",
+   "clave": "d4f6d7a9cf",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "clips de polímero (1)"
+  },
+  {
+   "caso": "R066",
+   "clave": "df592d5058",
+   "rama": "control",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "«productos farmacéuticos» sin detalle (6)"
+  },
+  {
+   "caso": "R067",
+   "clave": "9e32371be0",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 3,
+   "nota": "declara desabastecimiento"
+  },
+  {
+   "caso": "R068",
+   "clave": "3da15d7323",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "papel bond para distintos CUI; bienes consolidables (1)"
+  },
+  {
+   "caso": "R069",
+   "clave": "005f200768",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "materiales de construcción para la misma subgerencia (1)"
+  },
+  {
+   "caso": "R070",
+   "clave": "c72801219f",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "microcatéteres (1)"
+  },
+  {
+   "caso": "R071",
+   "clave": "85c16ed4df",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "esparadrapo y una balanza: bienes distintos (8)"
+  },
+  {
+   "caso": "R072",
+   "clave": "c9856027de",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "pintura látex para distintos CUI; bienes consolidables (1)"
+  },
+  {
+   "caso": "R073",
+   "clave": "c133b86b2f",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "indumentaria (1)"
+  },
+  {
+   "caso": "R074",
+   "clave": "9139e19b85",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  },
+  {
+   "caso": "R075",
+   "clave": "58cd90b4b0",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "merchandising (1)"
+  }
+ ],
+ "veredicto": "nace como experimental",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": true,
+  "ic95_bajo": 0.709,
+  "fisher_candidata_sobre_control": 0.0
+ }
+}

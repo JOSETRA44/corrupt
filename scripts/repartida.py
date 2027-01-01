@@ -1,4 +1,4 @@
-"""SPEC-0006: mide la candidata `fraccionamiento-repartido` con una muestra sellada, sin el binario ni el OECE.
+"""SPEC-0006: mide `fraccionamiento-repartido` con una muestra sellada, sin el binario ni el OECE.
 
 Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos de `medir.py`):
 
@@ -18,7 +18,7 @@ import medir  # noqa: E402
 
 DATOS = medir.DATOS
 IDENT = "fraccionamiento-repartido"
-CANDIDATA = medir.RAIZ / "docs" / "candidatas" / IDENT
+CANDIDATA = medir.RAIZ / "reglas"
 # La misma partición que SPEC-0005. Su mitad de prueba ya se revisó; aquí se mide solo en la de ajuste, nunca mirada.
 PARTICION = ("substr(md5('corrup-vinculos|' || entidad_ruc || '|' || 'BIENES' || '|' || tema || '|' || "
              "strftime(periodo, '%m/%Y')), 1, 1)")

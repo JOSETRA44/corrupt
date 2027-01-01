@@ -24,6 +24,7 @@ limites = [
   "Agrupa por el mismo tema que `fraccionamiento` y deja fuera los temas sin objeto claro («insumos», «dispositivos», «delegado local»).",
   "No ve lo que ya ve `fraccionamiento`: si un proveedor, solo, supera el tope, la alerta es de aquella regla.",
   "Las entidades no siempre registran todas sus órdenes.",
+  "Precisión medida (v1, 2027-01-01): hay una pregunta en pie en 42 de 50 alertas al azar (IC95 71–93 %), revisadas solo con las descripciones públicas, en celdas nunca usadas para diseñarla. No mide si hubo fraccionamiento (SPEC-0006).",
 ]
 [parametros]
 tramite = "\\b(OFICIO|MEMORANDUM|MEMORANDO|MEMO|INFORME|NOTA|PEDIDO|ANEXO|PROVEIDO|CARTA|SOLICITUD|EXPEDIENTE|EXP|RJ|RD|RM|RS|RG|RESOLUCION( [A-Z]+)?|TRANSF?|P/C|SIAF)\\s*(N[°ºª.]?|NRO\\.?)?\\s*[^ ]*[0-9][^ ]*"

@@ -8,7 +8,7 @@ Actualizado el 2027-01-01. Si cambias algo de aquí, cambia también la fecha.
 |---|---|---|
 | 1. Bases | hecha | Constitución, capas, pruebas, CI |
 | 2. Datos | hecha | OECE mensual; sanciones, socios y órdenes de CONOSCE |
-| 3. Reglas | **experimentales** | Ocho reglas; solo `fraccionamiento` tiene 30 o más casos revisados ([fase 1](specs/SPEC-0002-validar-reglas.md#fase-1)) |
+| 3. Reglas | **experimentales** | Nueve reglas; solo `fraccionamiento` y `fraccionamiento-repartido` tienen 30 o más casos revisados ([fase 1](specs/SPEC-0002-validar-reglas.md#fase-1)) |
 | 4. Documentos | a medias | Lee PDF, ZIP y escaneados. Aún no extrae ofertas, adendas ni firmantes como datos |
 | 5. Agente | hecha | Diez herramientas MCP de solo lectura |
 | 6. Solicitudes de información | a medias | Redacta el borrador; no envía ni sigue el plazo |
@@ -21,6 +21,7 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 | `postor-unico` | 1 622 | Lo que señala es cierto (8 de 8), pero se le escapa la mayoría: OBS-0001 |
 | `socios-comunes` | 5 506 | **Dudosa**: no prueba que ambas ofertaran (OBS-0001) |
 | `monto-crece` | 2 220 | La v1 acertó 6 de 8 por completo. La v2 sigue sin medir: necesita el OECE y los documentos del SEACE. Su muestra está fijada y lista ([fase 4](specs/SPEC-0002-validar-reglas.md#fase-4)) |
+| `fraccionamiento-repartido` | 6 485 (v1) | Nueva (SPEC-0006): la misma compra de bienes repartida entre 2 o 3 proveedores, que `fraccionamiento` no ve. Pregunta en pie en 42 de 50 al azar (IC95 71–93 %); pasó la regla fijada por dos casos |
 | `fraccionamiento` | 23 104 (v2) | Precisa pero poco sensible: la afirmación se sostiene en 38 de 40 al azar (IC95 83–99 %), pero solo ve ~53 % (IC95 43–65 %) de las celdas con pregunta ([fase 2](specs/SPEC-0002-validar-reglas.md#fase-2)) |
 | `plazo-corto` | 3 753 | Sin validar; marca por diseño a los más rápidos de cada grupo |
 | `proveedor-nuevo` | 2 115 (v1) | Sin validar (v2 desde DT-015: el texto aclara que la lista de socios es la vigente). Usa un sustituto de la fecha de creación |
@@ -29,7 +30,7 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 
 `fraccionamiento` conoce la UIT de 2027 (DS 325-2026-EF). Ante un año sin UIT falla y lo nombra, en vez de callar (DT-011).
 
-Desde DT-012 cada alerta tiene su propio `id` (incluye el detalle). `corrup alertas` ya no junta en una fila dos alertas de `fraccionamiento` del mismo par y fecha. Los `id` cambiaron respecto de los de antes del 2026-12-31. Desde DT-013 eso vale en las ocho reglas: un empate ya no lo decide el orden de las filas, y `socios-comunes` no duplica una alerta cuando un RUC figura con dos nombres. Lo prueba `el_id_no_depende_del_orden_de_los_datos`. En los casos con empate, el `id` o el sujeto pueden diferir de los de antes. Cuántos son no se midió: falta el OECE.
+Desde DT-012 cada alerta tiene su propio `id` (incluye el detalle). `corrup alertas` ya no junta en una fila dos alertas de `fraccionamiento` del mismo par y fecha. Los `id` cambiaron respecto de los de antes del 2026-12-31. Desde DT-013 eso vale en todas las reglas: un empate ya no lo decide el orden de las filas, y `socios-comunes` no duplica una alerta cuando un RUC figura con dos nombres. Lo prueba `el_id_no_depende_del_orden_de_los_datos`. En los casos con empate, el `id` o el sujeto pueden diferir de los de antes. Cuántos son no se midió: falta el OECE.
 
 `corrup_sql` solo admite un SELECT (INV-20): antes, una consulta que cerrara el envoltorio colaba otras sentencias, y solo la configuración de solo lectura frenaba lo peligroso. Tres pruebas lo vigilan en CI. Desde DT-016, una columna llamada `t` ya no rompe la consulta.
 
@@ -55,6 +56,7 @@ SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-1
 3. [SPEC-0003](specs/SPEC-0003-seguimiento-de-solicitudes.md): enviar solicitudes con aprobación y seguir su plazo.
 4. [SPEC-0004](specs/SPEC-0004-mas-fuentes.md): más fuentes, de compras y de otros dominios.
 5. [SPEC-0005](specs/SPEC-0005-vinculos.md): análisis de vínculos. Cruza la lista pública de socios y representantes con las órdenes para ver compras repartidas entre empresas que comparten persona, que `fraccionamiento` no ve. En 35 meses hay unas 650 celdas así (307 en la mitad de prueba). La primera muestra la dejó como candidata frágil (28 de 30). La **confirmación** (2027-01-01), con solo celdas de 2 proveedores, criterio escrito antes y 50 por rama, **no la sostuvo**: 30 de 50 vinculadas (IC95 45–74 %) frente a 33 de 50 sin vínculo (51–79 %), p = 0,80. **No nace ninguna regla**: el vínculo no aporta sobre agrupar la misma necesidad entre dos proveedores cualesquiera. Esa pregunta de la línea base queda para su propia spec. Prototipo en `scripts/vinculos.py`, con su prueba en CI. DUTIC-mcp no aporta a la detección (evaluación en la spec).
+6. [SPEC-0006](specs/SPEC-0006-compra-repartida.md): la pregunta de la línea base de SPEC-0005, como regla aparte, solo para bienes. Nació `fraccionamiento-repartido` (experimental): 6 485 alertas, pregunta en pie en 42 de 50 (IC95 71–93 %). Siguiente: que una persona repita 20 casos y, quizá, afinar `sin_objeto`, siempre con una medida nueva.
 
 ## Rumbo abierto
 Ideas sin spec. No son compromisos ni un límite; cuando una se retome, se escribe su spec.

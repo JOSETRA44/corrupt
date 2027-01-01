@@ -30,7 +30,7 @@ const LP: &str = "Licitación Pública";
 #[test]
 fn todas_las_reglas_corren_sobre_datos_vacios() {
     let reglas = cargar_reglas(None).unwrap();
-    assert_eq!(reglas.len(), 8);
+    assert_eq!(reglas.len(), 9);
     let mut a = AlmacenDuck::en_memoria().unwrap();
     for r in &reglas {
         assert_eq!(a.evaluar(r).unwrap(), 0, "{}", r.id);
@@ -159,6 +159,35 @@ fn fraccionamiento() {
 }
 
 /// SPEC-0002, fase 1: el tema sale del objeto, no del destino, de la fórmula de trámite ni de los códigos.
+/// SPEC-0006: la misma compra de bienes repartida entre 2 o 3 proveedores, sin que ninguno supere el tope solo.
+#[test]
+fn fraccionamiento_repartido() {
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    let orden = |prov: &str, i: u32, monto: f64, obj: &str, desc: &str| format!(
+        "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','{prov}-{i}','{desc}','{obj}','Emitida','{menor}',{monto},'Nuevos Soles','{prov}','P{prov}','2026-03-{:02}');", i + 1);
+    let varias = |prov: &str, n: u32, monto: f64, obj: &str, desc: &str| (0..n).map(|i| orden(prov, i, monto, obj, desc)).collect::<String>();
+    // Tope de 2026: 8 × 5 500 = 44 000.
+    let d = [
+        // Alerta: 3 órdenes de tóner de dos proveedores suman 45 000; ninguno lo supera solo.
+        varias("20A", 2, 15000.0, "BIENES", "ADQUISICIÓN DE TÓNER PARA IMPRESORA"), varias("20B", 1, 15000.0, "BIENES", "ADQUISICIÓN DE TÓNER"),
+        // Cuatro proveedores: fuera de lo medido.
+        ["20C", "20D", "20E", "20F"].iter().map(|p| varias(*p, 1, 12000.0, "BIENES", "ADQUISICIÓN DE CEMENTO PORTLAND")).collect(),
+        // Un tema sin objeto no dice qué se compró.
+        varias("20G", 2, 15000.0, "BIENES", "ADQUISICIÓN DE INSUMOS"), varias("20H", 1, 15000.0, "BIENES", "ADQUISICIÓN DE INSUMOS"),
+        // Servicios: el mismo tema junta trabajos de sitios distintos.
+        varias("20I", 2, 15000.0, "SERVICIOS", "SERVICIO DE ALQUILER DE VOLQUETE"), varias("20J", 1, 15000.0, "SERVICIOS", "SERVICIO DE ALQUILER DE VOLQUETE"),
+        // Lo que ya ve `fraccionamiento`: un proveedor, solo, supera el tope.
+        varias("20K", 3, 15000.0, "BIENES", "ADQUISICIÓN DE PINTURA LATEX"), varias("20L", 1, 9000.0, "BIENES", "ADQUISICIÓN DE PINTURA LATEX"),
+        // Pagos de lo ya servido y emergencias declaradas en la orden.
+        varias("20M", 2, 15000.0, "BIENES", "ADQUISICIÓN DE ARENA GRUESA CORRESPONDIENTE AL MES DE ENERO"),
+        varias("20N", 1, 15000.0, "BIENES", "ADQUISICIÓN DE ARENA GRUESA CORRESPONDIENTE AL MES DE ENERO"),
+        varias("20O", 2, 15000.0, "BIENES", "ADQUISICIÓN DE AGUA EMBOTELLADA POR EMERGENCIA"), varias("20P", 1, 15000.0, "BIENES", "ADQUISICIÓN DE AGUA EMBOTELLADA POR EMERGENCIA"),
+        // Dos proveedores que no llegan al tope.
+        varias("20Q", 2, 10000.0, "BIENES", "ADQUISICIÓN DE PAPEL BOND"), varias("20R", 1, 10000.0, "BIENES", "ADQUISICIÓN DE PAPEL BOND"),
+    ].concat();
+    assert_eq!(evaluar("fraccionamiento-repartido", &d), son(&["PE-RUC-20A+PE-RUC-20B"]));
+}
+
 #[test]
 fn fraccionamiento_lee_el_objeto_y_no_el_tramite() {
     let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
@@ -322,6 +351,10 @@ fn con_empates(regla: &str) -> Vec<String> {
         // Montos cuya suma en coma flotante, impresa con dos decimales, depende del orden (…,92 o …,93).
         "fraccionamiento" => [23323.549, 19463.965, 23612.411].iter().enumerate().map(|(i, m)| format!(
             "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','o{i}','ADQUISICIÓN DE TÓNER PARA IMPRESORA','BIENES','Emitida','{menor}',{m},'Nuevos Soles','20Z','P','2026-03-0{}');", i + 1)).collect(),
+        // Los mismos montos repartidos entre dos proveedores; uno escribe su nombre de dos formas.
+        "fraccionamiento-repartido" => [("20X", "P", 23323.549), ("20X", "P SAC", 19463.965), ("20Y", "Q", 23612.411)].iter().enumerate()
+            .map(|(i, (ruc, nombre, m))| format!(
+                "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','r{i}','ADQUISICIÓN DE TÓNER PARA IMPRESORA','BIENES','Emitida','{menor}',{m},'Nuevos Soles','{ruc}','{nombre}','2026-03-0{}');", i + 1)).collect(),
         otra => panic!("{otra}: añade sus datos con empates a con_empates"),
     }
 }

@@ -52,5 +52,8 @@ Semilla `spec0005-vinculos-1`: 30 celdas nuevas de la rama vinculada y 30 de una
 
 **Confirmación, 2027-01-01.** Semilla `spec0005-vinculos-confirmacion-1`: 50 celdas por rama, todas de 2 proveedores, sin las 60 anteriores, con el criterio de «misma necesidad» escrito antes de sellar ([sello](muestras/vinculos-spec0005-vinculos-confirmacion-1.sello.json), [resultado](muestras/vinculos-spec0005-vinculos-confirmacion-1.resultado.json)). Vinculada 30 de 50 (IC95 45–74 %), base 33 de 50 (51–79 %), Fisher p = 0,80. **No se confirma**: no nace `fraccionamiento-vinculado`.
 
+## Muestra sellada, 2027-01-01: `fraccionamiento-repartido`
+Semilla `spec0006-repartida-1`: 50 alertas al azar de la mitad de ajuste de `corrup-vinculos`, nunca mirada, y 25 controles, en una hoja ciega ([sello](muestras/fraccionamiento-repartido-spec0006-repartida-1.sello.json), [resultado](muestras/fraccionamiento-repartido-spec0006-repartida-1.resultado.json)). Pregunta en pie en **42 de 50 (IC95 71–93 %)**; en los controles, 4 de 25 (4–36 %). Pasa la regla fijada por dos casos y nace como experimental. Revisó un agente; falta la repetición humana ([SPEC-0006](specs/SPEC-0006-compra-repartida.md)).
+
 ## Pendiente: `monto-crece` v2
 Fijada el 2026-12-31 con la semilla `spec0002-monto-crece-v2-1`: 30 casos de la mitad de prueba, excluidos los 8 de la v1. Se ejecuta con `scripts/validar.py sellar` donde el OECE responda ([SPEC-0002, fase 4](specs/SPEC-0002-validar-reglas.md#fase-4)). Aquí no se pudo: el OECE responde 403.

@@ -30,7 +30,7 @@ const LP: &str = "Licitación Pública";
 #[test]
 fn todas_las_reglas_corren_sobre_datos_vacios() {
     let reglas = cargar_reglas(None).unwrap();
-    assert_eq!(reglas.len(), 9);
+    assert_eq!(reglas.len(), 10);
     let mut a = AlmacenDuck::en_memoria().unwrap();
     for r in &reglas {
         assert_eq!(a.evaluar(r).unwrap(), 0, "{}", r.id);
@@ -188,6 +188,37 @@ fn fraccionamiento_repartido() {
         varias("20Q", 2, 10000.0, "BIENES", "ADQUISICIÓN DE PAPEL BOND"), varias("20R", 1, 10000.0, "BIENES", "ADQUISICIÓN DE PAPEL BOND"),
     ].concat();
     assert_eq!(evaluar("fraccionamiento-repartido", &d), son(&["PE-RUC-20A+PE-RUC-20B"]));
+}
+
+/// SPEC-0013 y SPEC-0014: la misma compra de un proveedor en 30 días, partida por el cambio de mes.
+#[test]
+fn fraccionamiento_corte_de_mes() {
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    let orden = |prov: &str, fecha: &str, monto: f64, obj: &str, desc: &str| format!(
+        "INSERT INTO orden VALUES ('{}','20505208626','E','LIMA','{prov}-{fecha}-{monto}','{desc}','{obj}','Emitida','{menor}',{monto},'Nuevos Soles','{prov}','P{prov}','{fecha}');", &fecha[..7]);
+    let tres = |prov: &str, fechas: [&str; 3], obj: &str, desc: &str| fechas.iter().map(|f| orden(prov, f, 15000.0, obj, desc)).collect::<String>();
+    let corte = ["2026-03-25", "2026-03-28", "2026-04-05"];
+    // Tope de 2026: 8 × 5 500 = 44 000.
+    let d = [
+        // Alerta: dos órdenes a fin de marzo y una a comienzos de abril suman 45 000; ningún mes llega solo.
+        tres("20A", corte, "BIENES", "ADQUISICIÓN DE CEMENTO PORTLAND"),
+        // Alerta: un servicio sobre bienes de la entidad (alquiler).
+        tres("20G", corte, "SERVICIOS", "SERVICIO DE ALQUILER DE CAMIONETA"),
+        // Un tema sin objeto, un servicio que no es sobre bienes y un pago de lo ya servido: fuera desde la v2.
+        tres("20B", corte, "BIENES", "ADQUISICIÓN DE MEDICAMENTOS"),
+        tres("20F", corte, "SERVICIOS", "SERVICIO DE MANTENIMIENTO DE LOCAL"),
+        tres("20H", corte, "BIENES", "ADQUISICIÓN DE ARENA GRUESA CORRESPONDIENTE AL MES DE MARZO"),
+        // Lo que ya ve `fraccionamiento`: tres órdenes de marzo que superan el tope, más una de abril.
+        tres("20C", ["2026-03-03", "2026-03-10", "2026-03-17"], "BIENES", "ADQUISICIÓN DE PINTURA LATEX"),
+        orden("20C", "2026-04-02", 15000.0, "BIENES", "ADQUISICIÓN DE PINTURA LATEX"),
+        // Diciembre y enero son años distintos; y más de 30 días entre la primera y la última.
+        tres("20D", ["2026-12-20", "2026-12-28", "2027-01-05"], "BIENES", "ADQUISICIÓN DE FIERRO CORRUGADO"),
+        tres("20E", ["2026-03-01", "2026-03-05", "2026-04-15"], "BIENES", "ADQUISICIÓN DE ARENA FINA"),
+        // Temas distintos no se suman.
+        orden("20I", "2026-03-26", 15000.0, "BIENES", "ADQUISICIÓN DE LADRILLO"), orden("20I", "2026-03-27", 15000.0, "BIENES", "ADQUISICIÓN DE TUBERIA PVC"),
+        orden("20I", "2026-04-03", 15000.0, "BIENES", "ADQUISICIÓN DE CALAMINA"),
+    ].concat();
+    assert_eq!(evaluar("fraccionamiento-corte-de-mes", &d), son(&["PE-RUC-20A", "PE-RUC-20G"]));
 }
 
 /// SPEC-0008 y SPEC-0009: servicios sobre bienes o locales de la entidad y mantenimiento de vehículos, sí;
@@ -389,6 +420,10 @@ fn con_empates(regla: &str) -> Vec<String> {
         "fraccionamiento-repartido" => [("20X", "P", 23323.549), ("20X", "P SAC", 19463.965), ("20Y", "Q", 23612.411)].iter().enumerate()
             .map(|(i, (ruc, nombre, m))| format!(
                 "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','r{i}','ADQUISICIÓN DE TÓNER PARA IMPRESORA','BIENES','Emitida','{menor}',{m},'Nuevos Soles','{ruc}','{nombre}','2026-03-0{}');", i + 1)).collect(),
+        // Los mismos montos a los dos lados del cambio de mes; el proveedor escribe su nombre de dos formas.
+        "fraccionamiento-corte-de-mes" => [("P", 23323.549, "2026-03-28"), ("P SAC", 19463.965, "2026-03-30"), ("P", 23612.411, "2026-04-02")].iter()
+            .enumerate().map(|(i, (nombre, m, f))| format!(
+                "INSERT INTO orden VALUES ('{}','20505208626','E','LIMA','m{i}','ADQUISICIÓN DE TÓNER PARA IMPRESORA','BIENES','Emitida','{menor}',{m},'Nuevos Soles','20W','{nombre}','{f}');", &f[..7])).collect(),
         otra => panic!("{otra}: añade sus datos con empates a con_empates"),
     }
 }

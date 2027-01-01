@@ -25,7 +25,7 @@ limites = [
   "Excluye servicios de personas naturales, que suelen ser pagos mensuales de locación.",
   "Precisión medida (v2, 2026-12-31): lo que afirma de las órdenes se sostiene en 38 de 40 alertas al azar (IC95 83–99 %), revisadas solo con las descripciones públicas. No mide si hubo fraccionamiento (SPEC-0002, fase 1).",
   "No ve las compras hechas por la plataforma de la central de compras ni los pedidos repetidos con otro número.",
-  "No ve la misma compra partida por el cambio de mes (p. ej. del 25 de marzo al 5 de abril): agrupa por mes calendario. Hay 5 249 ventanas de 30 días así, pero en una muestra sellada la pregunta se sostuvo en 26 de 50 (IC95 37–66 %), sobre todo por temas de salud sin objeto y pagos de lo ya servido: no se añadió como regla (SPEC-0013).",
+  "No ve la misma compra partida por el cambio de mes (p. ej. del 25 de marzo al 5 de abril): agrupa por mes calendario. Hay 5 249 ventanas de 30 días así, pero en una muestra sellada la pregunta se sostuvo en 26 de 50 (IC95 37–66 %), sobre todo por temas de salud sin objeto y pagos de lo ya servido: no se añadió como regla (SPEC-0013). Con los filtros de `fraccionamiento-repartido`, la v2 sí nació como regla aparte: `fraccionamiento-corte-de-mes` (43 de 50, SPEC-0014).",
   "Ve más o menos la mitad de lo que debería: en 14 de 40 celdas sin alerta tomadas al azar había una pregunta en pie (IC95 21–52 %; sensibilidad estimada 53 %, IC95 43–65 %). Se le escapan variantes de la misma necesidad con otro nombre y compras distintas para la misma obra. Que no alerte no significa que no haya compras partidas.",
 ]
 [parametros]

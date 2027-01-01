@@ -8,7 +8,7 @@ Actualizado el 2027-01-01. Si cambias algo de aquí, cambia también la fecha.
 |---|---|---|
 | 1. Bases | hecha | Constitución, capas, pruebas, CI |
 | 2. Datos | hecha | OECE mensual; sanciones, socios y órdenes de CONOSCE |
-| 3. Reglas | **experimentales** | Nueve reglas; solo `fraccionamiento` y `fraccionamiento-repartido` tienen 30 o más casos revisados ([fase 1](specs/SPEC-0002-validar-reglas.md#fase-1)) |
+| 3. Reglas | **experimentales** | Diez reglas; solo `fraccionamiento`, `fraccionamiento-repartido` y `fraccionamiento-corte-de-mes` tienen 30 o más casos revisados ([fase 1](specs/SPEC-0002-validar-reglas.md#fase-1)) |
 | 4. Documentos | a medias | Lee PDF, ZIP y escaneados. Aún no extrae ofertas, adendas ni firmantes como datos |
 | 5. Agente | hecha | Diez herramientas MCP de solo lectura |
 | 6. Solicitudes de información | a medias | Redacta el borrador; no envía ni sigue el plazo |
@@ -23,6 +23,7 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 | `monto-crece` | 2 220 | La v1 acertó 6 de 8 por completo. La v2 sigue sin medir: necesita el OECE y los documentos del SEACE. Su muestra está fijada y lista ([fase 4](specs/SPEC-0002-validar-reglas.md#fase-4)) |
 | `fraccionamiento-repartido` | 12 836 (v5) | Nueva: la misma compra repartida entre 2 o 3 proveedores, que `fraccionamiento` no ve. Con la v5, de 2 o 3 proveedores (bienes, servicios sobre bienes o locales y mantenimiento de vehículos): pregunta en pie en 42 de 50 (IC95 71–93 %, SPEC-0012). De 4 a 6 proveedores: 41 de 50 (IC95 69–91 %, SPEC-0011; pasó por un caso) |
 | `fraccionamiento` | 23 104 (v2) | Precisa pero poco sensible: la afirmación se sostiene en 38 de 40 al azar (IC95 83–99 %), pero solo ve ~53 % (IC95 43–65 %) de las celdas con pregunta ([fase 2](specs/SPEC-0002-validar-reglas.md#fase-2)) |
+| `fraccionamiento-corte-de-mes` | 2 923 (v2) | Nueva: la misma compra de un proveedor en 30 días, partida por el cambio de mes, que `fraccionamiento` no ve. Bienes y servicios sobre bienes de la entidad, sin temas sin objeto ni pagos de lo ya servido: pregunta en pie en 43 de 50 (IC95 73–94 %, SPEC-0014). La v1, sin esos filtros, dio 26 de 50 (SPEC-0013) |
 | `plazo-corto` | 3 753 | Sin validar; marca por diseño a los más rápidos de cada grupo |
 | `proveedor-nuevo` | 2 115 (v1) | Sin validar (v2 desde DT-015: el texto aclara que la lista de socios es la vigente). Usa un sustituto de la fecha de creación |
 | `concentracion` | 19 | Sin validar |
@@ -64,6 +65,7 @@ SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-1
 11. [SPEC-0011](specs/SPEC-0011-repartida-v5.md): la v5 endurece los temas sin objeto y la lista de vehículos, y admite de 2 a 6 proveedores: 12 836 alertas. En las celdas de 4 a 6 proveedores la pregunta se sostiene en 41 de 50 (IC95 69–91 %). Pasó la regla fijada por un solo caso; la repetición humana es lo más valioso para este tramo.
 12. [SPEC-0012](specs/SPEC-0012-v5-dos-tres.md): la v5 medida donde no se había medido, en celdas de 2 o 3 proveedores, sin tocar la regla: pregunta en pie en 42 de 50 (IC95 71–93 %). Se confirma; la ficha cita esta medida en lugar de las tres anteriores a la v5. Lo que se cuela son bienes distintos bajo una palabra amplia («accesorios», «bolsas») y descripciones sin objeto; corregirlo sería una v6 con su propia medida.
 13. [SPEC-0013](specs/SPEC-0013-corte-de-mes.md): **negativo**. La misma compra de un proveedor partida por el cambio de mes, que `fraccionamiento` no ve: 5 249 ventanas de 30 días, pero la pregunta se sostiene en 26 de 50 (IC95 37–66 %), bajo el 80 % fijado. Fallan sobre todo temas de salud sin objeto y pagos de lo ya servido. Siguiente posible: la misma candidata con los filtros de `fraccionamiento-repartido`, medida con una muestra nueva.
+14. [SPEC-0014](specs/SPEC-0014-corte-de-mes-v2.md): nació `fraccionamiento-corte-de-mes` (v2, experimental). Es la candidata de SPEC-0013 con los filtros de `fraccionamiento-repartido`, diseñada sobre sus 50 celdas y medida en otras 50 nunca vistas: 2 923 alertas, pregunta en pie en 43 de 50 (IC95 73–94 %). Falta que una persona repita 20 casos.
 
 ## Rumbo abierto
 Ideas sin spec. No son compromisos ni un límite; cuando una se retome, se escribe su spec.

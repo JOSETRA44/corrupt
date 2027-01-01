@@ -55,21 +55,26 @@ for mes in ("2024-03", "2025-06"):
     orden(mes, "20100000003", "20000000022", "SERVICIO DE ALQUILER DE CAMIONETA", 15000, 7, "SERVICIOS")
     for r in ("20000000009", "20000000009", "20000000010"):
         orden(mes, "20100000004", r, "ADQUISICION DE INSUMOS", 15000)
+# fraccionamiento-corte-de-mes: dos órdenes a fin de mayo y una a comienzos de junio de 2025 (tope 42 800).
+orden("2025-05", "20100000005", "20000000031", "ADQUISICION DE MADERA TORNILLO", 15000, 26)
+orden("2025-05", "20100000005", "20000000031", "ADQUISICION DE MADERA TORNILLO", 15000, 29)
+orden("2025-06", "20100000005", "20000000031", "ADQUISICION DE MADERA TORNILLO", 15000, 4)
 c = duckdb.connect()
 c.execute(medir.ESQUEMA)
 c.executemany("INSERT INTO orden VALUES (" + ", ".join("?" * 14) + ")", filas)
-for mes in ("2024-03", "2025-06"):
+for mes in sorted({f[0] for f in filas}):
     c.execute(f"COPY (SELECT * FROM orden WHERE mes = '{mes}') TO '{(DATOS / 'ordenes' / f'{mes}.parquet').as_posix()}'")
 c.close()
 
 home = DATOS / "binario"
 base, meses, ordenes = comparar_binario.base_desde_parquet(home)
-comprobar(meses == 2 and ordenes == len(filas), "la base del binario tiene las mismas órdenes que el Parquet")
+comprobar(meses == 3 and ordenes == len(filas), "la base del binario tiene las mismas órdenes que el Parquet")
 analizadas, _ = comparar_binario.analizar(BINARIO, home)
 comprobar(analizadas.get("fraccionamiento") == 2, "el binario da 2 alertas de fraccionamiento")
 comprobar(analizadas.get("fraccionamiento-repartido") == 4, "el binario da 4 de fraccionamiento-repartido (cemento y camioneta, dos meses)")
-comprobar(len(analizadas) == 9 and all(str(v).startswith("no disponible") for k, v in analizadas.items()
-                                       if k not in comparar_binario.POR_DEFECTO), "las otras siete reglas dicen que falta el OECE")
+comprobar(analizadas.get("fraccionamiento-corte-de-mes") == 1, "el binario da 1 de fraccionamiento-corte-de-mes (la madera, entre mayo y junio)")
+comprobar(len(analizadas) == 10 and all(str(v).startswith("no disponible") for k, v in analizadas.items()
+                                        if k not in comparar_binario.POR_DEFECTO), "las otras siete reglas dicen que falta el OECE")
 informe = comparar_binario.comparar(base, comparar_binario.POR_DEFECTO)
 for regla, r in informe.items():
     comprobar(r["iguales"] and r["binario"] == analizadas[regla] and r["version_binario"] == [r["version"]],

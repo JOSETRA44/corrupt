@@ -1,0 +1,491 @@
+{
+ "sello": {
+  "spec": "SPEC-0013",
+  "regla": "fraccionamiento-corte-de-mes",
+  "version": 2,
+  "semilla": "spec0014-corte-v2-1",
+  "n": 50,
+  "excluidas": 50,
+  "casos": 50,
+  "mitad": "ajuste, los dos meses: substr(md5('corrup-particion|PE-RUC-' || entidad_ruc || '|PE-RUC-' || proveedor_ruc || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8' AND substr(md5('corrup-particion|PE-RUC-' || entidad_ruc || '|PE-RUC-' || proveedor_ruc || '|' || strftime(periodo + INTERVAL 1 MONTH, '%m/%Y')), 1, 1) < '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "alertas_totales": 2923,
+  "poblacion_mitad_de_ajuste": 727,
+  "regla_sha256": "4d07415503c45821dec1609677e91dd96bbb4f519247fc11a8ba424722c40688",
+  "corte_mes_py_sha256": "2de01fde5c0a33df2a31d4acfa07e4e334de4d83fa8adc625e4c71dd3ba9ee10",
+  "sha256_hoja": "fbc93d01223e9c0021f5d00e9bed01238bc0486ad5f98181fc7a03824425f463",
+  "sha256_llave": "255cf3e896fe332721f2d8cad22ecfdd2d85057f33c929e3ff1f70b8755894bb",
+  "sellado": "2027-01-01T11:08:19+00:00"
+ },
+ "n": 50,
+ "cajas": {
+  "dato incorrecto": 0,
+  "sin pregunta": 7,
+  "explicación inocente": 0,
+  "pregunta en pie": 43
+ },
+ "pregunta_en_pie": [
+  43,
+  50,
+  0.733,
+  0.942
+ ],
+ "veredicto": "nace como experimental",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": true,
+  "ic95_bajo": 0.733
+ },
+ "casos": [
+  {
+   "caso": "M001",
+   "clave": "3402e6e308",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 2,
+   "nota": "dos proyectos con códigos distintos; el que pasa el tope tiene solo dos órdenes (3"
+  },
+  {
+   "caso": "M002",
+   "clave": "b99905541f",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 8,
+   "caja": 2,
+   "nota": "«servicio de nutrición» como bien: no dice qué se compró (6)"
+  },
+  {
+   "caso": "M003",
+   "clave": "458adb00e7",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "reactivos de colesterol para el mismo laboratorio (1)"
+  },
+  {
+   "caso": "M004",
+   "clave": "4aeb912b27",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "secadoras solares y de aire para asociaciones distintas (1)"
+  },
+  {
+   "caso": "M005",
+   "clave": "1bd4ce882d",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "«medicamentos» sin decir cuáles (6)"
+  },
+  {
+   "caso": "M006",
+   "clave": "d0c98d160c",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "sets de instrumental ginecológico (1)"
+  },
+  {
+   "caso": "M007",
+   "clave": "f313d3fd7b",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "cemento (1)"
+  },
+  {
+   "caso": "M008",
+   "clave": "19e0563733",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 8,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "M009",
+   "clave": "6bb0bf91cd",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "materiales de ferretería (1)"
+  },
+  {
+   "caso": "M010",
+   "clave": "b2cc5af8a1",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 13,
+   "caja": 2,
+   "nota": "combustible de periodos ya consumidos; sin esas órdenes no llega al tope (7"
+  },
+  {
+   "caso": "M011",
+   "clave": "db08afde49",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "leche evaporada (1)"
+  },
+  {
+   "caso": "M012",
+   "clave": "4899ffe59a",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "alimentos para el personal (1)"
+  },
+  {
+   "caso": "M013",
+   "clave": "37f673a1df",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 13,
+   "caja": 2,
+   "nota": "bienes distintos bajo una fórmula de trámite: útiles"
+  },
+  {
+   "caso": "M014",
+   "clave": "33d5fccf79",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 5,
+   "caja": 4,
+   "nota": "diésel para proyectos distintos (1)"
+  },
+  {
+   "caso": "M015",
+   "clave": "b48273693b",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "la misma prueba de tamizaje (1)"
+  },
+  {
+   "caso": "M016",
+   "clave": "03814bb369",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  },
+  {
+   "caso": "M017",
+   "clave": "4d1ddd3e78",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "primers y sondas para el mismo centro (1)"
+  },
+  {
+   "caso": "M018",
+   "clave": "c25f604d60",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "M019",
+   "clave": "2ae712f1de",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "publicidad en el mismo centro comercial (2)"
+  },
+  {
+   "caso": "M020",
+   "clave": "a6f5e903b2",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 9,
+   "caja": 2,
+   "nota": "«medicinas» sin decir cuáles (6)"
+  },
+  {
+   "caso": "M021",
+   "clave": "44143e550c",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 5,
+   "caja": 4,
+   "nota": "alimento balanceado para truchas (1)"
+  },
+  {
+   "caso": "M022",
+   "clave": "e1dbe76a12",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "M023",
+   "clave": "aac176ba8b",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "limpieza de locales de la entidad (2)"
+  },
+  {
+   "caso": "M024",
+   "clave": "f67f117c4a",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 4,
+   "nota": "ligaduras descartables; misma familia (1)"
+  },
+  {
+   "caso": "M025",
+   "clave": "50134557fb",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 10,
+   "caja": 4,
+   "nota": "víveres secos programados por semana (1"
+  },
+  {
+   "caso": "M026",
+   "clave": "e3ef38f440",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "M027",
+   "clave": "d3018e3c70",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 4,
+   "nota": "diésel (1)"
+  },
+  {
+   "caso": "M028",
+   "clave": "3559f22891",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "gas natural vehicular (1)"
+  },
+  {
+   "caso": "M029",
+   "clave": "462940ae36",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 4,
+   "nota": "diésel (1)"
+  },
+  {
+   "caso": "M030",
+   "clave": "36cb2875ae",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "combustible para ambulancias y camionetas (1)"
+  },
+  {
+   "caso": "M031",
+   "clave": "8909fda519",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "combustible diésel (1)"
+  },
+  {
+   "caso": "M032",
+   "clave": "cf2fc9743a",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 5,
+   "caja": 4,
+   "nota": "alimentos (1)"
+  },
+  {
+   "caso": "M033",
+   "clave": "b622a0d50a",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "M034",
+   "clave": "2e205940a6",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "el mismo medicamento (1)"
+  },
+  {
+   "caso": "M035",
+   "clave": "06577dcf69",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 2,
+   "nota": "«reactivos de inmunología» sin decir cuáles (6)"
+  },
+  {
+   "caso": "M036",
+   "clave": "9dba1328a8",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "alquiler de volquete (2)"
+  },
+  {
+   "caso": "M037",
+   "clave": "054bce3fa8",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 7,
+   "caja": 4,
+   "nota": "cita el mismo proyecto en cinco órdenes que pasan el tope (4)"
+  },
+  {
+   "caso": "M038",
+   "clave": "8264ce916d",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 18,
+   "caja": 4,
+   "nota": "libros (1)"
+  },
+  {
+   "caso": "M039",
+   "clave": "75282facc1",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "indumentaria (1)"
+  },
+  {
+   "caso": "M040",
+   "clave": "5e541f19e7",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "madera (1)"
+  },
+  {
+   "caso": "M041",
+   "clave": "5d1b916a09",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  },
+  {
+   "caso": "M042",
+   "clave": "fbe38d373f",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "nutrientes enterales (1)"
+  },
+  {
+   "caso": "M043",
+   "clave": "fc45eaf5a9",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "cloruro de sodio (1)"
+  },
+  {
+   "caso": "M044",
+   "clave": "cb1063b83a",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 4,
+   "nota": "el mismo medicamento (1)"
+  },
+  {
+   "caso": "M045",
+   "clave": "5fc7826cbb",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 4,
+   "nota": "alimentos para dos centros juveniles (1)"
+  },
+  {
+   "caso": "M046",
+   "clave": "730bd26c16",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 10,
+   "caja": 4,
+   "nota": "seguro de vida ley para distintas metas (2)"
+  },
+  {
+   "caso": "M047",
+   "clave": "e8f8756d16",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "acero corrugado (1)"
+  },
+  {
+   "caso": "M048",
+   "clave": "1d8b15580f",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "alquiler de grupo electrógeno (2)"
+  },
+  {
+   "caso": "M049",
+   "clave": "9fc9a4539f",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "combustible diésel (1)"
+  },
+  {
+   "caso": "M050",
+   "clave": "c3d3ff3004",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 4,
+   "nota": "lentes intraoculares (1)"
+  }
+ ]
+}

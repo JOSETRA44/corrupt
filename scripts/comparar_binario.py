@@ -5,8 +5,8 @@ Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos de `medir.py`
   comparar_binario.py <binario corrup> [regla ...]
 
 Arma una base de `corrup` en `$CORRUP_MEDIR/binario/` con las órdenes en Parquet de `medir.py`, ejecuta
-`corrup analizar` y compara, para cada regla que solo lee órdenes (por defecto `fraccionamiento` y
-`fraccionamiento-repartido`), las alertas del binario con las que calcula `medir.py` con el mismo SQL: cuántas,
+`corrup analizar` y compara, para cada regla que solo lee órdenes (por defecto `fraccionamiento`,
+`fraccionamiento-repartido` y `fraccionamiento-corte-de-mes`), las alertas del binario con las que calcula `medir.py` con el mismo SQL: cuántas,
 qué `id`, detalle y fecha, y valor y monto con una tolerancia de una millonésima. Imprime solo conteos y huellas: nada de nombres.
 
 No compara la lectura de los Excel de CONOSCE (`conosce.rs` frente a `medir.py cargar`): las dos bases parten del
@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import medir  # noqa: E402
 
 duckdb = medir.duckdb
-POR_DEFECTO = ("fraccionamiento", "fraccionamiento-repartido")
+POR_DEFECTO = ("fraccionamiento", "fraccionamiento-repartido", "fraccionamiento-corte-de-mes")
 
 
 def base_desde_parquet(destino):

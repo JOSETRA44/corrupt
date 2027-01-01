@@ -1,6 +1,6 @@
 # SPEC-0021: una sola lista `sin_objeto` para las tres reglas que la usan
 
-Estado: **protocolo fijado; falta sellar** · 2027-01-01 · Sigue a [SPEC-0014](SPEC-0014-corte-de-mes-v2.md), [SPEC-0016](SPEC-0016-repartida-v7.md) y [SPEC-0017](SPEC-0017-repartida-corte-de-mes.md)
+Estado: **sellada; falta revisar** · 2027-01-01 · Sigue a [SPEC-0014](SPEC-0014-corte-de-mes-v2.md), [SPEC-0016](SPEC-0016-repartida-v7.md) y [SPEC-0017](SPEC-0017-repartida-corte-de-mes.md)
 
 ## Problema
 Tres reglas descartan los temas que no dicen qué se compró con el parámetro `sin_objeto`: `fraccionamiento-repartido`, `fraccionamiento-corte-de-mes` y `fraccionamiento-repartido-corte-de-mes`. Las tres listas se separaron al medir cada regla por su lado:
@@ -57,10 +57,16 @@ La lista unida solo puede quitar alertas, nunca añadirlas. Así que cada versi�
 
 ## Criterios de aceptación
 - [x] CA-1. `sin_objeto.py contar` da, por regla, lo que quita la lista unida, y confirma que no añade nada.
-- [ ] CA-2. El sello se sube a main antes de revisar.
+- [x] CA-2. El sello se sube a main antes de revisar.
 - [ ] CA-3. La hoja se revisa a ciegas, con el IC95 de cada rama.
 - [ ] CA-4. Veredicto según la regla de arriba.
 - [x] CA-5. `scripts/pruebas/probar_sin_objeto.py` corre sin red y en CI. Comprueba por regla lo que se quita y lo que no, que la hoja no dice la regla ni la rama, que se excluyen las muestras anteriores y que se aplica la regla de decisión.
 
 ## Evidencia
-Se completa tras sellar y revisar.
+**CA-2, sello antes de revisar.** El commit `5f2e685` subió esta spec, las tres candidatas, el instrumento y su prueba, y su CI pasó en verde. El [sello](../muestras/sin-objeto-spec0021-sin-objeto-1.sello.json) se sube antes de revisar. Recoge:
+- la semilla `spec0021-sin-objeto-1` y las 622 celdas excluidas de las doce muestras anteriores;
+- lo que quedaba sin ver en la mitad de ajuste: 61, 20 y 5 quitadas, en el orden de la tabla. Entraron 10, 10 y 5: **n = 25**, así que la regla fijada pide **a lo sumo 10 en pie**. Con 10 de 25, el extremo superior del IC95 es 61 %;
+- 4 vigentes de cada regla (12), diagnósticas: **37 casos** en una hoja;
+- las huellas de cada vigente y de cada candidata, del script (`1462d43a…`, el de `5f2e685`), de la hoja y de la llave.
+
+El resultado se completa tras revisar.

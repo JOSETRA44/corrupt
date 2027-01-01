@@ -81,6 +81,7 @@ No usa claves ni contraseñas.
 | `proveedor-sancionado` | ¿Cómo ganó una empresa inhabilitada en esa fecha? | 5 |
 | `fraccionamiento` | ¿Se dividió una compra para no convocar un concurso? | 4 |
 | `fraccionamiento-repartido` | ¿Se repartió una compra entre varios proveedores para que ninguna orden superara el tope? | 3 |
+| `fraccionamiento-repartido-corte-de-mes` | ¿Se repartió una compra entre varios proveedores y entre dos meses para no convocar un concurso? | 3 |
 | `fraccionamiento-corte-de-mes` | ¿Se dividió una compra entre el final de un mes y el comienzo del siguiente para no convocar un concurso? | 4 |
 | `fraccionamiento-persona` | ¿Se dividió un servicio de una misma persona para no convocar un procedimiento de selección? | 3 |
 | `monto-crece` | ¿Qué justificó que el costo final creciera tanto? | 4 |

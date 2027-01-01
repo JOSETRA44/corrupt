@@ -1,0 +1,490 @@
+{
+ "sello": {
+  "spec": "SPEC-0017",
+  "regla": "fraccionamiento-repartido-corte-de-mes",
+  "version": 1,
+  "semilla": "spec0017-rcorte-1",
+  "n": 50,
+  "casos": 50,
+  "mitad": "ajuste, los dos meses: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8' AND substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo + INTERVAL 1 MONTH, '%m/%Y')), 1, 1) < '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "alertas_totales": 5265,
+  "poblacion_mitad_de_ajuste": 1309,
+  "regla_sha256": "692beb5ea7caa75f4bc8f6323477bad2f2b4a7cf0aa161d7d5582f55959aa220",
+  "repartida_corte_py_sha256": "4ea0309ead72daf603af73be51b97220ba2853f85ee06413831fbd16efd3d058",
+  "sha256_hoja": "07e43b46c89c8c89d208b9fcd925e593be1e0cd14e5e6f3d7beeaf3040e7b529",
+  "sha256_llave": "2c20058096e18b84567d90e7870aa74e253975ec05c52b19b986dee31ab5cdc4",
+  "sellado": "2027-01-01T15:46:28+00:00"
+ },
+ "n": 50,
+ "cajas": {
+  "dato incorrecto": 0,
+  "sin pregunta": 7,
+  "explicación inocente": 0,
+  "pregunta en pie": 43
+ },
+ "pregunta_en_pie": [
+  43,
+  50,
+  0.733,
+  0.942
+ ],
+ "veredicto": "nace como experimental",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": true,
+  "ic95_bajo": 0.733
+ },
+ "casos": [
+  {
+   "caso": "V001",
+   "clave": "a12d4ae7c9",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "alquiler de volquete (2)"
+  },
+  {
+   "caso": "V002",
+   "clave": "fc86e3e293",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "V003",
+   "clave": "b9b8218ff0",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento correctivo de vehículos (2)"
+  },
+  {
+   "caso": "V004",
+   "clave": "241c4fbaba",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "equipos de medición distintos: grano de café"
+  },
+  {
+   "caso": "V005",
+   "clave": "fcac1b3e93",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  },
+  {
+   "caso": "V006",
+   "clave": "b5539f3540",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "materiales de electricidad e iluminación (1)"
+  },
+  {
+   "caso": "V007",
+   "clave": "911e75d233",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "repuestos para maquinaria (1)"
+  },
+  {
+   "caso": "V008",
+   "clave": "5a3a4ab286",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "madera tornillo (1)"
+  },
+  {
+   "caso": "V009",
+   "clave": "89219e1ffa",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "cemento (1)"
+  },
+  {
+   "caso": "V010",
+   "clave": "4c8b4d347c",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "bolsas de cemento (1)"
+  },
+  {
+   "caso": "V011",
+   "clave": "5802fad55e",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  },
+  {
+   "caso": "V012",
+   "clave": "b73591d3e6",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "alquiler de camioneta (2)"
+  },
+  {
+   "caso": "V013",
+   "clave": "858d981355",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "lustra muebles (1)"
+  },
+  {
+   "caso": "V014",
+   "clave": "ebd440663f",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "V015",
+   "clave": "c4d7ee37e6",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "mantenimiento y reparación de vehículos (2)"
+  },
+  {
+   "caso": "V016",
+   "clave": "87a2b02d10",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "equipos de aire acondicionado (1)"
+  },
+  {
+   "caso": "V017",
+   "clave": "77d5b4394d",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "reactivos de coagulación para el mismo laboratorio (1)"
+  },
+  {
+   "caso": "V018",
+   "clave": "b9d3006b08",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "alquiler de excavadora (2)"
+  },
+  {
+   "caso": "V019",
+   "clave": "3a32edf776",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "alquiler de local (2)"
+  },
+  {
+   "caso": "V020",
+   "clave": "e5d39c5d36",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "diésel para proyectos distintos (1)"
+  },
+  {
+   "caso": "V021",
+   "clave": "18acdfd000",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "textiles (1)"
+  },
+  {
+   "caso": "V022",
+   "clave": "bef8c7851d",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  },
+  {
+   "caso": "V023",
+   "clave": "c9470ee2a8",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "alquiler de volquete (2)"
+  },
+  {
+   "caso": "V024",
+   "clave": "a090b5f15b",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "chalecos de seguridad (1)"
+  },
+  {
+   "caso": "V025",
+   "clave": "e00be7abbf",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "agregados (1)"
+  },
+  {
+   "caso": "V026",
+   "clave": "f47565a085",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "equipos de protección (1)"
+  },
+  {
+   "caso": "V027",
+   "clave": "834a9ae2d4",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "mobiliario (1)"
+  },
+  {
+   "caso": "V028",
+   "clave": "6a94b9d02a",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "útiles de escritorio (1)"
+  },
+  {
+   "caso": "V029",
+   "clave": "b9b7b2e037",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "alquiler de equipo de sonido (2)"
+  },
+  {
+   "caso": "V030",
+   "clave": "709526a192",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 6,
+   "caja": 2,
+   "nota": "«material"
+  },
+  {
+   "caso": "V031",
+   "clave": "058f904ea9",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "útiles de aseo (1)"
+  },
+  {
+   "caso": "V032",
+   "clave": "75e54139dc",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "alimentos (1)"
+  },
+  {
+   "caso": "V033",
+   "clave": "7b97d8bede",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "manguera de polietileno (1)"
+  },
+  {
+   "caso": "V034",
+   "clave": "b0c4f82c78",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  },
+  {
+   "caso": "V035",
+   "clave": "06136ad126",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "terrenos distintos para obras distintas: no se consolidan (3)"
+  },
+  {
+   "caso": "V036",
+   "clave": "f41390c49c",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "arena fina (1)"
+  },
+  {
+   "caso": "V037",
+   "clave": "af712a7cc8",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "pintura (1)"
+  },
+  {
+   "caso": "V038",
+   "clave": "447e81cfed",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  },
+  {
+   "caso": "V039",
+   "clave": "a3efd511b8",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "cemento (1)"
+  },
+  {
+   "caso": "V040",
+   "clave": "ed2cd9e083",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "bienes distintos bajo un código de trámite (8)"
+  },
+  {
+   "caso": "V041",
+   "clave": "9dcfcff6ce",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "herramientas (1)"
+  },
+  {
+   "caso": "V042",
+   "clave": "6284bafa79",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "equipos de protección (1)"
+  },
+  {
+   "caso": "V043",
+   "clave": "cebb95709a",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "«consumibles» sin decir cuáles (6)"
+  },
+  {
+   "caso": "V044",
+   "clave": "abb8e34869",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "alquiler de volquete (2)"
+  },
+  {
+   "caso": "V045",
+   "clave": "c728e0ff5b",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "leche y derivados programados mes a mes (1"
+  },
+  {
+   "caso": "V046",
+   "clave": "0ca474705a",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  },
+  {
+   "caso": "V047",
+   "clave": "3cf3ad9b98",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "medicamentos distintos nombrados (8)"
+  },
+  {
+   "caso": "V048",
+   "clave": "8a5b3da192",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "bolsas de papel para farmacia (1)"
+  },
+  {
+   "caso": "V049",
+   "clave": "074e18fbb6",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«suministros» sin decir cuáles (6)"
+  },
+  {
+   "caso": "V050",
+   "clave": "a9e4713cf2",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  }
+ ]
+}

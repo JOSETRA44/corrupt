@@ -30,7 +30,7 @@ const LP: &str = "Licitación Pública";
 #[test]
 fn todas_las_reglas_corren_sobre_datos_vacios() {
     let reglas = cargar_reglas(None).unwrap();
-    assert_eq!(reglas.len(), 11);
+    assert_eq!(reglas.len(), 12);
     let mut a = AlmacenDuck::en_memoria().unwrap();
     for r in &reglas {
         assert_eq!(a.evaluar(r).unwrap(), 0, "{}", r.id);
@@ -252,6 +252,31 @@ fn fraccionamiento_persona() {
     assert_eq!(evaluar("fraccionamiento-persona", &d), son(&["PE-RUC-10A"]));
 }
 
+/// SPEC-0017: la misma compra repartida entre varios proveedores y partida por el cambio de mes.
+#[test]
+fn fraccionamiento_repartido_corte_de_mes() {
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    let orden = |prov: &str, fecha: &str, desc: &str| format!(
+        "INSERT INTO orden VALUES ('{}','20505208626','E','LIMA','{prov}-{fecha}','{desc}','BIENES','Emitida','{menor}',15000,'Nuevos Soles','{prov}','P{prov}','{fecha}');", &fecha[..7]);
+    // Tope de 2026: 44 000.
+    let d = [
+        // Alerta: dos proveedores, dos órdenes a fin de marzo y una a comienzos de abril.
+        orden("20A", "2026-03-25", "ADQUISICIÓN DE CEMENTO PORTLAND"), orden("20B", "2026-03-28", "ADQUISICIÓN DE CEMENTO PORTLAND"),
+        orden("20A", "2026-04-05", "ADQUISICIÓN DE CEMENTO PORTLAND"),
+        // Dentro de marzo, lo ve `fraccionamiento-repartido`; y un proveedor solo, `fraccionamiento-corte-de-mes`.
+        orden("20C", "2026-03-03", "ADQUISICIÓN DE PINTURA LATEX"), orden("20D", "2026-03-10", "ADQUISICIÓN DE PINTURA LATEX"),
+        orden("20C", "2026-03-17", "ADQUISICIÓN DE PINTURA LATEX"), orden("20D", "2026-04-02", "ADQUISICIÓN DE PINTURA LATEX"),
+        orden("20E", "2026-03-25", "ADQUISICIÓN DE FIERRO CORRUGADO"), orden("20E", "2026-03-28", "ADQUISICIÓN DE FIERRO CORRUGADO"),
+        orden("20E", "2026-04-05", "ADQUISICIÓN DE FIERRO CORRUGADO"),
+        // Diciembre y enero; un tema sin objeto; más de 30 días.
+        orden("20F", "2026-12-20", "ADQUISICIÓN DE ARENA GRUESA"), orden("20G", "2026-12-28", "ADQUISICIÓN DE ARENA GRUESA"),
+        orden("20F", "2027-01-05", "ADQUISICIÓN DE ARENA GRUESA"),
+        orden("20H", "2026-03-25", "ADQUISICIÓN DE INSUMOS"), orden("20I", "2026-03-28", "ADQUISICIÓN DE INSUMOS"), orden("20H", "2026-04-05", "ADQUISICIÓN DE INSUMOS"),
+        orden("20J", "2026-03-01", "ADQUISICIÓN DE ARENA FINA"), orden("20K", "2026-03-05", "ADQUISICIÓN DE ARENA FINA"), orden("20J", "2026-04-15", "ADQUISICIÓN DE ARENA FINA"),
+    ].concat();
+    assert_eq!(evaluar("fraccionamiento-repartido-corte-de-mes", &d), son(&["PE-RUC-20A+PE-RUC-20B"]));
+}
+
 /// SPEC-0008 y SPEC-0009: servicios sobre bienes o locales de la entidad y mantenimiento de vehículos, sí;
 /// otros mantenimientos y servicios de personas naturales, no.
 #[test]
@@ -458,6 +483,10 @@ fn con_empates(regla: &str) -> Vec<String> {
         // Los mismos montos, a una persona cuyo nombre aparece de dos formas.
         "fraccionamiento-persona" => [("P", 23323.549), ("P SAC", 19463.965), ("P", 23612.411)].iter().enumerate().map(|(i, (nombre, m))| format!(
             "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','p{i}','ALQUILER DE EQUIPO DE SONIDO','SERVICIOS','Emitida','{menor}',{m},'Nuevos Soles','10Z','{nombre}','2026-03-0{}');", i + 1)).collect(),
+        // Montos sensibles al orden, a los dos lados del cambio de mes, entre dos proveedores; uno con dos nombres.
+        "fraccionamiento-repartido-corte-de-mes" => [("20U", "P", 23323.549, "2026-03-28"), ("20V", "Q", 19463.965, "2026-03-30"), ("20U", "P SAC", 23612.411, "2026-04-02")]
+            .iter().enumerate().map(|(i, (ruc, nombre, m, f))| format!(
+                "INSERT INTO orden VALUES ('{}','20505208626','E','LIMA','x{i}','ADQUISICIÓN DE TÓNER PARA IMPRESORA','BIENES','Emitida','{menor}',{m},'Nuevos Soles','{ruc}','{nombre}','{f}');", &f[..7])).collect(),
         otra => panic!("{otra}: añade sus datos con empates a con_empates"),
     }
 }

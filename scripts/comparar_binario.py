@@ -19,7 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import medir  # noqa: E402
 
 duckdb = medir.duckdb
-POR_DEFECTO = ("fraccionamiento", "fraccionamiento-repartido", "fraccionamiento-corte-de-mes", "fraccionamiento-persona")
+POR_DEFECTO = ("fraccionamiento", "fraccionamiento-repartido", "fraccionamiento-corte-de-mes", "fraccionamiento-persona",
+               "fraccionamiento-repartido-corte-de-mes")
 
 
 def base_desde_parquet(destino):

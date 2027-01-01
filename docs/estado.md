@@ -8,7 +8,7 @@ Actualizado el 2027-01-01. Si cambias algo de aquí, cambia también la fecha.
 |---|---|---|
 | 1. Bases | hecha | Constitución, capas, pruebas, CI |
 | 2. Datos | hecha | OECE mensual; sanciones, socios y órdenes de CONOSCE |
-| 3. Reglas | **experimentales** | Once reglas; solo las cuatro de fraccionamiento tienen 30 o más casos revisados ([fase 1](specs/SPEC-0002-validar-reglas.md#fase-1)) |
+| 3. Reglas | **experimentales** | Doce reglas; solo las cinco de fraccionamiento tienen 30 o más casos revisados ([fase 1](specs/SPEC-0002-validar-reglas.md#fase-1)) |
 | 4. Documentos | a medias | Lee PDF, ZIP y escaneados. Aún no extrae ofertas, adendas ni firmantes como datos |
 | 5. Agente | hecha | Diez herramientas MCP de solo lectura |
 | 6. Solicitudes de información | a medias | Redacta el borrador; no envía ni sigue el plazo |
@@ -24,6 +24,7 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 | `fraccionamiento-repartido` | 12 624 (v7) | Nueva: la misma compra repartida entre 2 o 3 proveedores, que `fraccionamiento` no ve. Con la v5, de 2 o 3 proveedores (bienes, servicios sobre bienes o locales y mantenimiento de vehículos): pregunta en pie en 42 de 50 (IC95 71–93 %, SPEC-0012). De 4 a 6 proveedores: 41 de 50 (IC95 69–91 %, SPEC-0011; pasó por un caso). La v6 quita 293 de temas solo de trámite: en 30 de ellas, 9 en pie (IC95 15–49 %, SPEC-0015). La v7 devuelve 81 de nombres de proyecto u obra: 22 de 27 en pie (IC95 62–94 %, SPEC-0016) |
 | `fraccionamiento` | 23 104 (v2) | Precisa pero poco sensible: la afirmación se sostiene en 38 de 40 al azar (IC95 83–99 %), pero solo ve ~53 % (IC95 43–65 %) de las celdas con pregunta ([fase 2](specs/SPEC-0002-validar-reglas.md#fase-2)) |
 | `fraccionamiento-corte-de-mes` | 2 923 (v2) | Nueva: la misma compra de un proveedor en 30 días, partida por el cambio de mes, que `fraccionamiento` no ve. Bienes y servicios sobre bienes de la entidad, sin temas sin objeto ni pagos de lo ya servido: pregunta en pie en 43 de 50 (IC95 73–94 %, SPEC-0014). La v1, sin esos filtros, dio 26 de 50 (SPEC-0013) |
+| `fraccionamiento-repartido-corte-de-mes` | 5 265 (v1) | Nueva: la misma compra repartida entre 2 y 6 proveedores y partida por el cambio de mes, que ni `fraccionamiento-repartido` ni `fraccionamiento-corte-de-mes` ven. Pregunta en pie en 43 de 50 (IC95 73–94 %, SPEC-0017) |
 | `fraccionamiento-persona` | 324 (v1) | Nueva: servicios de alquiler, transporte o alimentación que una persona con negocio cobra en varias órdenes del mismo mes. Pregunta en pie en 44 de 50 (IC95 76–94 %, SPEC-0018) |
 | `plazo-corto` | 3 753 | Sin validar; marca por diseño a los más rápidos de cada grupo |
 | `proveedor-nuevo` | 2 115 (v1) | Sin validar (v2 desde DT-015: el texto aclara que la lista de socios es la vigente). Usa un sustituto de la fecha de creación |
@@ -70,6 +71,7 @@ SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-1
 15. [SPEC-0015](specs/SPEC-0015-repartida-v6.md): la v6 de `fraccionamiento-repartido` quita los temas hechos solo de trámite: 293 alertas, de las que 9 de 30 tenían la pregunta en pie (IC95 15–49 %). Reemplaza a la v5. Pero MEJORAMIENTO quita sobre todo preguntas reales (4 de 5): sacarlo de la lista sería una v7 con su propia medida.
 16. [SPEC-0016](specs/SPEC-0016-repartida-v7.md): la v7 devuelve los temas de nombre de proyecto u obra (MEJORAMIENTO, AMPLIACION, EJECUCION, OBRA) que la v6 quitaba: 81 alertas, de las que 22 de 27 tenían la pregunta en pie (IC95 62–94 %), por un caso sobre el umbral. Reemplaza a la v6: 12 624 alertas.
 17. [SPEC-0018](specs/SPEC-0018-casos-conocidos.md): banco de 16 casos documentados ([`casos/`](../casos/casos.json)). De los ciegos visibles en los datos, las reglas detectaban 1 de 5. Nació `fraccionamiento-persona`; `directa-inusual` y `sin-proceso-habitual` no pasaron. Siguiente: la misma compra partida a lo largo de **todo el año**, que dos casos muestran y ninguna regla mira (necesita su spec y casos ciegos nuevos), y más casos.
+18. [SPEC-0017](specs/SPEC-0017-repartida-corte-de-mes.md): nació `fraccionamiento-repartido-corte-de-mes` (experimental). Es la misma compra repartida entre varios proveedores y partida por el cambio de mes, el cruce que SPEC-0013 dejó fuera: 5 265 alertas, pregunta en pie en 43 de 50 (IC95 73–94 %). Falta que una persona repita 20 casos.
 
 ## Rumbo abierto
 Ideas sin spec. No son compromisos ni un límite; cuando una se retome, se escribe su spec.

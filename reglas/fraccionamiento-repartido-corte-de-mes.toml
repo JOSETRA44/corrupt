@@ -1,0 +1,47 @@
+id = "fraccionamiento-repartido-corte-de-mes"
+version = 1
+titulo = "La misma compra repartida entre varios proveedores y partida por el cambio de mes"
+pregunta = "¿Se repartió una compra entre varios proveedores y entre el final de un mes y el comienzo del siguiente para no convocar un procedimiento de selección?"
+madurez = "experimental"
+requiere = ["ordenes"]
+peso = 3
+norma = "Ley 32069, artículos 34 (contratos menores hasta 8 UIT) y 50 (prohibición de fraccionar)"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículos 5.1.a (contrataciones de hasta 8 UIT) y 20 (prohibición de fraccionar)"
+referencia = "Texto consolidado de la Ley 32069; UIT 2026 de S/ 5 500 (DS 301-2025-EF); UIT 2027 de S/ 5 700 (DS 325-2026-EF, El Peruano, 30-12-2026)"
+explicaciones_inocentes = [
+  "Necesidades distintas atendidas por proveedores distintos.",
+  "Una necesidad imprevisible adicional o falta de recursos para la compra completa (artículo 50.2).",
+  "Consumo que se repite cada mes y se paga mes a mes.",
+]
+como_verificar = [
+  "Leer las descripciones: ¿es el mismo bien o servicio?",
+  "Pedir los requerimientos del área usuaria y comparar sus fechas.",
+  "Revisar si el Plan Anual de Contrataciones ya preveía la necesidad total.",
+]
+limites = [
+  "Mismo tema, tope, descartes y filtros que `fraccionamiento-repartido` v7, en una ventana de 30 días que cruza el cambio de mes, dentro del mismo año. No ve lo que ya ven `fraccionamiento-repartido` en uno de los dos meses ni un proveedor que llega solo al tope.",
+  "Una alerta por entidad, objeto, tema y mes en que empieza la ventana: la de mayor suma.",
+  "Puede coincidir en parte con una alerta de `fraccionamiento-corte-de-mes` de la misma entidad y tema, en otra ventana: 85 de 5 265 (SPEC-0017).",
+  "Las entidades no siempre registran todas sus órdenes.",
+  "Precisión medida (v1, 2027-01-01), revisando solo las descripciones públicas, en ventanas de la mitad de ajuste nunca usadas para diseñarla: hay una pregunta en pie en 43 de 50 alertas al azar (IC95 73–94 %, SPEC-0017). No mide si hubo fraccionamiento. Lo que aún se cuela: descripciones sin objeto («suministros», «consumibles», «insumos») y bienes distintos bajo una palabra amplia.",
+]
+[parametros]
+tramite = "\\b(OFICIO|MEMORANDUM|MEMORANDO|MEMO|INFORME|NOTA|PEDIDO|ANEXO|PROVEIDO|CARTA|SOLICITUD|EXPEDIENTE|EXP|RJ|RD|RM|RS|RG|RESOLUCION( [A-Z]+)?|TRANSF?|P/C|SIAF)\\s*(N[°ºª.]?|NRO\\.?)?\\s*[^ ]*[0-9][^ ]*"
+antesala = "\\bPARA (EL |LA |LOS |LAS )?(ADQUISI|CONTRATACI|COMPRA|PRESTACI|SERVICIO)"
+destino = "\\s(PARA|USUARI[OA]S?|DESTINAD[OA]S?|CON DESTINO|SEGUN|MARCA|PROCEDENCIA|CORRESPONDIENTE|A FAVOR)\\b.*$"
+uit_2024 = 5150
+uit_2025 = 5350
+uit_2026 = 5500
+uit_2027 = 5700
+uit_por_contrato = 8
+minimo_ordenes = 3
+# Largo de la ventana, en días: un mes, como en `fraccionamiento-corte-de-mes` (SPEC-0013).
+dias = 30
+descarta = "PROCESO DE SELEC|CONCURSO|LICITACION|SUBASTA|ADJUDICACION|CONTRATO N|CONTRATO COMPLEM|ACUERDO MARCO|CATALOGO ELECT|RECIBO|SUMINISTRO DE ENERGIA|CONSUMO DE (AGUA|ENERGIA)|(SERVICIO|PAGO|CONSUMO|FACTURACION)( DEL?)?( SERVICIO)?( DE)? (AGUA POTABLE|ENERGIA ELECTRICA|ALCANTARILLADO|FLUIDO ELECTRICO|ALUMBRADO PUBLICO)|^(AGUA POTABLE|ENERGIA ELECTRICA)|ACTUALIZACION DE (LA )?ORDEN|RECONOCIMIENTO DE (LA )?DEUDA"
+palabras_genericas = "^(ADQUISI.*|OBJETO|PRESENTE|TIENE|GENERA|EMITE|ANEXO|METAS?|CUMPLIMIENTO|PROGRAMADAS?|OFICIO|NOTA|CONTRATADOS?|CONTRATACION|COMPRA|SERVICIOS?|PRESTACION|SUMINISTRO|REQUERIMIENTO|PEDIDO|ORDEN|PAGO|PARA|POR|CON|DEL|LOS|LAS|SEGUN|BIENES|MATERIAL|MATERIALES|VARIOS|DIVERSOS|OTROS|MEDICOS?|PACIENTES?|TODO|COSTO)$"
+ya_servido = "CORRESPONDIENTE AL MES|EFECTOS DE PAGO|PARA REGISTRAR"
+emergencia = "EMERGENCIA"
+sin_objeto = "^(INSUMOS?|DISPOSITIVOS?|DISPOSITOVS|DELEGADOS?|LOCAL|ESTRATEGICOS?|MEDICAMENTOS?|PRODUCTOS?|FARMACEUTICOS?|EQUIPOS?|APOYO|GENERAL|RUBRO|EDIFICIOS|ESTRUCTURAS|TRANSFERENCIA|EXPEDIENTE|VIRTUD|ESPECIFICACIONES|INSTITUCIONAL|LABORATORIO|FARMACIA|MANTENIMIENTO|USUARIO|HNERMUSUARIO|ARTICULOS|DIVERSAS|DIVERSOS|REACTIVOS?|QUIMICOS?|DROGAS?|INCENTIVOS?|SOLICITADOS?|ANUAL|AGRICOLAS?|[A-Z]*USUARIO|CARQ|SOLICIT[A-Z]*|EXPTE|SINAD|SMCMN|PLAN(ES)?|TRABAJOS?|GERENCIA|SUBGERENCIA|GESTION|EDUCATIVOS?|NIVEL|ACCESORIOS|LLAMKASUN)$"
+max_proveedores = 6
+servicios_sobre_bienes = "^(ALQUILER|TRANSPORTE|TRASLADO|FLETE|FLETES|LIMPIEZA|SEGURO|SEGUROS|ALMUERZO|ALMUERZOS|REFRIGERIO|REFRIGERIOS|ALIMENTACION|COFFEE|COFFE|TRANSMISION|DIFUSION|PUBLICIDAD)$"
+vehiculos = "\\bPLACAS?\\b|\\bVEHICULOS?\\b|(FLOTA|UNIDAD|UNIDADES) VEHICULAR|CAMIONETA|\\bCAMION|VOLQUETE|MAQUINARIAS? PESADAS?|MOTONIVELADORA|CARGADOR|EXCAVADORA|COMPACTADOR|\\bTRACTOR|RODILLO|MOTOCICLETA|\\bMOTOS?\\b|OMNIBUS|\\bBUS\\b|MINIBUS|AUTOMOVIL|MINIVAN|AMBULANCIA|FURGON"

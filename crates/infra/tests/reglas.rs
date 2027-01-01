@@ -171,7 +171,7 @@ fn fraccionamiento_repartido() {
         // Alerta: 3 órdenes de tóner de dos proveedores suman 45 000; ninguno lo supera solo.
         varias("20A", 2, 15000.0, "BIENES", "ADQUISICIÓN DE TÓNER PARA IMPRESORA"), varias("20B", 1, 15000.0, "BIENES", "ADQUISICIÓN DE TÓNER"),
         // Cuatro proveedores: fuera de lo medido.
-        ["20C", "20D", "20E", "20F"].iter().map(|p| varias(*p, 1, 12000.0, "BIENES", "ADQUISICIÓN DE CEMENTO PORTLAND")).collect(),
+        ["20C", "20D", "20E", "20F"].iter().map(|p| varias(p, 1, 12000.0, "BIENES", "ADQUISICIÓN DE CEMENTO PORTLAND")).collect(),
         // Un tema sin objeto no dice qué se compró.
         varias("20G", 2, 15000.0, "BIENES", "ADQUISICIÓN DE INSUMOS"), varias("20H", 1, 15000.0, "BIENES", "ADQUISICIÓN DE INSUMOS"),
         // Servicios: el mismo tema junta trabajos de sitios distintos.

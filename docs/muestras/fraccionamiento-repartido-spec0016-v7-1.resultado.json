@@ -1,0 +1,367 @@
+{
+ "sello": {
+  "spec": "SPEC-0006 y siguientes",
+  "regla": "fraccionamiento-repartido",
+  "version": 6,
+  "semilla": "spec0016-v7-1",
+  "n": 10,
+  "n_control": 30,
+  "solo_objeto": null,
+  "solo_tema": null,
+  "excluidas": 435,
+  "min_proveedores": null,
+  "max_proveedores": null,
+  "control_de": "docs/candidatas/fraccionamiento-repartido-v7",
+  "control_de_sha256": "ff241d3764861dff09b11d739e3fe6663ee4fa57a400afcea8f56764f0c47130",
+  "casos": 37,
+  "mitad": "ajuste: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "alertas_totales": 12543,
+  "poblacion_mitad_de_ajuste": {
+   "candidata": 5943,
+   "control": 27
+  },
+  "regla_sha256": "2b933d06de3fb33daa2466ef84439ae5c74f5692fc2b85f2e5de1c104f596173",
+  "repartida_py_sha256": "74c9c25f36045a33411a035bf76356124bba129af74bc337858922cc45c6a769",
+  "sha256_hoja": "fb9e964346ee607d73bd54c180c132eb699576bfcb02a20d6f5962b69248a51a",
+  "sha256_llave": "e3106e26334e1beb4110b799ca49fe9d42baf6fa1be781d5a93814e6b0fce72d",
+  "sellado": "2027-01-01T15:10:07+00:00"
+ },
+ "ramas": {
+  "candidata": {
+   "n": 10,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 0,
+    "explicación inocente": 0,
+    "pregunta en pie": 10
+   },
+   "pregunta_en_pie": [
+    10,
+    10,
+    0.692,
+    1.0
+   ]
+  },
+  "control": {
+   "n": 27,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 5,
+    "explicación inocente": 0,
+    "pregunta en pie": 22
+   },
+   "pregunta_en_pie": [
+    22,
+    27,
+    0.619,
+    0.937
+   ]
+  }
+ },
+ "casos": [
+  {
+   "caso": "R001",
+   "clave": "52a9b36dda",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "tubos de PVC (1)"
+  },
+  {
+   "caso": "R002",
+   "clave": "f255465ca5",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "bienes distintos de una subgerencia: máquinas"
+  },
+  {
+   "caso": "R003",
+   "clave": "e24ec6443f",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R004",
+   "clave": "6441b7b26f",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R005",
+   "clave": "1fe516bbec",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R006",
+   "clave": "810b847e30",
+   "rama": "control",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R007",
+   "clave": "7130858708",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R008",
+   "clave": "6fdd071269",
+   "rama": "control",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R009",
+   "clave": "d92d972344",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "cita la misma meta (4)"
+  },
+  {
+   "caso": "R010",
+   "clave": "3be59b8a35",
+   "rama": "control",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R011",
+   "clave": "e1830de81d",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R012",
+   "clave": "0e430beaad",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "asfalto líquido (1)"
+  },
+  {
+   "caso": "R013",
+   "clave": "2b57828f05",
+   "rama": "control",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R014",
+   "clave": "f243d3a1b8",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "materiales para el mantenimiento de la misma losa deportiva (4)"
+  },
+  {
+   "caso": "R015",
+   "clave": "9756d33f29",
+   "rama": "control",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "cita el mismo CUI (4)"
+  },
+  {
+   "caso": "R016",
+   "clave": "2e03fb591d",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "proyectos distintos (avícola"
+  },
+  {
+   "caso": "R017",
+   "clave": "1983c97941",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R018",
+   "clave": "50df5da287",
+   "rama": "control",
+   "proveedores": 6,
+   "caja": 2,
+   "nota": "cadenas productivas distintas; la avícola no llega al tope (3"
+  },
+  {
+   "caso": "R019",
+   "clave": "f724ae89b9",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "combustible diésel (1)"
+  },
+  {
+   "caso": "R020",
+   "clave": "d789d8f1da",
+   "rama": "control",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "cita el mismo proyecto en órdenes de tres proveedores que pasan el tope (4)"
+  },
+  {
+   "caso": "R021",
+   "clave": "c357d6ea1a",
+   "rama": "control",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "dos proyectos distintos; ninguno llega al tope (3"
+  },
+  {
+   "caso": "R022",
+   "clave": "85282bda54",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "cemento (1)"
+  },
+  {
+   "caso": "R023",
+   "clave": "58fe4351a4",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "materiales de limpieza (1)"
+  },
+  {
+   "caso": "R024",
+   "clave": "c075763ffb",
+   "rama": "control",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "cita la misma meta (4)"
+  },
+  {
+   "caso": "R025",
+   "clave": "7af5bd26ae",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "la misma prueba molecular (1)"
+  },
+  {
+   "caso": "R026",
+   "clave": "5fd890e2b1",
+   "rama": "control",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R027",
+   "clave": "d1b30963c7",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R028",
+   "clave": "47aefb1e02",
+   "rama": "control",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R029",
+   "clave": "c9a767993d",
+   "rama": "control",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R030",
+   "clave": "bc0a599049",
+   "rama": "control",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R031",
+   "clave": "2b99375295",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "pinturas (1)"
+  },
+  {
+   "caso": "R032",
+   "clave": "21129c409b",
+   "rama": "control",
+   "proveedores": 6,
+   "caja": 2,
+   "nota": "proyectos distintos con el mismo código; ninguno llega al tope (3"
+  },
+  {
+   "caso": "R033",
+   "clave": "e91980f913",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R034",
+   "clave": "0c5f133384",
+   "rama": "control",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "cita el mismo proyecto en órdenes de cuatro proveedores que pasan el tope (4)"
+  },
+  {
+   "caso": "R035",
+   "clave": "0dc01e04ab",
+   "rama": "control",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R036",
+   "clave": "654be80a33",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "sistemas de fijación vertebral; misma familia (1)"
+  },
+  {
+   "caso": "R037",
+   "clave": "11cc085f04",
+   "rama": "control",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "el mismo proyecto nombrado (4)"
+  }
+ ],
+ "veredicto": "nace como experimental",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": true,
+  "ic95_bajo": 0.692,
+  "fisher_candidata_sobre_control": 0.1852
+ }
+}

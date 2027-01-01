@@ -108,14 +108,14 @@ hoja3 = (DATOS / "muestras" / "fraccionamiento-repartido-prueba-v3" / "hoja.md")
 comprobar("3 órdenes de 2 proveedores" in hoja3 and "CAMIONETA" in hoja3, "la v3 ve el mantenimiento de vehículos repartido")
 comprobar("IMPRESORA" not in hoja3 and "ASCENSOR" not in hoja3, "la hoja solo muestra las órdenes que la regla suma (SPEC-0009)")
 
-# La v5, reconstruida: la ficha vigente sin las 19 palabras que añadió la v6 (SPEC-0015).
+# La v5, reconstruida: la ficha vigente sin las 15 palabras de trámite que añadió la v6 y la v7 conserva (SPEC-0015).
 V5 = DATOS / "v5"
 V5.mkdir()
 (V5 / "fraccionamiento-repartido.sql").write_text((repartida.CANDIDATA / "fraccionamiento-repartido.sql").read_text(encoding="utf-8"), encoding="utf-8")
 ficha = (repartida.CANDIDATA / "fraccionamiento-repartido.toml").read_text(encoding="utf-8")
-nuevas = "|CARQ|SOLICIT[A-Z]*|EXPTE|SINAD|SMCMN|EJECUCION|OBRAS?|PLAN(ES)?|TRABAJOS?|GERENCIA|SUBGERENCIA|GESTION|EDUCATIVOS?|NIVEL|MEJORAMIENTO|AMPLIACION|ACCESORIOS|LLAMKASUN"
-comprobar(nuevas in ficha and "version = 6" in ficha, "la ficha vigente es la v6 de SPEC-0015")
-(V5 / "fraccionamiento-repartido.toml").write_text(ficha.replace(nuevas, "").replace("version = 6", "version = 5"), encoding="utf-8")
+nuevas = "|CARQ|SOLICIT[A-Z]*|EXPTE|SINAD|SMCMN|PLAN(ES)?|TRABAJOS?|GERENCIA|SUBGERENCIA|GESTION|EDUCATIVOS?|NIVEL|ACCESORIOS|LLAMKASUN"
+comprobar(nuevas in ficha and "version = 7" in ficha, "la ficha vigente es la v7 (SPEC-0015 y SPEC-0016)")
+(V5 / "fraccionamiento-repartido.toml").write_text(ficha.replace(nuevas, "").replace("version = 7", "version = 5"), encoding="utf-8")
 comprobar(repartida.alertas(V5)["alertas"] == 3, "la v5 sí emitía el tema de trámite «plan trabajo»")
 repartida.sellar("prueba-v6", 5, 5, repartida.CANDIDATA, control_de=V5)
 llave6 = json.loads((DATOS / "muestras" / "fraccionamiento-repartido-prueba-v6" / "llave.json").read_text(encoding="utf-8"))["casos"]

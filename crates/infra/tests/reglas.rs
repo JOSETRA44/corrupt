@@ -178,6 +178,9 @@ fn fraccionamiento_repartido() {
         varias("20G", 2, 15000.0, "BIENES", "ADQUISICIÓN DE INSUMOS"), varias("20H", 1, 15000.0, "BIENES", "ADQUISICIÓN DE INSUMOS"),
         // Desde la v6, tampoco un tema hecho solo de trámite (SPEC-0015).
         varias("20X", 2, 15000.0, "BIENES", "PLAN DE TRABAJO DE LA GERENCIA"), varias("20Y", 1, 15000.0, "BIENES", "PLAN DE TRABAJO DE LA GERENCIA"),
+        // Desde la v7, el nombre de un proyecto citado con su código sí cuenta (SPEC-0016).
+        varias("21A", 2, 15000.0, "BIENES", "00001 - MEJORAMIENTO DE LOS SERVICIOS DE APOYO AL DESARROLLO PRODUCTIVO"),
+        varias("21B", 1, 15000.0, "BIENES", "00001 - MEJORAMIENTO DE LOS SERVICIOS DE APOYO AL DESARROLLO PRODUCTIVO"),
         // Servicios que no son sobre bienes o locales de la entidad (aquí, un mantenimiento): el tema junta trabajos distintos.
         varias("20I", 2, 15000.0, "SERVICIOS", "SERVICIO DE MANTENIMIENTO DE LOCAL"), varias("20J", 1, 15000.0, "SERVICIOS", "SERVICIO DE MANTENIMIENTO DE LOCAL"),
         // Lo que ya ve `fraccionamiento`: un proveedor, solo, supera el tope.
@@ -189,7 +192,7 @@ fn fraccionamiento_repartido() {
         // Dos proveedores que no llegan al tope.
         varias("20Q", 2, 10000.0, "BIENES", "ADQUISICIÓN DE PAPEL BOND"), varias("20R", 1, 10000.0, "BIENES", "ADQUISICIÓN DE PAPEL BOND"),
     ].concat();
-    assert_eq!(evaluar("fraccionamiento-repartido", &d), son(&["PE-RUC-20A+PE-RUC-20B"]));
+    assert_eq!(evaluar("fraccionamiento-repartido", &d), son(&["PE-RUC-20A+PE-RUC-20B", "PE-RUC-21A+PE-RUC-21B"]));
 }
 
 /// SPEC-0013 y SPEC-0014: la misma compra de un proveedor en 30 días, partida por el cambio de mes.

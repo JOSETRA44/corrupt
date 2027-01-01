@@ -1,0 +1,33 @@
+id = "sin-proceso-habitual"
+version = 1
+titulo = "La misma compra, año tras año, sin concurso"
+pregunta = "¿Por qué una compra que se repite cada año, y por tanto se puede prever, nunca pasa por un concurso?"
+madurez = "experimental"
+requiere = ["ordenes"]
+peso = 3
+norma = "Ley 32069, artículo 55: supuestos de contratación directa; principio de competencia"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025, artículo 27: contrataciones directas; principio de competencia"
+referencia = "Open Contracting Partnership, Red flags in public procurement (2024)"
+explicaciones_inocentes = [
+  "Hay un solo proveedor posible o un servicio regulado.",
+  "Una norma especial excluye esa compra de la ley de contrataciones.",
+  "Sí hubo concurso o contrato, pero la entidad registró mal el tipo de orden.",
+  "El proveedor es otra entidad pública o hay un convenio.",
+]
+como_verificar = [
+  "Pedir la resolución o el acuerdo que autorizó comprar sin concurso.",
+  "Buscar en el SEACE si hubo un proceso con ese proveedor para el mismo servicio.",
+  "Preguntar por qué no se programó el concurso en el plan anual del año siguiente.",
+]
+limites = [
+  "Depende de cómo la entidad clasifica sus órdenes: usa las que declaró «sin proceso de selección previo».",
+  "Agrupa por las dos primeras palabras con contenido de la descripción: puede separar compras iguales descritas de otro modo.",
+  "Descarta por palabras los servicios públicos, pagos de obra, convenios, arrendamientos y tributos; puede quedar alguno.",
+]
+[parametros]
+minimo_anios = 2
+minimo_total = 500000
+minimo_por_anio = 150000
+descarta = "ENERG[IÍ]A|ELECTRIC|AGUA POTABLE|AGUA TRATADA|ALCANTARILLADO|TELEFON|GAS NATURAL|VALORIZACI|EJECUCION DE (LA )?OBRA|SALDO|INTERFERENCIA|CONVENIO|CONTRATO|ADENDA|LAUDO|ARBITRA|SENTENCIA|ALQUILER|ARREND|MERCED CONDUCTIVA|TRIBUT|ARBITRIO|IMPUESTO|PEAJE|TASA|LICITACION|CONCURSO|SUBASTA|ADJUDICACION|PROCESO|ACUERDO MARCO|CATALOGO|ENCARGO|RECONOCIMIENTO|DEVOLUCION|CUOTA|MEMBRES|PASAJE|BOLETO|AEREO|RECIBO|RETRIBUCION|COMODATO|CUSTODIA|RESGUARDO|LEGAL|ABOGAD|(LP|CP|AS|SIE)[- ]"
+publicos = "MUNICIPALIDAD|GOBIERNO REGIONAL|MINISTERIO|PROYECTO ESPECIAL|UNIVERSIDAD NACIONAL|EDITORA PERU|PETROLEOS DEL PERU|BANCO DE LA NACION|SEGURO SOCIAL|SERPOST|SERVICIOS POSTALES|CORPAC|FAME|SIMA|ELECTRIC|ELECTRO|LUZ DEL SUR|ENEL|SEDAPAL|TELEFONICA|FUERZA AEREA|MARINA DE GUERRA|EJERCITO|EMPRESA MUNICIPAL|ENTIDAD PRESTADORA|^EPS|[^A-Z]EPS[^A-Z]|POLICIA NACIONAL|AUTORIDAD NACIONAL|HOSPITAL|INSTITUTO NACIONAL|SERVICIO NACIONAL|SUPERINTENDENCIA|POWER|ENERGIA|GENERACION|AEROPORTUARI|MENZIES|LAN PERU|LATAM|PROGRAMA DE NACIONES|ORGANIZACION PANAMERICANA"
+palabras_genericas = "^(ENTIDAD|OFICIO|META|ADQUISI.*|CONTRATACION|CONTRAT|COMPRA|SERVICIOS?|SERV|PRESTACION|SUMINISTRO|REQUERIMIENTO|PEDIDO|ORDEN|PAGO|PARA|POR|CON|DEL|LOS|LAS|SEGUN|BIENES|OTROS|VARIOS|DIVERSOS|CORRESPONDIENTE|MES|ENERO|FEBRERO|MARZO|ABRIL|MAYO|JUNIO|JULIO|AGOSTO|SETIEMBRE|SEPTIEMBRE|OCTUBRE|NOVIEMBRE|DICIEMBRE)$"

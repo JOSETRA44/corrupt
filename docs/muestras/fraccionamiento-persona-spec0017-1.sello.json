@@ -1,0 +1,11 @@
+{
+ "regla": "fraccionamiento-persona",
+ "huella_regla": "e6414bf14b7cb2bb1cc07df49660b3cbf613eb5f42889268f0c1582af2f1b3b2",
+ "semilla": "spec0017-persona-1",
+ "filtro": "true",
+ "marco": 295,
+ "excluidas": 32,
+ "casos": 50,
+ "huella_lista": "4932476621fa4ae6640cdb7718c1fa04c18902c7c67bb16b016c073cfbdb3972",
+ "ocid": []
+}

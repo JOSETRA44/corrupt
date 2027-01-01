@@ -64,6 +64,9 @@
 - `fraccionamiento` (v2) toma el tema del objeto de la orden, no del destino («… para el hospital»), de la fórmula de trámite («la presente orden tiene por objeto…») ni de los códigos de documento; ya no cuenta recibos de agua y luz, actualizaciones de órdenes ni reconocimientos de deuda. En una muestra sellada de 40 alertas, lo que afirma se sostiene en 38 (IC95 83–99 %), frente a 33 de la v1 (67–93 %), y conserva las 33 preguntas en pie de la v1. Alertas de 2024-01 a 2026-11: 25 369 → 23 104 (SPEC-0002, fase 1).
 - `postor-unico` y `socios-comunes` (v2) ya no llaman «ofertas» a los postores que cuenta el OECE: en 20 de 21 procesos revisados son más que las ofertas reales. La detección no cambia todavía (OBS-0001).
 ### Añadido
+- SPEC-0018: banco de casos ya documentados (`casos/casos.json`) y `scripts/casos.py`, que dice cuáles ven las reglas, cuáles se les escapan y cuáles no están en los datos.
+- Regla `fraccionamiento-persona` v1 (experimental): 324 alertas, pregunta en pie en 44 de 50 (IC95 76–94 %). Sale de un caso que ninguna regla veía.
+- Candidatas que no pasaron, publicadas con su medida: `directa-inusual` v1 y v2 (36 de 50 cada una) y `sin-proceso-habitual` (13 de 25).
 - SPEC-0007, parte D: `repetir.py preparar … --partes=D` prepara 20 casos de SPEC-0014 (`fraccionamiento-corte-de-mes`) para la repetición humana (semilla `spec0007-repeticion-d-1`, sellada). Las hojas 1 y C siguen iguales: regeneradas, dan sus huellas.
 - Regla `fraccionamiento-corte-de-mes` (v2, experimental, SPEC-0014): la misma compra de un proveedor en 30 días, partida por el cambio de mes, que `fraccionamiento` no ve porque agrupa por mes calendario.
   - **Qué alerta:** al menos 3 órdenes del mismo tema, dentro del mismo año, que juntas superan el tope sin que ninguno de los dos meses dé la alerta de `fraccionamiento`.

@@ -55,6 +55,9 @@ for mes in ("2024-03", "2025-06"):
     orden(mes, "20100000003", "20000000022", "SERVICIO DE ALQUILER DE CAMIONETA", 15000, 7, "SERVICIOS")
     for r in ("20000000009", "20000000009", "20000000010"):
         orden(mes, "20100000004", r, "ADQUISICION DE INSUMOS", 15000)
+    # fraccionamiento-persona: el mismo alquiler a una persona (RUC 10), en tres órdenes.
+    for d in (4, 11, 18):
+        orden(mes, "20100000006", "10000000041", "SERVICIO DE ALQUILER DE EQUIPO DE SONIDO", 15000, d, "SERVICIOS")
 # fraccionamiento-corte-de-mes: dos órdenes a fin de mayo y una a comienzos de junio de 2025 (tope 42 800).
 orden("2025-05", "20100000005", "20000000031", "ADQUISICION DE MADERA TORNILLO", 15000, 26)
 orden("2025-05", "20100000005", "20000000031", "ADQUISICION DE MADERA TORNILLO", 15000, 29)
@@ -73,7 +76,8 @@ analizadas, _ = comparar_binario.analizar(BINARIO, home)
 comprobar(analizadas.get("fraccionamiento") == 2, "el binario da 2 alertas de fraccionamiento")
 comprobar(analizadas.get("fraccionamiento-repartido") == 4, "el binario da 4 de fraccionamiento-repartido (cemento y camioneta, dos meses)")
 comprobar(analizadas.get("fraccionamiento-corte-de-mes") == 1, "el binario da 1 de fraccionamiento-corte-de-mes (la madera, entre mayo y junio)")
-comprobar(len(analizadas) == 10 and all(str(v).startswith("no disponible") for k, v in analizadas.items()
+comprobar(analizadas.get("fraccionamiento-persona") == 2, "el binario da 2 de fraccionamiento-persona (el sonido, dos meses)")
+comprobar(len(analizadas) == 11 and all(str(v).startswith("no disponible") for k, v in analizadas.items()
                                         if k not in comparar_binario.POR_DEFECTO), "las otras siete reglas dicen que falta el OECE")
 informe = comparar_binario.comparar(base, comparar_binario.POR_DEFECTO)
 for regla, r in informe.items():

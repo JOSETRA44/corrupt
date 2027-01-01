@@ -1,0 +1,276 @@
+{
+ "spec": "SPEC-0017",
+ "revisor": "agente, solo con datos abiertos",
+ "fecha": "2027-01-01",
+ "directa-inusual": {
+  "version": 2,
+  "en_pie": 36,
+  "de": 50,
+  "decisiones": [
+   {
+    "n": 1,
+    "ocid": "ocds-dgv273-seacev3-1177316",
+    "en_pie": true
+   },
+   {
+    "n": 2,
+    "ocid": "ocds-dgv273-seacev3-1185612",
+    "en_pie": true
+   },
+   {
+    "n": 3,
+    "ocid": "ocds-dgv273-seacev3-992479",
+    "en_pie": true
+   },
+   {
+    "n": 4,
+    "ocid": "ocds-dgv273-seacev3-1218976",
+    "en_pie": true
+   },
+   {
+    "n": 5,
+    "ocid": "ocds-dgv273-seacev3-1093899",
+    "en_pie": true
+   },
+   {
+    "n": 6,
+    "ocid": "ocds-dgv273-seacev3-1222360",
+    "en_pie": false,
+    "por_que_no": "insumo atado a la marca del equipo"
+   },
+   {
+    "n": 7,
+    "ocid": "ocds-dgv273-seacev3-1251669",
+    "en_pie": true
+   },
+   {
+    "n": 8,
+    "ocid": "ocds-dgv273-seacev3-1159086",
+    "en_pie": true
+   },
+   {
+    "n": 9,
+    "ocid": "ocds-dgv273-seacev3-1258377",
+    "en_pie": false,
+    "por_que_no": "posible urgencia del río: en duda"
+   },
+   {
+    "n": 10,
+    "ocid": "ocds-dgv273-seacev3-1232723",
+    "en_pie": true
+   },
+   {
+    "n": 11,
+    "ocid": "ocds-dgv273-seacev3-1194751",
+    "en_pie": true
+   },
+   {
+    "n": 12,
+    "ocid": "ocds-dgv273-seacev3-997724",
+    "en_pie": true
+   },
+   {
+    "n": 13,
+    "ocid": "ocds-dgv273-seacev3-1251367",
+    "en_pie": true
+   },
+   {
+    "n": 14,
+    "ocid": "ocds-dgv273-seacev3-989253",
+    "en_pie": false,
+    "por_que_no": "posible único relleno sanitario cercano: en duda"
+   },
+   {
+    "n": 15,
+    "ocid": "ocds-dgv273-seacev3-1054383",
+    "en_pie": true
+   },
+   {
+    "n": 16,
+    "ocid": "ocds-dgv273-seacev3-1116048",
+    "en_pie": true
+   },
+   {
+    "n": 17,
+    "ocid": "ocds-dgv273-seacev3-1017936",
+    "en_pie": false,
+    "por_que_no": "posible único relleno sanitario cercano: en duda"
+   },
+   {
+    "n": 18,
+    "ocid": "ocds-dgv273-seacev3-1115564",
+    "en_pie": true
+   },
+   {
+    "n": 19,
+    "ocid": "ocds-dgv273-seacev3-1269492",
+    "en_pie": true
+   },
+   {
+    "n": 20,
+    "ocid": "ocds-dgv273-seacev3-1125102",
+    "en_pie": false,
+    "por_que_no": "peligro inminente declarado"
+   },
+   {
+    "n": 21,
+    "ocid": "ocds-dgv273-seacev3-1225939",
+    "en_pie": true
+   },
+   {
+    "n": 22,
+    "ocid": "ocds-dgv273-seacev3-1031674",
+    "en_pie": false,
+    "por_que_no": "viviendas temporales tras un desastre: en duda"
+   },
+   {
+    "n": 23,
+    "ocid": "ocds-dgv273-seacev3-1158765",
+    "en_pie": true
+   },
+   {
+    "n": 24,
+    "ocid": "ocds-dgv273-seacev3-1270463",
+    "en_pie": true
+   },
+   {
+    "n": 25,
+    "ocid": "ocds-dgv273-seacev3-1260769",
+    "en_pie": true
+   },
+   {
+    "n": 26,
+    "ocid": "ocds-dgv273-seacev3-1258609",
+    "en_pie": true
+   },
+   {
+    "n": 27,
+    "ocid": "ocds-dgv273-seacev3-994430",
+    "en_pie": true
+   },
+   {
+    "n": 28,
+    "ocid": "ocds-dgv273-seacev3-1236539",
+    "en_pie": true
+   },
+   {
+    "n": 29,
+    "ocid": "ocds-dgv273-seacev3-991098",
+    "en_pie": true
+   },
+   {
+    "n": 30,
+    "ocid": "ocds-dgv273-seacev3-1230325",
+    "en_pie": true
+   },
+   {
+    "n": 31,
+    "ocid": "ocds-dgv273-seacev3-1180199",
+    "en_pie": true
+   },
+   {
+    "n": 32,
+    "ocid": "ocds-dgv273-seacev3-988244",
+    "en_pie": false,
+    "por_que_no": "decreto de urgencia"
+   },
+   {
+    "n": 33,
+    "ocid": "ocds-dgv273-seacev3-1270414",
+    "en_pie": true
+   },
+   {
+    "n": 34,
+    "ocid": "ocds-dgv273-seacev3-1179415",
+    "en_pie": true
+   },
+   {
+    "n": 35,
+    "ocid": "ocds-dgv273-seacev3-1058759",
+    "en_pie": false,
+    "por_que_no": "decreto de urgencia"
+   },
+   {
+    "n": 36,
+    "ocid": "ocds-dgv273-seacev3-1236202",
+    "en_pie": true
+   },
+   {
+    "n": 37,
+    "ocid": "ocds-dgv273-seacev3-1225140",
+    "en_pie": false,
+    "por_que_no": "recuperación de sectores críticos de una carretera: en duda"
+   },
+   {
+    "n": 38,
+    "ocid": "ocds-dgv273-seacev3-1234495",
+    "en_pie": true
+   },
+   {
+    "n": 39,
+    "ocid": "ocds-dgv273-seacev3-1202958",
+    "en_pie": true
+   },
+   {
+    "n": 40,
+    "ocid": "ocds-dgv273-seacev3-1177253",
+    "en_pie": true
+   },
+   {
+    "n": 41,
+    "ocid": "ocds-dgv273-seacev3-1268714",
+    "en_pie": false,
+    "por_que_no": "segunda vuelta electoral, calendario forzado: en duda"
+   },
+   {
+    "n": 42,
+    "ocid": "ocds-dgv273-seacev3-1093981",
+    "en_pie": true
+   },
+   {
+    "n": 43,
+    "ocid": "ocds-dgv273-seacev3-1156153",
+    "en_pie": true
+   },
+   {
+    "n": 44,
+    "ocid": "ocds-dgv273-seacev3-1086564",
+    "en_pie": true
+   },
+   {
+    "n": 45,
+    "ocid": "ocds-dgv273-seacev3-1102297",
+    "en_pie": false,
+    "por_que_no": "saldo de obra, dicho solo en el ítem"
+   },
+   {
+    "n": 46,
+    "ocid": "ocds-dgv273-seacev3-1249675",
+    "en_pie": false,
+    "por_que_no": "combustible para defensa civil: en duda"
+   },
+   {
+    "n": 47,
+    "ocid": "ocds-dgv273-seacev3-1133916",
+    "en_pie": true
+   },
+   {
+    "n": 48,
+    "ocid": "ocds-dgv273-seacev3-1260975",
+    "en_pie": false,
+    "por_que_no": "segunda vuelta electoral, calendario forzado: en duda"
+   },
+   {
+    "n": 49,
+    "ocid": "ocds-dgv273-seacev3-1209559",
+    "en_pie": true
+   },
+   {
+    "n": 50,
+    "ocid": "ocds-dgv273-seacev3-1093401",
+    "en_pie": false,
+    "por_que_no": "posible único relleno sanitario cercano: en duda"
+   }
+  ]
+ }
+}

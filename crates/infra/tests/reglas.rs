@@ -30,7 +30,7 @@ const LP: &str = "Licitación Pública";
 #[test]
 fn todas_las_reglas_corren_sobre_datos_vacios() {
     let reglas = cargar_reglas(None).unwrap();
-    assert_eq!(reglas.len(), 10);
+    assert_eq!(reglas.len(), 11);
     let mut a = AlmacenDuck::en_memoria().unwrap();
     for r in &reglas {
         assert_eq!(a.evaluar(r).unwrap(), 0, "{}", r.id);
@@ -224,6 +224,32 @@ fn fraccionamiento_corte_de_mes() {
         orden("20I", "2026-04-03", 15000.0, "BIENES", "ADQUISICIÓN DE CALAMINA"),
     ].concat();
     assert_eq!(evaluar("fraccionamiento-corte-de-mes", &d), son(&["PE-RUC-20A", "PE-RUC-20G"]));
+}
+
+/// SPEC-0018: servicios de poner o llevar un bien que una persona con negocio cobra en varias órdenes; los honorarios, no.
+#[test]
+fn fraccionamiento_persona() {
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    let varias = |prov: &str, n: u32, monto: f64, obj: &str, desc: &str| (0..n).map(|i| format!(
+        "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','{prov}-{i}','{desc}','{obj}','Emitida','{menor}',{monto},'Nuevos Soles','{prov}','P{prov}','2026-03-{:02}');", i + 1))
+        .collect::<String>();
+    // Tope de 2026: 8 × 5 500 = 44 000.
+    let d = [
+        varias("10A", 3, 15000.0, "SERVICIOS", "SERVICIO DE ALQUILER DE EQUIPO DE SONIDO"),
+        // Una empresa: la ve `fraccionamiento`, no esta.
+        varias("20B", 3, 15000.0, "SERVICIOS", "SERVICIO DE ALQUILER DE EQUIPO DE SONIDO"),
+        // Honorarios, inmuebles, emergencias, pasajes y pagos de una orden anterior.
+        varias("10C", 3, 15000.0, "SERVICIOS", "SERVICIO DE ASESORIA LEGAL"),
+        varias("10D", 3, 15000.0, "SERVICIOS", "SERVICIO DE ALQUILER DE LOCAL PARA ALMACEN"),
+        varias("10E", 3, 15000.0, "SERVICIOS", "SERVICIO DE TRANSPORTE DE AGUA POR EMERGENCIA"),
+        varias("10F", 3, 15000.0, "SERVICIOS", "TRASLADO PERSONAL - PASAJES AEREOS"),
+        varias("10G", 3, 15000.0, "SERVICIOS", "SERVICIO DE ALQUILER DE MEZCLADORA SEGUN ORDEN DE SERVICIO N° 00519-2025"),
+        // Bienes, menos de tres órdenes y una suma bajo el tope.
+        varias("10H", 3, 15000.0, "BIENES", "ALQUILER DE EQUIPO DE SONIDO"),
+        varias("10I", 2, 40000.0, "SERVICIOS", "SERVICIO DE ALQUILER DE CAMIONETA"),
+        varias("10J", 3, 10000.0, "SERVICIOS", "SERVICIO DE ALQUILER DE CAMIONETA"),
+    ].concat();
+    assert_eq!(evaluar("fraccionamiento-persona", &d), son(&["PE-RUC-10A"]));
 }
 
 /// SPEC-0008 y SPEC-0009: servicios sobre bienes o locales de la entidad y mantenimiento de vehículos, sí;
@@ -429,6 +455,9 @@ fn con_empates(regla: &str) -> Vec<String> {
         "fraccionamiento-corte-de-mes" => [("P", 23323.549, "2026-03-28"), ("P SAC", 19463.965, "2026-03-30"), ("P", 23612.411, "2026-04-02")].iter()
             .enumerate().map(|(i, (nombre, m, f))| format!(
                 "INSERT INTO orden VALUES ('{}','20505208626','E','LIMA','m{i}','ADQUISICIÓN DE TÓNER PARA IMPRESORA','BIENES','Emitida','{menor}',{m},'Nuevos Soles','20W','{nombre}','{f}');", &f[..7])).collect(),
+        // Los mismos montos, a una persona cuyo nombre aparece de dos formas.
+        "fraccionamiento-persona" => [("P", 23323.549), ("P SAC", 19463.965), ("P", 23612.411)].iter().enumerate().map(|(i, (nombre, m))| format!(
+            "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','p{i}','ALQUILER DE EQUIPO DE SONIDO','SERVICIOS','Emitida','{menor}',{m},'Nuevos Soles','10Z','{nombre}','2026-03-0{}');", i + 1)).collect(),
         otra => panic!("{otra}: añade sus datos con empates a con_empates"),
     }
 }

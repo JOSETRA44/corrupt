@@ -76,7 +76,7 @@ c.execute(f"COPY orden TO '{DATOS / 'ordenes' / '2024-03.parquet'}'")
 c.close()
 
 r = repartida.alertas()
-comprobar(r["alertas"] == 3 and r["ids_distintos"] == 3, "tres alertas: el cemento, el mantenimiento de vehículos y «plan trabajo», repartidos entre dos proveedores")
+comprobar(r["alertas"] == 2 and r["ids_distintos"] == 2, "dos alertas: el cemento y el mantenimiento de vehículos, repartidos entre dos proveedores; «plan trabajo» ya no (v6)")
 db = duckdb.connect(str(DATOS / "medir.duckdb"), read_only=True)
 sujeto, detalle = db.execute(f"SELECT sujeto_id, detalle FROM alerta_fraccionamiento_repartido_v{r['version']} WHERE detalle LIKE '%cemento%'").fetchone()
 mant, = db.execute(f"SELECT detalle FROM alerta_fraccionamiento_repartido_v{r['version']} WHERE detalle LIKE '%mantenimiento%'").fetchone()
@@ -92,7 +92,7 @@ hoja = (carpeta / "hoja.md").read_text(encoding="utf-8")
 comprobar("PROVEEDOR 2" not in hoja and "Proveedor A" in hoja, "la hoja no muestra nombres de proveedores")
 comprobar("candidata" not in hoja and "control" not in hoja, "la hoja no dice de qué rama es cada celda")
 llave = json.loads((carpeta / "llave.json").read_text(encoding="utf-8"))["casos"]
-comprobar([d["rama"] for d in llave.values()].count("control") == 1 and {d["rama"] for d in llave.values()} == {"candidata", "control"}, "el control es lo que quitan los filtros nuevos (insumos)")
+comprobar([d["rama"] for d in llave.values()].count("control") == 2 and {d["rama"] for d in llave.values()} == {"candidata", "control"}, "el control es lo que quitan los filtros (insumos y, desde la v6, «plan trabajo»)")
 with open(carpeta / "revision.csv", "w", encoding="utf-8", newline="") as f:
     w = csv.writer(f)
     w.writerow(["caso", "caja", "nota"])
@@ -108,9 +108,16 @@ hoja3 = (DATOS / "muestras" / "fraccionamiento-repartido-prueba-v3" / "hoja.md")
 comprobar("3 órdenes de 2 proveedores" in hoja3 and "CAMIONETA" in hoja3, "la v3 ve el mantenimiento de vehículos repartido")
 comprobar("IMPRESORA" not in hoja3 and "ASCENSOR" not in hoja3, "la hoja solo muestra las órdenes que la regla suma (SPEC-0009)")
 
-V6 = AQUI.parent.parent / "docs" / "candidatas" / "fraccionamiento-repartido-v6"
-comprobar(repartida.alertas(V6)["alertas"] == 2, "la v6 deja fuera el tema de trámite «plan trabajo»")
-repartida.sellar("prueba-v6", 5, 5, V6, control_de=repartida.CANDIDATA)
+# La v5, reconstruida: la ficha vigente sin las 19 palabras que añadió la v6 (SPEC-0015).
+V5 = DATOS / "v5"
+V5.mkdir()
+(V5 / "fraccionamiento-repartido.sql").write_text((repartida.CANDIDATA / "fraccionamiento-repartido.sql").read_text(encoding="utf-8"), encoding="utf-8")
+ficha = (repartida.CANDIDATA / "fraccionamiento-repartido.toml").read_text(encoding="utf-8")
+nuevas = "|CARQ|SOLICIT[A-Z]*|EXPTE|SINAD|SMCMN|EJECUCION|OBRAS?|PLAN(ES)?|TRABAJOS?|GERENCIA|SUBGERENCIA|GESTION|EDUCATIVOS?|NIVEL|MEJORAMIENTO|AMPLIACION|ACCESORIOS|LLAMKASUN"
+comprobar(nuevas in ficha and "version = 6" in ficha, "la ficha vigente es la v6 de SPEC-0015")
+(V5 / "fraccionamiento-repartido.toml").write_text(ficha.replace(nuevas, "").replace("version = 6", "version = 5"), encoding="utf-8")
+comprobar(repartida.alertas(V5)["alertas"] == 3, "la v5 sí emitía el tema de trámite «plan trabajo»")
+repartida.sellar("prueba-v6", 5, 5, repartida.CANDIDATA, control_de=V5)
 llave6 = json.loads((DATOS / "muestras" / "fraccionamiento-repartido-prueba-v6" / "llave.json").read_text(encoding="utf-8"))["casos"]
 hoja6 = (DATOS / "muestras" / "fraccionamiento-repartido-prueba-v6" / "hoja.md").read_text(encoding="utf-8")
 comprobar([d["rama"] for d in llave6.values()].count("control") == 1 and "PLAN DE TRABAJO" in hoja6 and "INSUMOS" not in hoja6,

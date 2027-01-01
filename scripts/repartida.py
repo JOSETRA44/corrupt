@@ -162,7 +162,7 @@ def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None, solo_tema
     meses = sorted(p.stem for p in (DATOS / "ordenes").glob("*.parquet"))
     sello = {"spec": "SPEC-0006 y siguientes", "regla": IDENT, "version": ficha["version"], "semilla": semilla,
              "n": n, "n_control": n_control, "solo_objeto": solo_objeto, "solo_tema": solo_tema, "excluidas": len(vistas), "min_proveedores": min_proveedores, "max_proveedores": max_proveedores,
-             **({"control_de": str(Path(control_de).resolve().relative_to(medir.RAIZ)), "control_de_sha256": medir.huella_regla(IDENT, control_de)} if control_de else {}),
+             **({"control_de": relativa(control_de), "control_de_sha256": medir.huella_regla(IDENT, control_de)} if control_de else {}),
              "casos": len(orden), "mitad": f"ajuste: {MITAD}",
              "meses": f"{meses[0]} a {meses[-1]} ({len(meses)})", "alertas_totales": total,
              "poblacion_mitad_de_ajuste": poblacion, "regla_sha256": medir.huella_regla(IDENT, carpeta),
@@ -173,6 +173,12 @@ def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None, solo_tema
     (destino / "sello.json").write_text(json.dumps(sello, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(sello, indent=1, ensure_ascii=False))
     print(f"\nHoja: {destino / 'hoja.md'}. No abras llave.json hasta terminar la revisión.")
+
+
+def relativa(carpeta):
+    """La carpeta dentro del repositorio, si lo está; si no (una prueba en una carpeta temporal), tal cual."""
+    ruta = Path(carpeta).resolve()
+    return str(ruta.relative_to(medir.RAIZ)) if ruta.is_relative_to(medir.RAIZ) else str(ruta)
 
 
 def fisher_una_cola(k1, n1, k2, n2):

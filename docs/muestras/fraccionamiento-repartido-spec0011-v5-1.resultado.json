@@ -1,0 +1,468 @@
+{
+ "sello": {
+  "spec": "SPEC-0006 y siguientes",
+  "regla": "fraccionamiento-repartido",
+  "version": 5,
+  "semilla": "spec0011-v5-1",
+  "n": 50,
+  "n_control": 0,
+  "solo_objeto": null,
+  "solo_tema": null,
+  "excluidas": 50,
+  "min_proveedores": "4",
+  "casos": 50,
+  "mitad": "ajuste: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "alertas_totales": 4981,
+  "poblacion_mitad_de_ajuste": {
+   "candidata": 2444,
+   "control": 1139
+  },
+  "regla_sha256": "bc09832717e2f26393c767e101346c00cdbf7b75f6596e5232f35435b41a86c2",
+  "repartida_py_sha256": "337e737f0db45134cfcfbb72b3a6f24265215f029ea067f713946c8c0f4c47f3",
+  "sha256_hoja": "1cd2889d8247e7b29d0eb8e5cdc8e2f927888e055a3cd09cfb98931bac9c27d1",
+  "sha256_llave": "66153e9fbc115ea3481835d5e633e3de86241c643ca0bffd819f7741d822a2e7",
+  "sellado": "2027-01-01T07:45:13+00:00"
+ },
+ "ramas": {
+  "candidata": {
+   "n": 50,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 9,
+    "explicación inocente": 0,
+    "pregunta en pie": 41
+   },
+   "pregunta_en_pie": [
+    41,
+    50,
+    0.686,
+    0.914
+   ]
+  },
+  "control": {
+   "n": 0,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 0,
+    "explicación inocente": 0,
+    "pregunta en pie": 0
+   },
+   "pregunta_en_pie": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "casos": [
+  {
+   "caso": "R001",
+   "clave": "37565f9fc7",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "mismo proyecto citado (4)"
+  },
+  {
+   "caso": "R002",
+   "clave": "b21964f31c",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos (2)"
+  },
+  {
+   "caso": "R003",
+   "clave": "7aff9a5691",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "mismo proyecto citado (4)"
+  },
+  {
+   "caso": "R004",
+   "clave": "ddc94faefc",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R005",
+   "clave": "8d5ffa18d6",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R006",
+   "clave": "465794d55d",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "transporte de turismo social (2)"
+  },
+  {
+   "caso": "R007",
+   "clave": "d6033a5986",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R008",
+   "clave": "a08759bf2a",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "«bienes para la ejecución de la obra» sin decir cuáles, obras distintas (6)"
+  },
+  {
+   "caso": "R009",
+   "clave": "de75a2ffcb",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R010",
+   "clave": "6e45bccf76",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "alquiler de baños portátiles (2)"
+  },
+  {
+   "caso": "R011",
+   "clave": "419805213c",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R012",
+   "clave": "0ba422a862",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R013",
+   "clave": "dcf798dc75",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "medicamentos del mismo oficio citado; ambiguo frente a la regla 6"
+  },
+  {
+   "caso": "R014",
+   "clave": "7ad0b27abf",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "publicidad en prensa (2)"
+  },
+  {
+   "caso": "R015",
+   "clave": "788f91892a",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R016",
+   "clave": "b7632327d2",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "equipo de cómputo del mismo informe (1 y 4)"
+  },
+  {
+   "caso": "R017",
+   "clave": "240e9cfbc3",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R018",
+   "clave": "a13aaa2ae9",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 2,
+   "nota": "«equipos» para planes de negocio distintos (6 y 3)"
+  },
+  {
+   "caso": "R019",
+   "clave": "6965f3128e",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R020",
+   "clave": "52b6750669",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R021",
+   "clave": "bf96f15d8a",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R022",
+   "clave": "02d5a1b310",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R023",
+   "clave": "4df0ae85ba",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R024",
+   "clave": "e99dfb7cd8",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R025",
+   "clave": "8643c01201",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R026",
+   "clave": "1f2399deb7",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 2,
+   "nota": "«material médico» de servicios distintos (6)"
+  },
+  {
+   "caso": "R027",
+   "clave": "c1609286b9",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R028",
+   "clave": "def8eda693",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R029",
+   "clave": "57624c8137",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "mismo proyecto o POI citado, bienes distintos (4)"
+  },
+  {
+   "caso": "R030",
+   "clave": "75901c2011",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R031",
+   "clave": "17374e2e16",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R032",
+   "clave": "4c81fbfc36",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R033",
+   "clave": "ed48128964",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R034",
+   "clave": "5c408fe429",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R035",
+   "clave": "f7e2e43b89",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R036",
+   "clave": "060cdfd388",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R037",
+   "clave": "aada2832cd",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R038",
+   "clave": "49c868f0ee",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos (2)"
+  },
+  {
+   "caso": "R039",
+   "clave": "ce2783c036",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R040",
+   "clave": "6a03ff6fed",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R041",
+   "clave": "d4f37e1659",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R042",
+   "clave": "0c99eb9b0f",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 2,
+   "nota": "«seguridad y protección» no dice qué se compró (6)"
+  },
+  {
+   "caso": "R043",
+   "clave": "d604c990eb",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "bienes o alquileres del mismo tipo (1 o 2)"
+  },
+  {
+   "caso": "R044",
+   "clave": "526d25987c",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "«bienes» para planes de trabajo distintos (6)"
+  },
+  {
+   "caso": "R045",
+   "clave": "cd98d8d0e8",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "la descripción solo cita trámites (6)"
+  },
+  {
+   "caso": "R046",
+   "clave": "da56c40faa",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "«pedido de compra del servicio de obstetricia» no dice qué (6)"
+  },
+  {
+   "caso": "R047",
+   "clave": "bb71406dc2",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 2,
+   "nota": "bienes distintos de una subgerencia (mobiliario, generador, refrigerios, luces) (8)"
+  },
+  {
+   "caso": "R048",
+   "clave": "fc0d5060ff",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "mismo proyecto citado (4)"
+  },
+  {
+   "caso": "R049",
+   "clave": "c9c06c3f90",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "«bienes diversos» para metas distintas (6)"
+  },
+  {
+   "caso": "R050",
+   "clave": "95289d966b",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "mismo proyecto citado (4)"
+  }
+ ],
+ "veredicto": "nace como experimental",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": true,
+  "ic95_bajo": 0.686,
+  "fisher_candidata_sobre_control": null
+ }
+}

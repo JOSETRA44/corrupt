@@ -1,4 +1,4 @@
--- SPEC-0006 y SPEC-0008: la misma necesidad repartida entre 2 o 3 proveedores en el mes, de modo que ninguno
+-- SPEC-0006 y SPEC-0008: la misma necesidad repartida entre 2 y 6 proveedores en el mes (hasta 3 antes de SPEC-0011), de modo que ninguno
 -- supera el tope solo. Mismo tema, tope y descartes que `fraccionamiento` v2. Bienes, y servicios sobre bienes o locales
 -- de la entidad (alquiler, transporte, limpieza, seguros, refrigerios, difusión): en los demás servicios el mismo tema
 -- junta trabajos de sitios o clases distintos. Desde la v3 (SPEC-0009), también el mantenimiento de vehículos y maquinaria,

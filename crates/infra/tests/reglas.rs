@@ -170,8 +170,10 @@ fn fraccionamiento_repartido() {
     let d = [
         // Alerta: 3 órdenes de tóner de dos proveedores suman 45 000; ninguno lo supera solo.
         varias("20A", 2, 15000.0, "BIENES", "ADQUISICIÓN DE TÓNER PARA IMPRESORA"), varias("20B", 1, 15000.0, "BIENES", "ADQUISICIÓN DE TÓNER"),
-        // Cuatro proveedores: fuera de lo medido.
-        ["20C", "20D", "20E", "20F"].iter().map(|p| varias(p, 1, 12000.0, "BIENES", "ADQUISICIÓN DE CEMENTO PORTLAND")).collect(),
+        // Siete proveedores: fuera de lo medido (SPEC-0011 llega a 6).
+        ["20C", "20D", "20E", "20F", "20S", "20T", "20U"].iter().map(|p| varias(p, 1, 7000.0, "BIENES", "ADQUISICIÓN DE CEMENTO PORTLAND")).collect(),
+        // Un tema que desde la v5 cuenta como sin objeto.
+        varias("20V", 2, 15000.0, "BIENES", "ADQUISICIÓN DE REACTIVOS"), varias("20W", 1, 15000.0, "BIENES", "ADQUISICIÓN DE REACTIVOS"),
         // Un tema sin objeto no dice qué se compró.
         varias("20G", 2, 15000.0, "BIENES", "ADQUISICIÓN DE INSUMOS"), varias("20H", 1, 15000.0, "BIENES", "ADQUISICIÓN DE INSUMOS"),
         // Servicios que no son sobre bienes o locales de la entidad (aquí, un mantenimiento): el tema junta trabajos distintos.
@@ -206,6 +208,8 @@ fn fraccionamiento_repartido_en_servicios() {
         // SPEC-0009: el mantenimiento de vehículos sí; la orden de impresora del mismo tema no entra en la suma.
         varias("20G", 2, "MANTENIMIENTO PREVENTIVO DE CAMIONETA PLACA EGA-101"), varias("20H", 1, "MANTENIMIENTO PREVENTIVO DE VOLQUETE"),
         varias("20I", 2, "MANTENIMIENTO PREVENTIVO DE IMPRESORA"),
+        // «Extractora» contiene «tractor», pero no es un vehículo (SPEC-0011).
+        varias("20J", 2, "MANTENIMIENTO CORRECTIVO DE CAMPANA EXTRACTORA"), varias("20K", 1, "MANTENIMIENTO CORRECTIVO DE CAMPANA EXTRACTORA"),
     ].concat();
     assert_eq!(evaluar("fraccionamiento-repartido", &d), son(&["PE-RUC-20A+PE-RUC-20B", "PE-RUC-20G+PE-RUC-20H"]));
     let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "fraccionamiento-repartido").unwrap();

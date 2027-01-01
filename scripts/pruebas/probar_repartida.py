@@ -45,8 +45,8 @@ orden(e1, "20000000002", "ADQUISICION DE CEMENTO PORTLAND", 15000)
 for _ in range(3):                                                                # la v2 ya la ve: fuera
     orden(e1, "20000000003", "ADQUISICION DE PINTURA LATEX", 15000)
 orden(e1, "20000000004", "ADQUISICION DE PINTURA LATEX", 9000)
-for r in ("20000000005", "20000000006", "20000000007", "20000000008"):           # 4 proveedores: fuera
-    orden(e1, r, "ADQUISICION DE FIERRO CORRUGADO", 12000)
+for r in ("20000000005", "20000000006", "20000000007", "20000000008", "20000000015", "20000000016", "20000000017"):
+    orden(e1, r, "ADQUISICION DE FIERRO CORRUGADO", 7000)                        # 7 proveedores: fuera
 orden(e2, "20000000009", "ADQUISICION DE INSUMOS", 15000)                         # tema sin objeto: solo en el control
 orden(e2, "20000000009", "ADQUISICION DE INSUMOS", 15000)
 orden(e2, "20000000010", "ADQUISICION DE INSUMOS", 15000)
@@ -73,8 +73,8 @@ c.close()
 r = repartida.alertas()
 comprobar(r["alertas"] == 2 and r["ids_distintos"] == 2, "dos alertas: el cemento y el mantenimiento de vehículos, repartidos entre dos proveedores")
 db = duckdb.connect(str(DATOS / "medir.duckdb"), read_only=True)
-sujeto, detalle = db.execute("SELECT sujeto_id, detalle FROM alerta_fraccionamiento_repartido_v3 WHERE detalle LIKE '%cemento%'").fetchone()
-mant, = db.execute("SELECT detalle FROM alerta_fraccionamiento_repartido_v3 WHERE detalle LIKE '%mantenimiento%'").fetchone()
+sujeto, detalle = db.execute(f"SELECT sujeto_id, detalle FROM alerta_fraccionamiento_repartido_v{r['version']} WHERE detalle LIKE '%cemento%'").fetchone()
+mant, = db.execute(f"SELECT detalle FROM alerta_fraccionamiento_repartido_v{r['version']} WHERE detalle LIKE '%mantenimiento%'").fetchone()
 db.close()
 comprobar(sujeto == "PE-RUC-20000000001+PE-RUC-20000000002", "el sujeto son los dos proveedores, ordenados")
 comprobar(detalle.startswith("3 órdenes de 2 proveedores sobre «cemento portland» en 03/2024 suman S/ 45000.00"), "el detalle da las cifras exactas")

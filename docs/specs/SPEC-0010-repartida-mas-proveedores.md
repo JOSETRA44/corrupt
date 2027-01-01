@@ -1,6 +1,6 @@
 # SPEC-0010: `fraccionamiento-repartido` v4, de 4 a 6 proveedores
 
-Estado: **cerrada con resultado negativo: queda la v3 (hasta 3 proveedores)** · 2027-01-01 · Sigue a [SPEC-0009](SPEC-0009-repartida-mantenimiento.md)
+Estado: **cerrada con resultado negativo** (la v4 no pasó; la v5 de [SPEC-0011](SPEC-0011-repartida-v5.md), con temas más estrictos, sí) · 2027-01-01 · Sigue a [SPEC-0009](SPEC-0009-repartida-mantenimiento.md)
 
 ## Problema
 La regla solo mira celdas de 2 o 3 proveedores porque en el conjunto de diseño de SPEC-0006 no hubo más. Con 4 a 6 proveedores hay otras 5 135 celdas que cumplen todo lo demás: la regla crecería un 64 %. Nadie ha mirado ninguna. Con más proveedores es más probable que el tema junte cosas distintas, así que la precisión puede caer. Solo una medida lo dice.

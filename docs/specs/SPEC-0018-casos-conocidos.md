@@ -77,5 +77,8 @@ El sello guarda la huella de la lista, no los casos: nombrarían a personas. Se 
 - [x] CA-2. `scripts/casos.py` dice por cada caso si se detecta, se escapa o no es visible.
 - [x] CA-3. Cada regla que entra tiene pruebas de lo que alerta y de lo que no.
 
+## Repetición con las 13 reglas (2027-01-01)
+`fraccionamiento-anual` ve Monsefú, pero ese caso la inspiró, así que no cuenta como acierto a ciegas: siguen siendo 1 de 5. Se amplió hasta abril la fecha del caso, porque una alerta anual lleva la fecha de su última orden. Arequipa sigue escapando. Para medir de verdad hacen falta casos nuevos.
+
 ## Fuera de alcance
 El recorte del presupuesto contra la anemia. No es una compra, sino una decisión de gasto: necesita una fuente de presupuesto (SPEC-0004) y preguntas de otro tipo.

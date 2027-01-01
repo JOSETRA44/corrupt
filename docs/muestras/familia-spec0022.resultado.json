@@ -1,0 +1,340 @@
+{
+ "resultado_de": "fraccionamiento-spec0002-fraccionamiento-ca3-1.resultado.json",
+ "controles": 40,
+ "con_pregunta": {
+  "n": 14,
+  "cubiertas": 5,
+  "ic95": [
+   0.128,
+   0.649
+  ]
+ },
+ "sin_pregunta": {
+  "n": 26,
+  "cubiertas": 3
+ },
+ "por_regla": {
+  "fraccionamiento-repartido": {
+   "con_pregunta": 4,
+   "sin_pregunta": 1
+  },
+  "fraccionamiento-corte-de-mes": {
+   "con_pregunta": 1,
+   "sin_pregunta": 1
+  },
+  "fraccionamiento-repartido-corte-de-mes": {
+   "con_pregunta": 0,
+   "sin_pregunta": 1
+  },
+  "fraccionamiento-persona": {
+   "con_pregunta": 0,
+   "sin_pregunta": 0
+  }
+ },
+ "por_alerta_ya_revisada": 0,
+ "sensibilidad_familia": [
+  0.695,
+  0.587,
+  0.833
+ ],
+ "vistas": 9069,
+ "escapes": 8170,
+ "casos": [
+  {
+   "caso": "K003",
+   "clave": "7c5bc77d13",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K004",
+   "clave": "e3a6ddf63d",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K005",
+   "clave": "fad586b92b",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K006",
+   "clave": "4770bf81ac",
+   "caja": 4,
+   "cubierta_por": {
+    "fraccionamiento-repartido": 1
+   },
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K007",
+   "clave": "3bb2974357",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K008",
+   "clave": "9939e22221",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K009",
+   "clave": "9f34b40405",
+   "caja": 4,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K010",
+   "clave": "497cc76a45",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K011",
+   "clave": "0f55849f3c",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K012",
+   "clave": "4d5d06353f",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K013",
+   "clave": "ccb4fb7a91",
+   "caja": 2,
+   "cubierta_por": {
+    "fraccionamiento-repartido": 1
+   },
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K014",
+   "clave": "052715723b",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K015",
+   "clave": "089eecb447",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K016",
+   "clave": "748258c254",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K017",
+   "clave": "84780d50b4",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K018",
+   "clave": "5a57a3b438",
+   "caja": 4,
+   "cubierta_por": {
+    "fraccionamiento-repartido": 3
+   },
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K020",
+   "clave": "01dcdc65f9",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K021",
+   "clave": "0749f57778",
+   "caja": 4,
+   "cubierta_por": {
+    "fraccionamiento-repartido": 1
+   },
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K022",
+   "clave": "c4b831bf1e",
+   "caja": 2,
+   "cubierta_por": {
+    "fraccionamiento-corte-de-mes": 1
+   },
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K023",
+   "clave": "7aebc399ab",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K024",
+   "clave": "59d0f3491b",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K026",
+   "clave": "d4b06a71fb",
+   "caja": 4,
+   "cubierta_por": {
+    "fraccionamiento-repartido": 1
+   },
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K027",
+   "clave": "8683ac6dec",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K028",
+   "clave": "f6a9b20f6d",
+   "caja": 4,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K030",
+   "clave": "9912f9e33b",
+   "caja": 4,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K031",
+   "clave": "7490960664",
+   "caja": 4,
+   "cubierta_por": {
+    "fraccionamiento-corte-de-mes": 2
+   },
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K032",
+   "clave": "32f95b4be1",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K037",
+   "clave": "e0b722d52f",
+   "caja": 4,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K038",
+   "clave": "b172372400",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K039",
+   "clave": "75118649bd",
+   "caja": 4,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K040",
+   "clave": "64a77e91b8",
+   "caja": 4,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K041",
+   "clave": "2258d17082",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K042",
+   "clave": "28cf6d74f5",
+   "caja": 4,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K043",
+   "clave": "5a0a5b85af",
+   "caja": 4,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K045",
+   "clave": "2a46206002",
+   "caja": 4,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K046",
+   "clave": "914f1e3bcd",
+   "caja": 2,
+   "cubierta_por": {
+    "fraccionamiento-repartido-corte-de-mes": 1
+   },
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K047",
+   "clave": "bcde5df139",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K048",
+   "clave": "cea58c0cac",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K049",
+   "clave": "90a66f8124",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  },
+  {
+   "caso": "K050",
+   "clave": "b2d8805023",
+   "caja": 2,
+   "cubierta_por": {},
+   "por_alerta_ya_revisada": []
+  }
+ ]
+}

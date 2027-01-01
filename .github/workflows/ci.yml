@@ -49,7 +49,7 @@ jobs:
       - run: cargo build --release --locked -p corrup
       # DT-005: fuera de Windows, el OCR es Tesseract con español. Aquí se exige: omitir la prueba sería un falso verde.
       - run: sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-spa
-      - run: "cargo test --release --locked -p corrup-infra -- ocr:: reconoce_una_pagina_dibujada"
+      - run: "cargo test --release --locked -p corrup-infra -- ocr:: imagen:: reconoce_una_pagina_dibujada lee_el_texto_de_las_imagenes_de_un_docx"
         env:
           CORRUP_EXIGIR_OCR: "1"
       - name: Empaquetar y probar fuera del árbol

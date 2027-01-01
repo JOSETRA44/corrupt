@@ -2,6 +2,12 @@
 
 ## [Sin publicar]
 ### Corregido
+- DT-006 (en parte): `corrup documento` pasa por OCR las imágenes de un DOCX, como un acta escaneada pegada en Word. Antes esa página quedaba sin texto.
+  - **Qué se lee:** una página sin texto legible que trae imágenes pasa por OCR, con el mismo cupo de páginas que los PDF. La lectura la marca con `ocr`. La imagen se busca por su `r:embed` en `word/_rels/document.xml.rels`.
+  - **Formatos:** PNG y JPEG, en Rust puro (`png` y `zune-jpeg`). Una imagen de más de 40 millones de puntos o de más de 20 MB no se decodifica.
+  - **Qué no se toca:** relaciones externas ni rutas que suban de carpeta.
+  - **Pruebas:** la decodificación corre en todos los sistemas; el OCR de un DOCX con el acta en imagen, exigido en el CI de Linux.
+  - **Copias ya guardadas:** el lector pasa a la versión 5, así que se releen desde la copia local.
 - DT-006 (en parte): `corrup documento` lee los `.doc` de Word 97-2003, sueltos o dentro de un ZIP, sin código nativo. Usa `cfb`, que abre el contenedor OLE, y un lector propio de la cabecera (FIB) y de la tabla de piezas.
   - **Qué lee:** el texto del documento principal, en cp1252 o UTF-16. Los saltos de página explícitos separan páginas, las celdas de una tabla van separadas por tabulación, y de un campo solo queda su resultado.
   - **Qué no lee:** encabezados, pies, notas, macros, objetos incrustados ni el resumen. Solo se abren los flujos `WordDocument` y `0Table`/`1Table`, con un tope de 20 MB cada uno.

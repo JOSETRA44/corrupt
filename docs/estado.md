@@ -45,6 +45,8 @@ Los umbrales de las reglas (8 UIT, 25 % y 15 %) se comprobaron en el TUO de la L
 
 Desde DT-008, `sync` distingue `fuente_cambio` (revisa: cambió una columna, una fecha, el tamaño o la dirección; se conservó la foto anterior) de `sin_respuesta` y de `cargado`. Las columnas nuevas se ven en `corrup estado`.
 
+Desde DT-020, el expediente y el informe citan la norma de la ley que regía cuando se convocó el proceso: el TUO de la Ley 30225 hasta el 21-04-2025 y la Ley 32069 después. Las alertas de `fraccionamiento` son de órdenes, no de procesos: no tienen expediente, y su ficha (`corrup reglas`) trae las dos normas.
+
 ## Qué sigue, en orden
 SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-12-31): necesita el equipo de la dueña o su navegador. Lo mismo vale para medir cualquier regla salvo `fraccionamiento`: todas leen tablas del OECE. `fraccionamiento` sí corre con solo las órdenes de CONOSCE (DT-003 pagada): `corrup analizar` ya no la marca «no disponible» por falta del OECE. La medida de `monto-crece` v2 está lista para ejecutarse en ese equipo.
 

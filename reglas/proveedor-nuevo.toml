@@ -6,6 +6,7 @@ madurez = "experimental"
 requiere = ["oece", "socio"]
 peso = 2
 norma = "Ley 32069, requisitos de calificación del postor"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025 y su reglamento (DS 344-2018-EF): requisitos de calificación del postor"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024); FUNES (Ojo Público)"
 explicaciones_inocentes = [
   "La empresa es antigua y solo actualizó sus socios o representantes.",

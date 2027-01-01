@@ -81,6 +81,7 @@ No usa claves ni contraseñas.
 | `proveedor-sancionado` | ¿Cómo ganó una empresa inhabilitada en esa fecha? | 5 |
 | `fraccionamiento` | ¿Se dividió una compra para no convocar un concurso? | 4 |
 | `fraccionamiento-repartido` | ¿Se repartió una compra entre varios proveedores para que ninguna orden superara el tope? | 3 |
+| `fraccionamiento-corte-de-mes` | ¿Se dividió una compra entre el final de un mes y el comienzo del siguiente para no convocar un concurso? | 4 |
 | `monto-crece` | ¿Qué justificó que el costo final creciera tanto? | 4 |
 | `postor-unico` | ¿Por qué solo una empresa presentó oferta? | 3 |
 | `concentracion` | ¿Por qué casi siempre gana el mismo proveedor? | 2 |

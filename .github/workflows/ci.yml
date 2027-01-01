@@ -26,3 +26,4 @@ jobs:
       - run: python -m pip install --quiet duckdb==2.0.1
       - run: python -I -X utf8 scripts/pruebas/probar_validar.py
       - run: python -I -X utf8 scripts/pruebas/probar_vinculos.py
+      - run: python -I -X utf8 scripts/pruebas/probar_repartida.py

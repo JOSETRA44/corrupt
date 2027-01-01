@@ -3,7 +3,7 @@
 Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos de `medir.py`):
 
   repartida.py alertas [carpeta]                cuenta las alertas de la candidata en todos los meses cargados
-  repartida.py sellar <semilla> <n> <n_control> [carpeta] [--solo=SERVICIOS] [--tema=MANTENIMIENTO] [--excluir=llave.json,...]
+  repartida.py sellar <semilla> <n> <n_control> [carpeta] [--solo=SERVICIOS] [--tema=MANTENIMIENTO] [--excluir=llave.json,...] [--min-proveedores=4]
                                                 n alertas y n_control celdas que solo quitan los filtros nuevos,
                                                 de la mitad de ajuste de `corrup-vinculos`, en una hoja ciega
   repartida.py abrir <carpeta de la muestra>    junta la revisión con la llave y aplica la regla de SPEC-0006
@@ -94,7 +94,7 @@ def alertas(carpeta=CANDIDATA):
     return resumen
 
 
-def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None, solo_tema=None, excluir=()):
+def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None, solo_tema=None, excluir=(), min_proveedores=None):
     """Con `solo_objeto`, la candidata solo toma celdas de ese objeto (SPEC-0008 mide solo lo nuevo: servicios)."""
     destino = DATOS / "muestras" / f"{IDENT}-{semilla}"
     if destino.exists():
@@ -117,6 +117,8 @@ def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None, solo_tema
         if solo_tema and rama == "candidata":
             filtro += f" AND split_part(tema, ' ', 1) = '{solo_tema}'"
         filtro += " AND clave NOT IN (SELECT clave FROM vista)"
+        if min_proveedores and rama == "candidata":
+            filtro += f" AND proveedores >= {int(min_proveedores)}"
         poblacion[rama], = c.execute(f"SELECT count(*) FROM {tabla} WHERE {MITAD}{filtro}").fetchone()
         for f in c.execute(f"""SELECT clave, entidad, tema, strftime(periodo, '%m/%Y'), tope, n, s, proveedores, ordenes, objeto
                                FROM {tabla} WHERE {MITAD}{filtro} ORDER BY md5(? || '|' || clave) LIMIT ?""", [semilla, cuantos]).fetchall():
@@ -145,10 +147,11 @@ def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None, solo_tema
     (destino / "llave.json").write_text(json.dumps(llave, indent=1, ensure_ascii=False), encoding="utf-8")
     donde = [f"objeto = '{solo_objeto}'"] if solo_objeto else []
     donde += [f"split_part(tema, ' ', 1) = '{solo_tema}'"] if solo_tema else []
+    donde += [f"proveedores >= {int(min_proveedores)}"] if min_proveedores else []
     total, = c.execute("SELECT count(*) FROM repartida_celda" + (" WHERE " + " AND ".join(donde) if donde else "")).fetchone()
     meses = sorted(p.stem for p in (DATOS / "ordenes").glob("*.parquet"))
     sello = {"spec": "SPEC-0006 y siguientes", "regla": IDENT, "version": ficha["version"], "semilla": semilla,
-             "n": n, "n_control": n_control, "solo_objeto": solo_objeto, "solo_tema": solo_tema, "excluidas": len(vistas), "casos": len(orden), "mitad": f"ajuste: {MITAD}",
+             "n": n, "n_control": n_control, "solo_objeto": solo_objeto, "solo_tema": solo_tema, "excluidas": len(vistas), "min_proveedores": min_proveedores, "casos": len(orden), "mitad": f"ajuste: {MITAD}",
              "meses": f"{meses[0]} a {meses[-1]} ({len(meses)})", "alertas_totales": total,
              "poblacion_mitad_de_ajuste": poblacion, "regla_sha256": medir.huella_regla(IDENT, carpeta),
              "repartida_py_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -213,11 +216,11 @@ if __name__ == "__main__":
     try:
         if a[:1] == ["alertas"] and len(a) <= 2:
             alertas(a[1] if len(a) == 2 else CANDIDATA)
-        elif a[:1] == ["sellar"] and 4 <= len(a) <= 8:
+        elif a[:1] == ["sellar"] and 4 <= len(a) <= 9:
             op = dict(x[2:].split("=", 1) for x in a[4:] if x.startswith("--"))
             resto = [x for x in a[4:] if not x.startswith("--")]
             sellar(a[1], int(a[2]), int(a[3]), resto[0] if resto else CANDIDATA, op.get("solo"), op.get("tema"),
-                   [x for x in op.get("excluir", "").split(",") if x])
+                   [x for x in op.get("excluir", "").split(",") if x], op.get("min-proveedores"))
         elif a[:1] == ["abrir"] and len(a) == 2:
             abrir(a[1])
         else:

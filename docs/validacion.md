@@ -85,6 +85,9 @@ Semilla `spec0015-v6-1`: 30 celdas que la v5 emite y la v6 no, barajadas con 30 
 ## Muestra sellada, 2027-01-01: `fraccionamiento-corte-de-mes` v2
 Semilla `spec0014-corte-v2-1`: 50 alertas de la v2, de la mitad de ajuste de SPEC-0002 en sus dos meses, sin las 50 celdas de SPEC-0013 ([sello](muestras/fraccionamiento-corte-de-mes-spec0014-corte-v2-1.sello.json), [resultado](muestras/fraccionamiento-corte-de-mes-spec0014-corte-v2-1.resultado.json)). Pregunta en pie en **43 de 50 (IC95 73–94 %)**. Pasa la regla fijada y nace como experimental ([SPEC-0014](specs/SPEC-0014-corte-de-mes-v2.md)).
 
+## Muestra sellada, 2027-01-01: la lista `sin_objeto` unida, lo que quita en tres reglas
+Semilla `spec0021-sin-objeto-1`: 25 celdas que la lista unida quita (10 de `fraccionamiento-repartido`, 10 de `fraccionamiento-corte-de-mes` y 5 de `fraccionamiento-repartido-corte-de-mes`, todas las que quedaban sin ver en la mitad de ajuste), barajadas con 12 que siguen. Se excluyeron las 622 celdas de las doce muestras anteriores ([sello](muestras/sin-objeto-spec0021-sin-objeto-1.sello.json), [resultado](muestras/sin-objeto-spec0021-sin-objeto-1.resultado.json)). Entre las quitadas, pregunta en pie en **2 de 25 (IC95 1–26 %)**, con un máximo fijado de 10. En las que siguen, en 10 de 12 (IC95 52–98 %). La lista unida reemplaza a las tres: v8, v3 y v2 ([SPEC-0021](specs/SPEC-0021-sin-objeto-unificada.md)).
+
 ## Casos conocidos, 2027-01-01
 Hasta aquí se medía si lo señalado se sostiene. [SPEC-0018](specs/SPEC-0018-casos-conocidos.md) mide lo contrario: qué ven las reglas de lo que la Contraloría o la prensa ya documentaron. De 11 casos ciegos, 5 eran visibles en los datos, y las diez reglas de entonces detectaban **1 de 5**. Son muy pocos para estimar una sensibilidad. Se repite con `scripts/casos.py`.
 
@@ -92,6 +95,32 @@ Hasta aquí se medía si lo señalado se sostiene. [SPEC-0018](specs/SPEC-0018-c
 - `fraccionamiento-persona` v1: **44 de 50 (IC95 76–94 %)**. Entra como experimental. Cuatro de las 44 eran discutibles; sin ellas serían 40 de 50, justo en el umbral ([sello](muestras/fraccionamiento-persona-spec0017-1.sello.json), [resultado](muestras/fraccionamiento-persona-spec0017-1.resultado.json)).
 - `directa-inusual` v1 y v2: **36 de 50** las dos veces (IC95 58–83 %). No entra.
 - `sin-proceso-habitual`: **13 de 25** (IC95 33–70 %). No entra.
+
+## Conteo con el binario real de las versiones de SPEC-0021, 2027-01-01
+Con el binario de Linux del CI de la adopción (ejecución `53197017499`, commit `33bfe1d`, SHA-256 `092f3dc4…`), sobre las mismas 10 893 300 órdenes. `corrup analizar` tardó 455 s con `CORRUP_MEMORIA=500MB`, un hilo y `CORRUP_TEMPORAL=8GB`. `scripts/comparar_binario.py` comparó alerta por alerta las tres reglas que cambiaron:
+
+| Regla | Versión | Binario | `medir.py` | Iguales (id, detalle, fecha) | Diferencia máxima en montos |
+|---|---|---|---|---|---|
+| `fraccionamiento-repartido` | 8 | 12 517 | 12 517 | sí | 2,9 × 10⁻¹¹ |
+| `fraccionamiento-corte-de-mes` | 3 | 2 853 | 2 853 | sí | 2,9 × 10⁻¹¹ |
+| `fraccionamiento-repartido-corte-de-mes` | 2 | 5 224 | 5 224 | sí | 2,9 × 10⁻¹¹ |
+
+Ninguna alerta está solo en uno de los dos. En la misma ejecución, `fraccionamiento` dio 23 104 y `fraccionamiento-persona`, 324, como en el conteo de abajo; esas dos no cambiaron.
+
+## Conteo con el binario real de las cinco reglas de fraccionamiento, 2027-01-01
+Es de las versiones anteriores a SPEC-0021: `fraccionamiento-repartido` v7, `fraccionamiento-corte-de-mes` v2 y `fraccionamiento-repartido-corte-de-mes` v1. Las nuevas se contaron arriba.
+
+Se repitió la comparación con el binario de Linux del CI (ejecución `53165228892`, commit `b5e076c`, SHA-256 `3649ba16…`), sobre las mismas 10 893 300 órdenes de CONOSCE (2024-01 a 2026-11). `corrup analizar` tardó 447 s con `CORRUP_MEMORIA=500MB`, un hilo y `CORRUP_TEMPORAL=8GB`. Con el tope temporal fijo de 1 GB, el mismo binario fallaba al guardar: de ahí `CORRUP_TEMPORAL` (commit `b5e076c`).
+
+| Regla | Versión | Binario | `medir.py` | Iguales (id, detalle, fecha) | Diferencia máxima en montos |
+|---|---|---|---|---|---|
+| `fraccionamiento` | 2 | 23 104 | 23 104 | sí | 4,7 × 10⁻¹⁰ |
+| `fraccionamiento-repartido` | 7 | 12 624 | 12 624 | sí | 2,9 × 10⁻¹¹ |
+| `fraccionamiento-corte-de-mes` | 2 | 2 923 | 2 923 | sí | 2,9 × 10⁻¹¹ |
+| `fraccionamiento-persona` | 1 | 324 | 324 | sí | 0 |
+| `fraccionamiento-repartido-corte-de-mes` | 1 | 5 265 | 5 265 | sí | 2,9 × 10⁻¹¹ |
+
+Ninguna alerta está solo en uno de los dos. Las siete reglas que leen el OECE dijeron «no disponible».
 
 ## Conteo con el binario real, 2027-01-01
 El binario de Linux del CI (ejecución `53125405106`, commit `e31fa9f`, SHA-256 `7d2e6afc…`) ejecutó `corrup analizar` sobre las mismas 10 893 300 órdenes de CONOSCE (2024-01 a 2026-11) con las que `medir.py` contó todo lo de esta página. Tardó 208 s con `CORRUP_MEMORIA=350MB` y un hilo. `scripts/comparar_binario.py` comparó las alertas una por una:

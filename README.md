@@ -28,7 +28,7 @@ powershell -ExecutionPolicy Bypass -File scripts/preparar.ps1   # DuckDB y PDFiu
 cargo build --release
 ```
 
-**Linux (x86-64).** Cada ejecución del CI en main deja el artefacto `corrup-linux-x86_64` (30 días; no es una release): `corrup`, `libduckdb.so` y `libpdfium.so`, que van en la misma carpeta, con sus SHA-256. Para compilarlo: `sh scripts/preparar.sh` y `cargo build --release`. Con poca memoria, `CORRUP_MEMORIA=600MB` y `CORRUP_HILOS=2` bajan los topes de DuckDB.
+**Linux (x86-64).** Cada ejecución del CI en main deja el artefacto `corrup-linux-x86_64` (30 días; no es una release): `corrup`, `libduckdb.so` y `libpdfium.so`, que van en la misma carpeta, con sus SHA-256. Para compilarlo: `sh scripts/preparar.sh` y `cargo build --release`. Con poca memoria, `CORRUP_MEMORIA=600MB` y `CORRUP_HILOS=2` bajan los topes de DuckDB, y `CORRUP_TEMPORAL=4GB` le deja más disco temporal.
 
 Carga los datos y ejecuta las reglas:
 

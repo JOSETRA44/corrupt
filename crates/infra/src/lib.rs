@@ -4,6 +4,7 @@ mod conosce;
 mod doc;
 mod documentos;
 mod http;
+mod imagen;
 mod ocds;
 mod ocr;
 mod oece;

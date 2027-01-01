@@ -1,0 +1,54 @@
+{
+ "spec": "SPEC-0021",
+ "semilla": "spec0021-sin-objeto-1",
+ "n_quitadas_por_regla": 10,
+ "n_vigentes_por_regla": 4,
+ "excluidas": 622,
+ "casos": 37,
+ "meses": "2024-01 a 2026-11 (35)",
+ "reglas": {
+  "fraccionamiento-repartido": {
+   "mitad": "ajuste: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8'",
+   "alertas": {
+    "vigente": 12624,
+    "candidata": 12517
+   },
+   "poblacion_mitad_de_ajuste": {
+    "quitada": 61,
+    "vigente": 5872
+   },
+   "vigente_sha256": "4e740ed250d5a2b2bf39ec443b9e3cd5121d814b745b6f0abc490a7786935dda",
+   "candidata_sha256": "f3925b86111f50629b5d21d380c60aa2ea619c8fb4832db8bfcb2a2912002f4e"
+  },
+  "fraccionamiento-corte-de-mes": {
+   "mitad": "ajuste: substr(md5('corrup-particion|PE-RUC-' || entidad_ruc || '|PE-RUC-' || proveedor_ruc || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8' AND substr(md5('corrup-particion|PE-RUC-' || entidad_ruc || '|PE-RUC-' || proveedor_ruc || '|' || strftime(periodo + INTERVAL 1 MONTH, '%m/%Y')), 1, 1) < '8'",
+   "alertas": {
+    "vigente": 2923,
+    "candidata": 2853
+   },
+   "poblacion_mitad_de_ajuste": {
+    "quitada": 20,
+    "vigente": 657
+   },
+   "vigente_sha256": "6d98c0eed43875be95f46d1086b60c70913a08b9888260692a54cfed4f197864",
+   "candidata_sha256": "478831991462fdae269c1f124b9fca997a58cc82153266dff232f708ebf9290c"
+  },
+  "fraccionamiento-repartido-corte-de-mes": {
+   "mitad": "ajuste: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8' AND substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo + INTERVAL 1 MONTH, '%m/%Y')), 1, 1) < '8'",
+   "alertas": {
+    "vigente": 5265,
+    "candidata": 5224
+   },
+   "poblacion_mitad_de_ajuste": {
+    "quitada": 5,
+    "vigente": 1254
+   },
+   "vigente_sha256": "788668a3e602833e5d8110b7a34f260926a2955a4a05b6c5ff35f39e9e516a1d",
+   "candidata_sha256": "0a7aca31578f1590dd2e212d94111200d25e366a0317d42ba5ecd359be3cc348"
+  }
+ },
+ "sin_objeto_py_sha256": "1462d43a4f818f83940990f5eb048d99cffd72a5796ba8af70167e8ddeb9b556",
+ "sha256_hoja": "9a83dfc1567273435402106aaa4a08e46a6e12127c6a6ede4a02c75d9700b356",
+ "sha256_llave": "31ac01e2d12dc9e30b39926d41faed125ce8f91ac62251a0bb6722e2da05bfc7",
+ "sellado": "2027-01-01T20:37:51+00:00"
+}

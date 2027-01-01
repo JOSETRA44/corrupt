@@ -1,5 +1,5 @@
 //! Documentos del expediente: copia local con huella y texto por página.
-use crate::{doc, hex, ocr, Cliente, Rutas};
+use crate::{doc, hex, imagen, ocr, Cliente, Rutas};
 use corrup_aplicacion::{Codigo, Falla, Resultado};
 use pdfium_render::prelude::{PdfBitmapFormat, PdfDocument, PdfRenderConfig, Pdfium, PdfiumError};
 use serde::{Deserialize, Serialize};
@@ -36,8 +36,9 @@ pub struct Pagina {
     pub ocr: bool,
 }
 
-/// 3: lee DOCX; 4: lee DOC de Word 97-2003 (DT-006). Las copias guardadas con un lector anterior se releen sin descargarlas.
-const LECTOR: u32 = 4;
+/// 3: lee DOCX; 4: lee DOC de Word 97-2003; 5: OCR de las imágenes de un DOCX (DT-006). Las copias guardadas con un
+/// lector anterior se releen sin descargarlas.
+const LECTOR: u32 = 5;
 /// Tope por documento: a unas pocas páginas por segundo, más haría esperar demasiado.
 const MAX_OCR: usize = 300;
 /// 200 puntos por pulgada bastan para letra de expediente.
@@ -48,6 +49,8 @@ const MAX_ARCHIVOS: usize = 60;
 const MAX_BYTES: u64 = 150 << 20;
 /// Tope del texto XML de un DOCX ya descomprimido: protege de una bomba de compresión.
 const MAX_XML: u64 = 20 << 20;
+/// Tope por imagen de un DOCX, antes de decodificarla.
+const MAX_IMAGEN: u64 = 20 << 20;
 /// Con menos letras, la página es una imagen o solo tiene un sello.
 const MINIMO_LETRAS: usize = 40;
 
@@ -109,7 +112,7 @@ fn interpretar(bytes: &[u8]) -> Resultado<(&'static str, Vec<Pagina>, Vec<String
         (texto(bytes, "", &mut cupo)?, vec![])
     } else if es_docx(bytes) {
         // Un DOCX dañado es un problema de ese documento: se declara, no se trata como fallo de la corrida.
-        match del_docx(bytes, "") {
+        match del_docx(bytes, "", &mut cupo) {
             Ok(p) => (p, vec![]),
             Err(e) => (vec![], vec![format!("documento: {e}")]),
         }
@@ -186,7 +189,7 @@ fn del_zip(bytes: &[u8], cupo: &mut usize) -> Resultado<(Vec<Pagina>, Vec<String
         }
         quedan -= b.len() as u64;
         if es_word || es_doc {
-            match if es_word { del_docx(&b, &nombre) } else { del_doc(&b, &nombre) } {
+            match if es_word { del_docx(&b, &nombre, cupo) } else { del_doc(&b, &nombre) } {
                 Ok(p) => paginas.extend(p),
                 Err(e) => omitidos.push(format!("{nombre}: {e}")),
             }
@@ -213,20 +216,69 @@ fn es_docx(bytes: &[u8]) -> bool {
 
 /// DT-006: texto de un DOCX, por páginas donde Word marcó un salto. Solo se lee `word/document.xml`: ni macros, ni
 /// plantillas, ni enlaces externos, y del XML solo las entidades predefinidas y las numéricas (nunca un DTD).
-fn del_docx(bytes: &[u8], archivo: &str) -> Result<Vec<Pagina>, String> {
+fn del_docx(bytes: &[u8], archivo: &str, cupo: &mut usize) -> Result<Vec<Pagina>, String> {
     let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|e| format!("DOCX ilegible: {e}"))?;
-    let f = z.by_name("word/document.xml").map_err(|_| "DOCX sin word/document.xml".to_owned())?;
-    if f.size() > MAX_XML {
+    let xml = leer_parte(&mut z, "word/document.xml", MAX_XML)?.ok_or_else(|| "DOCX sin word/document.xml".to_owned())?;
+    let xml = String::from_utf8(xml).map_err(|e| format!("DOCX ilegible: {e}"))?;
+    let mut paginas: Vec<Pagina> = Vec::new();
+    let mut con_imagenes = Vec::new();
+    for (i, (texto, imagenes)) in paginas_de_word(&xml).into_iter().enumerate() {
+        paginas.push(Pagina { archivo: archivo.to_owned(), pagina: i + 1, texto, ocr: false });
+        con_imagenes.push(imagenes);
+    }
+    // Una página sin texto legible que trae imágenes (un acta escaneada pegada en Word) pasa por OCR, como un PDF.
+    let faltan: Vec<usize> = (0..paginas.len()).filter(|&i| !paginas[i].legible() && !con_imagenes[i].is_empty()).take(*cupo).collect();
+    if faltan.is_empty() || !ocr::disponible() {
+        return Ok(paginas);
+    }
+    let rels = leer_parte(&mut z, "word/_rels/document.xml.rels", MAX_XML)?.map(|b| relaciones(&String::from_utf8_lossy(&b))).unwrap_or_default();
+    let mut quedan = MAX_BYTES;
+    for i in faltan {
+        *cupo -= 1;
+        let mut imagenes = Vec::new();
+        for id in &con_imagenes[i] {
+            let Some(destino) = rels.get(id) else { continue };
+            let Ok(Some(b)) = leer_parte(&mut z, destino, quedan.min(MAX_IMAGEN)) else { continue };
+            quedan = quedan.saturating_sub(b.len() as u64);
+            imagenes.extend(imagen::decodificar(&b));
+        }
+        let leido: String = ocr::leer(&imagenes).into_iter().flatten().collect::<Vec<_>>().join("\n");
+        if leido.trim().len() > paginas[i].texto.trim().len() {
+            let p = &mut paginas[i];
+            p.texto = if p.texto.trim().is_empty() { leido } else { format!("{}\n{leido}", p.texto) };
+            p.ocr = true;
+        }
+    }
+    Ok(paginas)
+}
+
+/// Una parte del ZIP, con un tope: `take` protege aunque el ZIP mienta sobre el tamaño. `None` si no está.
+fn leer_parte(z: &mut zip::ZipArchive<std::io::Cursor<&[u8]>>, nombre: &str, tope: u64) -> Result<Option<Vec<u8>>, String> {
+    let Ok(f) = z.by_name(nombre) else { return Ok(None) };
+    if f.size() > tope {
         return Err("supera el límite de tamaño".into());
     }
-    let mut xml = String::new();
-    // `take` protege aunque el ZIP mienta sobre el tamaño.
-    f.take(MAX_XML + 1).read_to_string(&mut xml).map_err(|e| format!("DOCX ilegible: {e}"))?;
-    if xml.len() as u64 > MAX_XML {
+    let mut b = Vec::new();
+    f.take(tope + 1).read_to_end(&mut b).map_err(|e| format!("DOCX ilegible: {e}"))?;
+    if b.len() as u64 > tope {
         return Err("supera el límite de tamaño".into());
     }
-    let paginas = texto_de_word(&xml);
-    Ok(paginas.into_iter().enumerate().map(|(i, texto)| Pagina { archivo: archivo.to_owned(), pagina: i + 1, texto, ocr: false }).collect())
+    Ok(Some(b))
+}
+
+/// `Id` → parte del ZIP, de `word/_rels/document.xml.rels`. Solo las internas bajo `word/`: ni enlaces externos ni
+/// rutas que suban de carpeta.
+fn relaciones(xml: &str) -> std::collections::HashMap<String, String> {
+    let atributo = |etiqueta: &str, nombre: &str| {
+        let i = etiqueta.find(&format!(" {nombre}=\""))? + nombre.len() + 3;
+        etiqueta[i..].find('"').map(|f| decodificar(&etiqueta[i..i + f]))
+    };
+    xml.split('<').filter(|e| e.starts_with("Relationship ")).filter_map(|e| {
+        if atributo(e, "TargetMode").is_some_and(|m| m == "External") { return None; }
+        let (id, destino) = (atributo(e, "Id")?, atributo(e, "Target")?);
+        let destino = destino.strip_prefix("/word/").map_or_else(|| format!("word/{destino}"), |d| format!("word/{d}"));
+        (!destino.contains("..") && !destino.contains(':')).then_some((id, destino))
+    }).collect()
 }
 
 /// Recorre el XML de Word y devuelve el texto de cada página, al menos una. Párrafos y filas terminan en salto de
@@ -236,9 +288,10 @@ fn del_docx(bytes: &[u8], archivo: &str) -> Result<Vec<Pagina>, String> {
 /// número y la lectura la declare. Un salto explícito siempre abre página; el `lastRenderedPageBreak` que Word escribe
 /// al empezar cada página la abre solo si la actual ya tiene algo, porque tras un salto explícito es su eco.
 /// Lo que Word repite para programas antiguos (`mc:Fallback`, como el texto de un cuadro de texto) no se lee.
-fn texto_de_word(xml: &str) -> Vec<String> {
-    // El texto de cada página y si tiene algo: texto visible o una imagen.
-    let mut paginas = vec![(String::new(), false)];
+/// … y, por cada página, los `r:embed` de sus imágenes, para su OCR.
+fn paginas_de_word(xml: &str) -> Vec<(String, Vec<String>)> {
+    // El texto de cada página, si tiene algo (texto visible o una imagen) y sus imágenes.
+    let mut paginas = vec![(String::new(), false, Vec::new())];
     let mut resto = xml;
     let mut repetido = 0usize;
     while let Some(i) = resto.find('<') {
@@ -253,7 +306,7 @@ fn texto_de_word(xml: &str) -> Vec<String> {
         }
         if repetido > 0 { continue; }
         let tiene_algo = paginas.last().is_some_and(|p| p.1);
-        let (actual, algo) = paginas.last_mut().expect("siempre hay una página");
+        let (actual, algo, imagenes) = paginas.last_mut().expect("siempre hay una página");
         match (cierre, nombre) {
             (false, "w:t") if !etiqueta.ends_with('/') => {
                 let fin = resto.find("</w:t>").unwrap_or(resto.len());
@@ -263,9 +316,13 @@ fn texto_de_word(xml: &str) -> Vec<String> {
                 resto = &resto[fin..];
             }
             (false, "w:drawing" | "w:pict") => *algo = true,
+            (false, "a:blip") => if let Some(i) = cuerpo.find(r#"r:embed=""#) {
+                let id = &cuerpo[i + 9..];
+                imagenes.extend(id.find('"').map(|f| id[..f].to_owned()));
+            },
             (false, "w:tab") => actual.push('\t'),
-            (false, "w:br") if cuerpo.contains(r#"w:type="page""#) => paginas.push((String::new(), false)),
-            (false, "w:lastRenderedPageBreak") => if tiene_algo { paginas.push((String::new(), false)) },
+            (false, "w:br") if cuerpo.contains(r#"w:type="page""#) => paginas.push((String::new(), false, Vec::new())),
+            (false, "w:lastRenderedPageBreak") => if tiene_algo { paginas.push((String::new(), false, Vec::new())) },
             (false, "w:br" | "w:cr") | (true, "w:p") => actual.push('\n'),
             (true, "w:tc") => {
                 if actual.ends_with('\n') { actual.pop(); }
@@ -280,7 +337,7 @@ fn texto_de_word(xml: &str) -> Vec<String> {
     }
     // Lo que queda tras el último salto no es una página con contenido.
     while paginas.len() > 1 && paginas.last().is_some_and(|p| !p.1) { paginas.pop(); }
-    paginas.into_iter().map(|(t, _)| t).collect()
+    paginas.into_iter().map(|(t, _, i)| (t, i)).collect()
 }
 
 /// Solo las cinco entidades predefinidas de XML y las referencias numéricas; cualquier otra queda tal cual.
@@ -556,6 +613,33 @@ mod tests {
         let l = leer_aportado(&dir, "bases.zip", &z.finish().unwrap().into_inner()).unwrap();
         assert_eq!(l.paginas.iter().map(|p| p.archivo.as_str()).collect::<Vec<_>>(), ["SampleDoc.doc", "SampleDoc.doc"], "{l:?}");
         assert!(l.omitidos.len() == 1 && l.omitidos[0].starts_with("Word6.doc"), "{:?}", l.omitidos);
+    }
+
+    /// DT-006: un acta escaneada pegada en Word. La página sin texto que trae la imagen pasa por OCR, como un PDF
+    /// escaneado, y la lectura lo marca. La imagen es de `tests/datos/imagenes/acta.png`.
+    #[test]
+    fn lee_el_texto_de_las_imagenes_de_un_docx() {
+        let imagen = r#"<w:p><w:r><w:drawing><wp:inline><a:graphic><a:graphicData><pic:pic><pic:blipFill><a:blip r:embed="rId5"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>"#;
+        let xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{}{SALTO}{imagen}</w:body></w:document>"#, parrafo(ACTA));
+        let rels = r#"<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/></Relationships>"#;
+        let png = fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/datos/imagenes/acta.png")).unwrap();
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
+        let o = zip::write::SimpleFileOptions::default();
+        for (n, b) in [("word/document.xml", xml.as_bytes()), ("word/_rels/document.xml.rels", rels.as_bytes()), ("word/media/image1.png", png.as_slice())] {
+            z.start_file(n, o).unwrap();
+            z.write_all(b).unwrap();
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let l = leer_aportado(&dir, "acta.docx", &z.finish().unwrap().into_inner()).unwrap();
+        assert_eq!(l.paginas.len(), 2, "{l:?}");
+        if !ocr::disponible() {
+            assert!(std::env::var_os("CORRUP_EXIGIR_OCR").is_none(), "CORRUP_EXIGIR_OCR: no encuentro el motor de OCR");
+            assert!(l.paginas[1].texto.trim().is_empty() && l.estado == "parcial", "sin OCR, la página de la imagen queda sin texto: {l:?}");
+            return;
+        }
+        let t = l.paginas[1].texto.to_lowercase();
+        assert!(l.paginas[1].ocr && t.contains("ofertas del comite"), "{t:?}");
+        assert!(!l.paginas[0].ocr, "la página con texto no pasa por OCR");
     }
 
     /// Una bomba de descompresión no se infla en memoria: se declara que supera el límite.

@@ -1,0 +1,17 @@
+{
+ "spec": "SPEC-0017",
+ "regla": "fraccionamiento-repartido-corte-de-mes",
+ "version": 1,
+ "semilla": "spec0017-rcorte-1",
+ "n": 50,
+ "casos": 50,
+ "mitad": "ajuste, los dos meses: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8' AND substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo + INTERVAL 1 MONTH, '%m/%Y')), 1, 1) < '8'",
+ "meses": "2024-01 a 2026-11 (35)",
+ "alertas_totales": 5265,
+ "poblacion_mitad_de_ajuste": 1309,
+ "regla_sha256": "692beb5ea7caa75f4bc8f6323477bad2f2b4a7cf0aa161d7d5582f55959aa220",
+ "repartida_corte_py_sha256": "4ea0309ead72daf603af73be51b97220ba2853f85ee06413831fbd16efd3d058",
+ "sha256_hoja": "07e43b46c89c8c89d208b9fcd925e593be1e0cd14e5e6f3d7beeaf3040e7b529",
+ "sha256_llave": "2c20058096e18b84567d90e7870aa74e253975ec05c52b19b986dee31ab5cdc4",
+ "sellado": "2027-01-01T15:46:28+00:00"
+}

@@ -1,0 +1,557 @@
+{
+ "sello": {
+  "spec": "SPEC-0005",
+  "semilla": "spec0005-vinculos-1",
+  "n_por_rama": 30,
+  "casos": 60,
+  "mitad": "prueba: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) >= '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "poblacion_mitad_prueba": {
+   "vinculada": 307,
+   "base": 444
+  },
+  "submuestra_base": "substr(md5('corrup-vinculos-base|' || entidad_ruc || '|' || strftime(periodo, '%m/%Y')), 1, 1) = '0' (x16)",
+  "max_empresas_por_persona": 10,
+  "base_max_empresas": 3,
+  "fraccionamiento_sha256": "a2a0cd96076057328246e4721ff8fe2998364fdedc858c103372a7d90c7e8154",
+  "vinculos_py_sha256": "a2cf1f34e1b51c8a2fb8bf9d5ec57da12b75d3da540f7d35dd93d4c45ef293e0",
+  "socio_parquet_sha256": "04339de54d821077b2b5130e9bc0f54b94a5d202e51e176ca320567cfc5985fa",
+  "sha256_hoja": "2aeebdb18f4ae8a39aeff953376590bce44699b1a6cc44876c917b4a09de4dce",
+  "sha256_llave": "882f45f354aad548727df049740d2aa3e4f8463603ad5ab8bb79da0fd45dca47",
+  "sellado": "2027-01-01T01:11:04+00:00"
+ },
+ "ramas": {
+  "vinculada": {
+   "n": 30,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 2,
+    "explicación inocente": 0,
+    "pregunta en pie": 28
+   },
+   "pregunta_en_pie": [
+    28,
+    30,
+    0.779,
+    0.992
+   ],
+   "afirmacion_sostenida": [
+    28,
+    30,
+    0.779,
+    0.992
+   ]
+  },
+  "base": {
+   "n": 30,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 10,
+    "explicación inocente": 0,
+    "pregunta en pie": 20
+   },
+   "pregunta_en_pie": [
+    20,
+    30,
+    0.472,
+    0.827
+   ],
+   "afirmacion_sostenida": [
+    20,
+    30,
+    0.472,
+    0.827
+   ]
+  }
+ },
+ "casos": [
+  {
+   "caso": "V001",
+   "clave": "4c3a3aed70",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 4,
+   "nota": "diésel B5 para varias áreas y obras; el área usuaria no rompe la necesidad"
+  },
+  {
+   "caso": "V002",
+   "clave": "8c4a5961c9",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "agregados; tres órdenes iguales"
+  },
+  {
+   "caso": "V003",
+   "clave": "6117715d7a",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "material odontológico especializado para centros asistenciales"
+  },
+  {
+   "caso": "V004",
+   "clave": "847ca04eaf",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "cánulas de dos tipos; dispositivos de la misma familia (criterio de la fase 2); supera el tope por poco"
+  },
+  {
+   "caso": "V005",
+   "clave": "55215becf0",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "combustible para vehículos y equipos municipales"
+  },
+  {
+   "caso": "V006",
+   "clave": "f91e9b898b",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "alquiler de retroexcavadora"
+  },
+  {
+   "caso": "V007",
+   "clave": "a06636387c",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "mismo estudio de flujo de potencia y corriente de falla"
+  },
+  {
+   "caso": "V008",
+   "clave": "1900c981be",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "rehabilitación de coberturas en distintas escuelas; mantenimiento de varios locales (criterio de la fase 2)"
+  },
+  {
+   "caso": "V009",
+   "clave": "66c1893332",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "alimentos para tropa; una orden de S/ 0 no cambia la suma; una orden queda a céntimos del tope"
+  },
+  {
+   "caso": "V010",
+   "clave": "d7faa4e934",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "productos de primera necesidad; no declara emergencia"
+  },
+  {
+   "caso": "V011",
+   "clave": "c02e9ae5e5",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "seguro vehicular de varios vehículos del mismo parque"
+  },
+  {
+   "caso": "V012",
+   "clave": "14c786574a",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 2,
+   "nota": "dos órdenes de vaso de leche suman menos que el tope; la tercera es otra cosa"
+  },
+  {
+   "caso": "V013",
+   "clave": "e0ff85d3de",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "alquiler de camioneta 4x4 para distintas gerencias"
+  },
+  {
+   "caso": "V014",
+   "clave": "4b561e3dbf",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 2,
+   "nota": "mantenimientos distintos: sillas"
+  },
+  {
+   "caso": "V015",
+   "clave": "ee2f6e9336",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "prótesis total de rodilla; no identifica pacientes"
+  },
+  {
+   "caso": "V016",
+   "clave": "7532072ea6",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "mantenimiento correctivo de maquinaria pesada"
+  },
+  {
+   "caso": "V017",
+   "clave": "53ea78c3e2",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "repuestos para bombas de aguas residuales"
+  },
+  {
+   "caso": "V018",
+   "clave": "b3af047ce3",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«productos farmacéuticos» sin decir cuáles"
+  },
+  {
+   "caso": "V019",
+   "clave": "e5a5c35ad5",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 4,
+   "nota": "catéteres de varios tipos; misma familia de dispositivos"
+  },
+  {
+   "caso": "V020",
+   "clave": "72f9241be3",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "alquiler de tractor de orugas"
+  },
+  {
+   "caso": "V021",
+   "clave": "4a0c8ed04f",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 4,
+   "nota": "mantenimiento correctivo de sistemas de agua de distintos centros poblados"
+  },
+  {
+   "caso": "V022",
+   "clave": "b5898eaef9",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "mantenimiento vial rutinario de distintos caminos"
+  },
+  {
+   "caso": "V023",
+   "clave": "d3e5e77591",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 2,
+   "nota": "mantenimientos distintos; la cisterna"
+  },
+  {
+   "caso": "V024",
+   "clave": "7f0dfe864c",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "cuatro consultores para fichas técnicas de mantenimiento"
+  },
+  {
+   "caso": "V025",
+   "clave": "5297621998",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "mantenimiento correctivo de maquinaria pesada"
+  },
+  {
+   "caso": "V026",
+   "clave": "a444dd54e6",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "materiales de construcción para mantenimiento de locales"
+  },
+  {
+   "caso": "V027",
+   "clave": "674e84656f",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "EPP"
+  },
+  {
+   "caso": "V028",
+   "clave": "ee36c49958",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "útiles de escritorio"
+  },
+  {
+   "caso": "V029",
+   "clave": "e77c2410ee",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "mano de obra para la misma obra (mismo CUI)"
+  },
+  {
+   "caso": "V030",
+   "clave": "d1d8ca5ea9",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "cemento hidráulico"
+  },
+  {
+   "caso": "V031",
+   "clave": "ccb26311fb",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 2,
+   "nota": "«servicios comerciales» no dice qué se compró"
+  },
+  {
+   "caso": "V032",
+   "clave": "d492b284d4",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "consultores para fichas técnicas de mantenimiento"
+  },
+  {
+   "caso": "V033",
+   "clave": "a1de4e1cbb",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«material médico» sin decir cuál; el mismo requerimiento solo reúne dos órdenes bajo el tope"
+  },
+  {
+   "caso": "V034",
+   "clave": "ccd8f837b3",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 2,
+   "nota": "servicios distintos: impresora"
+  },
+  {
+   "caso": "V035",
+   "clave": "99472e672f",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "limpieza y acondicionamiento del mismo colegio"
+  },
+  {
+   "caso": "V036",
+   "clave": "6dc027a2f4",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 4,
+   "nota": "mantenimiento correctivo de vehículos municipales"
+  },
+  {
+   "caso": "V037",
+   "clave": "3bd3ccc030",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "bienes para el mismo proyecto"
+  },
+  {
+   "caso": "V038",
+   "clave": "7dc86ec652",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "cemento"
+  },
+  {
+   "caso": "V039",
+   "clave": "e1bf88ec48",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 4,
+   "nota": "arena gruesa; supera el tope por poco"
+  },
+  {
+   "caso": "V040",
+   "clave": "d6504adea3",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 4,
+   "nota": "transporte fluvial"
+  },
+  {
+   "caso": "V041",
+   "clave": "a229015d90",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "repuestos para maquinaria; las tres órdenes quedan a menos de S/ 10 del tope"
+  },
+  {
+   "caso": "V042",
+   "clave": "7631c2670c",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "mantenimiento rutinario de carreteras"
+  },
+  {
+   "caso": "V043",
+   "clave": "51750da3b7",
+   "rama": "vinculada",
+   "empresas": 3,
+   "caja": 4,
+   "nota": "apertura de accesos; dos órdenes iguales a S/ 1 700 del tope"
+  },
+  {
+   "caso": "V044",
+   "clave": "da1328814a",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "agregados para obras viales y de un colegio"
+  },
+  {
+   "caso": "V045",
+   "clave": "4a98be2169",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 4,
+   "nota": "transporte fluvial"
+  },
+  {
+   "caso": "V046",
+   "clave": "956c3d8f02",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 2,
+   "nota": "techos y piso: solo dos órdenes de lo mismo"
+  },
+  {
+   "caso": "V047",
+   "clave": "a8ca8cd616",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "correo y alojamiento en la nube son servicios distintos; el alojamiento son pagos de quincenas ya ejecutadas"
+  },
+  {
+   "caso": "V048",
+   "clave": "2580b3007d",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 2,
+   "nota": "consultorías distintas: directivas"
+  },
+  {
+   "caso": "V049",
+   "clave": "69b2ff8a22",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 4,
+   "nota": "cemento"
+  },
+  {
+   "caso": "V050",
+   "clave": "cf230a4b5c",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 4,
+   "nota": "cemento portland"
+  },
+  {
+   "caso": "V051",
+   "clave": "410c6173e3",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "mantenimiento de edificaciones; cuatro órdenes justo bajo el tope"
+  },
+  {
+   "caso": "V052",
+   "clave": "af6f868318",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "neumáticos para vehículos y maquinaria"
+  },
+  {
+   "caso": "V053",
+   "clave": "52096efaaa",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 2,
+   "nota": "mantenimientos distintos: central telefónica"
+  },
+  {
+   "caso": "V054",
+   "clave": "a4e14b49df",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 4,
+   "nota": "repuestos para maquinaria"
+  },
+  {
+   "caso": "V055",
+   "clave": "b5b2310521",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "almuerzos y refrigerios para distintas oficinas; una orden igual al tope"
+  },
+  {
+   "caso": "V056",
+   "clave": "05e7c396a8",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "spots publicitarios en radio"
+  },
+  {
+   "caso": "V057",
+   "clave": "d3f4fa571f",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "señalización vial y señalización de evacuación son servicios distintos"
+  },
+  {
+   "caso": "V058",
+   "clave": "acb4581acf",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "vestuario de seguridad"
+  },
+  {
+   "caso": "V059",
+   "clave": "c7cbfe4cde",
+   "rama": "base",
+   "empresas": 3,
+   "caja": 4,
+   "nota": "mantenimiento correctivo de vehículos y maquinaria"
+  },
+  {
+   "caso": "V060",
+   "clave": "50deb41d9f",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "construcción de la misma plataforma deportiva"
+  }
+ ],
+ "veredicto": "candidata experimental",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": true,
+  "c_supera_base": true,
+  "ic95_bajo_vinculada": 0.779,
+  "fisher_p_una_cola": 0.0106
+ }
+}

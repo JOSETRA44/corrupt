@@ -42,11 +42,12 @@ SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-1
 2. [SPEC-0002](specs/SPEC-0002-validar-reglas.md): medir la precisión de cada regla. `fraccionamiento` ya está medida en precisión (fase 1) y en lo que no ve (fase 2). Se probó una v3 que agrupa plurales y obras: lo nuevo se sostuvo en 30 de 30 y contiene todas las celdas de la v2, pero no pasó la regla de decisión fijada (fase 3). Sigue la v2: la dueña decidió (2026-12-31) no hacer la medida emparejada de la v3 ni reabrir la mitad de prueba (DEC-0006). Falta que una persona repita 20 casos.
 3. [SPEC-0003](specs/SPEC-0003-seguimiento-de-solicitudes.md): enviar solicitudes con aprobación y seguir su plazo.
 4. [SPEC-0004](specs/SPEC-0004-mas-fuentes.md): más fuentes, de compras y de otros dominios.
+5. [SPEC-0005](specs/SPEC-0005-vinculos.md): análisis de vínculos. Cruza la lista pública de socios y representantes con las órdenes para ver compras repartidas entre empresas que comparten persona, que `fraccionamiento` no ve. En 35 meses hay unas 650 celdas así (307 en la mitad de prueba). En una muestra sellada, la pregunta se sostiene en 28 de 30 (IC95 78–99 %) y supera a una línea base sin vínculo (20 de 30, p = 0,011): **candidata experimental** por la regla fijada. La ventaja sobre la base es frágil: desaparece comparando solo celdas de 2 proveedores o con la lectura estricta de «misma necesidad». Antes de escribir la regla hace falta una muestra de confirmación con solo celdas de 2 proveedores. Prototipo en `scripts/vinculos.py`, con su prueba en CI. DUTIC-mcp no aporta a la detección (evaluación en la spec).
 
 ## Rumbo abierto
 Ideas sin spec. No son compromisos ni un límite; cuando una se retome, se escribe su spec.
 - **Reglas:** buena pro por encima de la cuantía (vista al revisar un caso); ofertas perdedoras casi idénticas; ganadores que se turnan; requisitos copiados de una sola marca.
-- **Relaciones:** red de empresas, representantes, integrantes de consorcio y comités a lo largo del tiempo.
+- **Relaciones:** red de empresas, representantes, integrantes de consorcio y comités a lo largo del tiempo. La parte empresa-persona ya tiene prototipo y medida (SPEC-0005); consorcios y comités esperan datos.
 - **Poderes:** votaciones, viajes y contratación de personal del Congreso; declaraciones juradas; aportes de campaña.
 - **Obras:** avance físico frente a pagos, y ampliaciones de plazo.
 - **Uso:** portal público, avisos periódicos por región o entidad, Linux y macOS.

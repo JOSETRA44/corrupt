@@ -84,7 +84,8 @@
   "quien_lo_afirma": "Contraloría, hallazgo presunto (11809-2026)",
   "fuente": "https://diariocorreo.pe/edicion/lambayeque/chiclayo-fraccionamiento-de-contratos-por-mas-de-s130-mil-en-municipio-de-monsefu-noticia/",
   "fuente_leida": true,
-  "donde": "entidad_id = 'PE-RUC-20191711328' AND fecha BETWEEN '2025-09-01' AND '2026-03-31' AND regexp_matches(detalle, 'O/C-(12|26|37|4|23|36)-2026|O/S-596-2025')",
+  "donde": "entidad_id = 'PE-RUC-20191711328' AND fecha BETWEEN '2025-09-01' AND '2026-04-30' AND regexp_matches(detalle, 'O/C-(12|26|37|4|23|36)-2026|O/S-596-2025')",
+  "inspiro": ["fraccionamiento-anual"],
   "nota": "40 días no caben en un mes ni en la ventana de 30 días. Una de las dos órdenes del mismo día no está en los datos."
  },
  {

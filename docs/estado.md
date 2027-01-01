@@ -8,7 +8,7 @@ Actualizado el 2027-01-01. Si cambias algo de aquí, cambia también la fecha.
 |---|---|---|
 | 1. Bases | hecha | Constitución, capas, pruebas, CI |
 | 2. Datos | hecha | OECE mensual; sanciones, socios y órdenes de CONOSCE |
-| 3. Reglas | **experimentales** | Doce reglas; solo las cinco de fraccionamiento tienen 30 o más casos revisados ([fase 1](specs/SPEC-0002-validar-reglas.md#fase-1)) |
+| 3. Reglas | **experimentales** | Trece reglas; solo las seis de fraccionamiento tienen 30 o más casos revisados ([fase 1](specs/SPEC-0002-validar-reglas.md#fase-1)) |
 | 4. Documentos | a medias | Lee PDF, ZIP y escaneados. Aún no extrae ofertas, adendas ni firmantes como datos |
 | 5. Agente | hecha | Quince herramientas MCP de solo lectura, y una consola navegable (`corrup` sin comando) con las mismas consultas ([SPEC-0019](specs/SPEC-0019-consola-y-territorio.md)) |
 | 6. Solicitudes de información | a medias | Redacta el borrador; no envía ni sigue el plazo |
@@ -26,6 +26,7 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 | `fraccionamiento-corte-de-mes` | 2 853 (v3) | Nueva: la misma compra de un proveedor en 30 días, partida por el cambio de mes, que `fraccionamiento` no ve. Bienes y servicios sobre bienes de la entidad, sin temas sin objeto ni pagos de lo ya servido: pregunta en pie en 43 de 50 (IC95 73–94 %, SPEC-0014). La v1, sin esos filtros, dio 26 de 50 (SPEC-0013). La v3 usa la lista unida y quita 70 (SPEC-0021) |
 | `fraccionamiento-repartido-corte-de-mes` | 5 224 (v2) | Nueva: la misma compra repartida entre 2 y 6 proveedores y partida por el cambio de mes, que ni `fraccionamiento-repartido` ni `fraccionamiento-corte-de-mes` ven. Pregunta en pie en 43 de 50 (IC95 73–94 %, SPEC-0017, v1). La v2 usa la lista unida y quita 41 (SPEC-0021) |
 | `fraccionamiento-persona` | 324 (v1) | Nueva: servicios de alquiler, transporte o alimentación que una persona con negocio cobra en varias órdenes del mismo mes. Pregunta en pie en 44 de 50 (IC95 76–94 %, SPEC-0018) |
+| `fraccionamiento-anual` | 7 420 (v2) | Nueva: la misma compra de un proveedor repetida durante el año, que ningún mes ni tramo de 30 días delata. Pregunta en pie en 45 de 50 (IC95 78–97 %, SPEC-0020) |
 | `plazo-corto` | 3 753 | Sin validar; marca por diseño a los más rápidos de cada grupo |
 | `proveedor-nuevo` | 2 115 (v1) | Sin validar (v2 desde DT-015: el texto aclara que la lista de socios es la vigente). Usa un sustituto de la fecha de creación |
 | `concentracion` | 19 | Sin validar |
@@ -75,7 +76,7 @@ SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-1
 17. [SPEC-0018](specs/SPEC-0018-casos-conocidos.md): banco de 16 casos documentados ([`casos/`](../casos/casos.json)). De los ciegos visibles en los datos, las reglas detectaban 1 de 5. Nació `fraccionamiento-persona`; `directa-inusual` y `sin-proceso-habitual` no pasaron. Siguiente: la misma compra partida a lo largo de **todo el año**, que dos casos muestran y ninguna regla mira (necesita su spec y casos ciegos nuevos), y más casos.
 18. [SPEC-0017](specs/SPEC-0017-repartida-corte-de-mes.md): nació `fraccionamiento-repartido-corte-de-mes` (experimental). Es la misma compra repartida entre varios proveedores y partida por el cambio de mes, el cruce que SPEC-0013 dejó fuera: 5 265 alertas, pregunta en pie en 43 de 50 (IC95 73–94 %). Falta que una persona repita 20 casos.
 19. [SPEC-0021](specs/SPEC-0021-sin-objeto-unificada.md): una sola lista de temas sin objeto (59 palabras) para `fraccionamiento-repartido`, `fraccionamiento-corte-de-mes` y `fraccionamiento-repartido-corte-de-mes`, que se habían separado al medir cada una. No añade alertas y quita 218 (107, 70 y 41). De 25 quitadas al azar, 2 tenían la pregunta en pie (IC95 1–26 %); la regla fijada pedía a lo sumo 10. Reemplaza a las tres listas: v8, v3 y v2. El binario real de Linux da las mismas alertas que `medir.py` en las tres.
-20. [SPEC-0020](specs/SPEC-0020-partida-en-el-anio.md): la misma compra partida a lo largo del año. Borrador; falta fijar la medida y sellar la muestra.
+20. [SPEC-0020](specs/SPEC-0020-partida-en-el-anio.md): la misma compra partida a lo largo del año. Nació `fraccionamiento-anual` (v2, experimental): 7 420 alertas, 45 de 50 en pie. La v1 dio 40 de 50 y se retiró por depender de tres casos discutibles. No ve Monsefú, el caso que la inspiró, por su filtro de mes: una v3 debería aplicarlo solo a servicios. Falta que una persona repita 20 casos.
 21. [SPEC-0022](specs/SPEC-0022-lo-que-ve-la-familia.md): de las 14 celdas con pregunta que `fraccionamiento` no veía en la fase 2, las otras reglas cubren 5 (IC95 13–65 %); la familia ve ~70 % (59–83 %). En 3 de las 5, solo con una orden de la celda. Lo que sigue escapando son sobre todo variantes de nombre de la misma compra, de un proveedor y en el mes: es trabajo de agrupar temas, con su propia medida.
 
 ## Rumbo abierto

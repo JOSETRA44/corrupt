@@ -2,6 +2,7 @@
 
 ## [Sin publicar]
 ### Corregido
+- `socios-comunes` agotaba el disco temporal (1 GB) y no se podía evaluar en un equipo común. Ahora descarta antes de cruzar: 2 s, con las mismas 5 506 alertas, una por una.
 - SPEC-0019: filtrar alertas por departamento escondía todas las de órdenes, porque usaba el departamento del proceso y una orden no tiene proceso. En la base local eran 25 369 de 40 622 (62 %). Ahora se usa el de la entidad, y Callao es uno solo. La suma por departamentos es igual al total: 38 400 casos.
 - Una base creada por una versión anterior del programa fallaba en `corrup estado` si le faltaba una tabla nueva (`aviso_fuente`). Al abrirla para leer se añaden, vacías, las que falten.
 - DT-006 (en parte): `corrup documento` pasa por OCR las imágenes de un DOCX, como un acta escaneada pegada en Word. Antes esa página quedaba sin texto.
@@ -72,6 +73,7 @@
 - `fraccionamiento` (v2) toma el tema del objeto de la orden, no del destino («… para el hospital»), de la fórmula de trámite («la presente orden tiene por objeto…») ni de los códigos de documento; ya no cuenta recibos de agua y luz, actualizaciones de órdenes ni reconocimientos de deuda. En una muestra sellada de 40 alertas, lo que afirma se sostiene en 38 (IC95 83–99 %), frente a 33 de la v1 (67–93 %), y conserva las 33 preguntas en pie de la v1. Alertas de 2024-01 a 2026-11: 25 369 → 23 104 (SPEC-0002, fase 1).
 - `postor-unico` y `socios-comunes` (v2) ya no llaman «ofertas» a los postores que cuenta el OECE: en 20 de 21 procesos revisados son más que las ofertas reales. La detección no cambia todavía (OBS-0001).
 ### Añadido
+- Regla `fraccionamiento-anual` (v2, experimental, SPEC-0020): la misma compra de un proveedor repetida durante el año, cuando ningún tramo de 30 días supera el tope por sí solo. 7 420 alertas; pregunta en pie en 45 de 50 (IC95 78–97 %).
 - DT-006: `corrup documento` lee también los encabezados, pies de página y notas de un DOCX (lector 6). Los encabezados y pies, sin repetir, van al final de la página 1. Cada nota al pie va en la página que la llama, y las notas al final, en la última. Los separadores que Word guarda como notas no se leen. Se añaden después del OCR, así que un encabezado no quita el OCR a una página escaneada. Todas las partes juntas tienen un tope de 20 MB. Prueba: `lee_encabezados_pies_y_notas_de_un_docx`.
 - `scripts/instalar.ps1`: copia el programa a `%LOCALAPPDATA%\Programs\corrup` y lo añade al PATH del usuario, sin administrador. Actualiza aunque el servidor MCP esté abierto, y `-Quitar` lo desinstala.
 - `scripts/familia.py` (SPEC-0022): cuánto de lo que `fraccionamiento` no ve cubren las otras reglas de fraccionamiento, sobre las celdas ya revisadas de la fase 2 de SPEC-0002. 5 de 14 (IC95 13–65 %); la familia ve ~70 % (59–83 %) de las celdas con pregunta, frente a ~53 %. Lo prueba `scripts/pruebas/probar_familia.py`, sin red y en CI.

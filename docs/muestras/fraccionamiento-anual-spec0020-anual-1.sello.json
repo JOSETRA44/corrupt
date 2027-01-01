@@ -1,0 +1,11 @@
+{
+ "regla": "fraccionamiento-anual",
+ "huella_regla": "b3257738d0f19f0122ef06b7a55cdf8fb97bb0a45ac352304d0cd1edc138f687",
+ "semilla": "spec0020-anual-1",
+ "filtro": "md5(entidad_id)[1:10] NOT IN ('015bc832a4', '01bafaf27d', '117102b379', '1be1aeed59', '1d0c6ef21d', '1f570bc095', '20d0c30eb3', '221a98b0f8', '259aef1f6d', '416bdf7d24', '427fa01baf', '442f19d243', '495b68ec47', '5331ccc9ab', '55c6771d2b', '5aaecb854e', '7978e89806', '83a8b9e138', '9dae93eb80', '9faf0eb9b3', 'a015dd0350', 'a8744467a1', 'b77e50ccf6', 'c6abfcda03', 'ca955e5903', 'ce22cb2990', 'dd4c6f6c9b', 'e833c2fd16', 'f726bd37cd', 'f9fff026e3', 'fcf6040b7f')",
+ "marco": 7135,
+ "excluidas": 0,
+ "casos": 50,
+ "huella_lista": "486771b15ce73d0cabf739f3beb77aeb59d8aa96fce5e6aa584b60abc900b489",
+ "ocid": []
+}

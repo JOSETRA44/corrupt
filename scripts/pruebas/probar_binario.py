@@ -66,6 +66,10 @@ orden("2025-06", "20100000005", "20000000031", "ADQUISICION DE MADERA TORNILLO",
 orden("2025-05", "20100000007", "20000000032", "ADQUISICION DE FIERRO CORRUGADO", 15000, 27)
 orden("2025-05", "20100000007", "20000000033", "ADQUISICION DE FIERRO CORRUGADO", 15000, 30)
 orden("2025-06", "20100000007", "20000000032", "ADQUISICION DE FIERRO CORRUGADO", 15000, 5)
+# fraccionamiento-anual: tres órdenes en 2025 que juntas pasan el tope, pero no en un mes ni en 30 días.
+orden("2025-05", "20100000008", "20000000034", "ADQUISICION DE ARENA GRUESA", 20000, 1)
+orden("2025-05", "20100000008", "20000000034", "ADQUISICION DE ARENA GRUESA", 20000, 25)
+orden("2025-06", "20100000008", "20000000034", "ADQUISICION DE ARENA GRUESA", 20000, 20)
 c = duckdb.connect()
 c.execute(medir.ESQUEMA)
 c.executemany("INSERT INTO orden VALUES (" + ", ".join("?" * 14) + ")", filas)
@@ -82,7 +86,8 @@ comprobar(analizadas.get("fraccionamiento-repartido") == 4, "el binario da 4 de 
 comprobar(analizadas.get("fraccionamiento-corte-de-mes") == 1, "el binario da 1 de fraccionamiento-corte-de-mes (la madera, entre mayo y junio)")
 comprobar(analizadas.get("fraccionamiento-persona") == 2, "el binario da 2 de fraccionamiento-persona (el sonido, dos meses)")
 comprobar(analizadas.get("fraccionamiento-repartido-corte-de-mes") == 1, "el binario da 1 de fraccionamiento-repartido-corte-de-mes (el fierro, dos proveedores entre mayo y junio)")
-comprobar(len(analizadas) == 12 and all(str(v).startswith("no disponible") for k, v in analizadas.items()
+comprobar(analizadas.get("fraccionamiento-anual") == 1, "el binario da 1 de fraccionamiento-anual (la arena, entre mayo y junio)")
+comprobar(len(analizadas) == 13 and all(str(v).startswith("no disponible") for k, v in analizadas.items()
                                         if k not in comparar_binario.POR_DEFECTO), "las otras siete reglas dicen que falta el OECE")
 informe = comparar_binario.comparar(base, comparar_binario.POR_DEFECTO)
 for regla, r in informe.items():

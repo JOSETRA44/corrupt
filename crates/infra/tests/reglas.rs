@@ -30,7 +30,7 @@ const LP: &str = "Licitación Pública";
 #[test]
 fn todas_las_reglas_corren_sobre_datos_vacios() {
     let reglas = cargar_reglas(None).unwrap();
-    assert_eq!(reglas.len(), 12);
+    assert_eq!(reglas.len(), 13);
     let mut a = AlmacenDuck::en_memoria().unwrap();
     for r in &reglas {
         assert_eq!(a.evaluar(r).unwrap(), 0, "{}", r.id);
@@ -254,6 +254,34 @@ fn fraccionamiento_persona() {
         varias("10J", 3, 10000.0, "SERVICIOS", "SERVICIO DE ALQUILER DE CAMIONETA"),
     ].concat();
     assert_eq!(evaluar("fraccionamiento-persona", &d), son(&["PE-RUC-10A"]));
+}
+
+/// SPEC-0020: la misma compra de un proveedor a lo largo del año, cuando ningún tramo de 30 días supera el tope solo.
+#[test]
+fn fraccionamiento_anual() {
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    let orden = |prov: &str, fecha: &str, monto: f64, obj: &str, desc: &str| format!(
+        "INSERT INTO orden VALUES ('{}','20000000001','E','LIMA','{prov}-{fecha}','{desc}','{obj}','Emitida','{menor}',{monto},'Nuevos Soles','{prov}','P{prov}','{fecha}');", &fecha[..7]);
+    let tres = |prov: &str, monto: f64, obj: &str, desc: &str| ["2026-02-10", "2026-05-10", "2026-09-10"].map(|f| orden(prov, f, monto, obj, desc)).concat();
+    // Tope de 2026: 44 000.
+    let d = [
+        tres("20A", 20000.0, "BIENES", "ADQUISICION DE CEMENTO PORTLAND"),
+        tres("10B", 20000.0, "SERVICIOS", "SERVICIO DE ALQUILER DE CAMIONETA"),
+        // La suma no llega; una sola orden de peso con dos muy pequeñas.
+        tres("20C", 14000.0, "BIENES", "ADQUISICION DE CEMENTO PORTLAND"),
+        orden("20D", "2026-02-10", 43000.0, "BIENES", "ADQUISICION DE ARENA"), orden("20D", "2026-05-10", 1000.0, "BIENES", "ADQUISICION DE ARENA"),
+        orden("20D", "2026-09-10", 1000.0, "BIENES", "ADQUISICION DE ARENA"),
+        // Un mes que ya supera el tope: es de `fraccionamiento`, aunque después haya más.
+        orden("20E", "2026-02-10", 30000.0, "BIENES", "ADQUISICION DE PINTURA"), orden("20E", "2026-02-20", 30000.0, "BIENES", "ADQUISICION DE PINTURA"),
+        orden("20E", "2026-09-10", 30000.0, "BIENES", "ADQUISICION DE PINTURA"),
+        // Honorarios, una oficina como tema, otro año y meses ya servidos.
+        tres("10F", 20000.0, "SERVICIOS", "SERVICIO DE ASESORIA LEGAL"),
+        tres("20G", 20000.0, "BIENES", "SUB GERENCIA DE GESTION AMBIENTAL - ADQUISICION DE BOLSAS"),
+        orden("20H", "2025-09-10", 20000.0, "BIENES", "ADQUISICION DE MADERA"), orden("20H", "2026-02-10", 20000.0, "BIENES", "ADQUISICION DE MADERA"),
+        orden("20H", "2026-05-10", 20000.0, "BIENES", "ADQUISICION DE MADERA"),
+        tres("20I", 20000.0, "SERVICIOS", "SERVICIO DE ALQUILER DE ALMACEN DEL MES DE ENERO"),
+    ].concat();
+    assert_eq!(evaluar("fraccionamiento-anual", &d), son(&["PE-RUC-10B", "PE-RUC-20A"]));
 }
 
 /// SPEC-0017: la misma compra repartida entre varios proveedores y partida por el cambio de mes.
@@ -487,6 +515,8 @@ fn con_empates(regla: &str) -> Vec<String> {
             .enumerate().map(|(i, (nombre, m, f))| format!(
                 "INSERT INTO orden VALUES ('{}','20505208626','E','LIMA','m{i}','ADQUISICIÓN DE TÓNER PARA IMPRESORA','BIENES','Emitida','{menor}',{m},'Nuevos Soles','20W','{nombre}','{f}');", &f[..7])).collect(),
         // Los mismos montos, a una persona cuyo nombre aparece de dos formas.
+        "fraccionamiento-anual" => [("P", 23323.549, "02-10"), ("P SAC", 19463.965, "05-10"), ("P", 23612.411, "09-10")].iter().enumerate().map(|(i, (nombre, m, f))| format!(
+            "INSERT INTO orden VALUES ('2026-{}','20000000001','E','LIMA','O-{i}','ADQUISICION DE CEMENTO','BIENES','Emitida','{menor}',{m},'Nuevos Soles','20P','{nombre}','2026-{f}');", &f[..2])).collect(),
         "fraccionamiento-persona" => [("P", 23323.549), ("P SAC", 19463.965), ("P", 23612.411)].iter().enumerate().map(|(i, (nombre, m))| format!(
             "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','p{i}','ALQUILER DE EQUIPO DE SONIDO','SERVICIOS','Emitida','{menor}',{m},'Nuevos Soles','10Z','{nombre}','2026-03-0{}');", i + 1)).collect(),
         // Montos sensibles al orden, a los dos lados del cambio de mes, entre dos proveedores; uno con dos nombres.

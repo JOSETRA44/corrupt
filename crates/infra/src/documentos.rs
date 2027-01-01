@@ -395,9 +395,19 @@ mod tests {
 
     /// DOCX mínimo: cada elemento es un párrafo; «\u{c}» marca un salto de página como el que escribe Word.
     fn docx(parrafos: &[&str]) -> Vec<u8> {
-        let cuerpo: String = parrafos.iter().map(|p| if *p == "\u{c}" { r#"<w:p><w:r><w:br w:type="page"/></w:r></w:p>"#.to_owned() }
-            else { format!(r#"<w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">{p}</w:t></w:r></w:p>"#) }).collect();
-        let xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{cuerpo}<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Postor A</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>S/ 1 000</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>"#);
+        let cuerpo: String = parrafos.iter().map(|p| if *p == "\u{c}" { SALTO.to_owned() } else { parrafo(p) }).collect();
+        docx_con(&format!(r#"{cuerpo}<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Postor A</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>S/ 1 000</w:t></w:r></w:p></w:tc></w:tr></w:tbl>"#))
+    }
+
+    const SALTO: &str = r#"<w:p><w:r><w:br w:type="page"/></w:r></w:p>"#;
+
+    fn parrafo(t: &str) -> String {
+        format!(r#"<w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">{t}</w:t></w:r></w:p>"#)
+    }
+
+    /// DOCX con el cuerpo XML dado, tal cual.
+    fn docx_con(cuerpo: &str) -> Vec<u8> {
+        let xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{cuerpo}</w:body></w:document>"#);
         let mut z = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
         let o = zip::write::SimpleFileOptions::default();
         z.start_file("[Content_Types].xml", o).unwrap();
@@ -446,6 +456,35 @@ mod tests {
         assert!(l.paginas[0].texto.contains("Constructora & Asociados"));
         assert_eq!(l.omitidos.len(), 2, "{:?}", l.omitidos);
         assert!(l.omitidos.iter().any(|o| o.starts_with("roto.docx")) && l.omitidos.iter().any(|o| o.starts_with("viejo.doc")), "{:?}", l.omitidos);
+    }
+
+    /// Una página que solo tiene una imagen (un acta escaneada pegada en Word) sigue contando: las siguientes conservan
+    /// su número, y la lectura declara que hay una página sin texto, como con un PDF.
+    #[test]
+    fn una_pagina_sin_texto_no_corre_la_numeracion_del_docx() {
+        let imagen = r#"<w:p><w:r><w:drawing><wp:inline><a:graphic><a:graphicData><pic:pic><pic:blipFill><a:blip r:embed="rId5"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>"#;
+        let tercera = "Tercera pagina: cuadro comparativo de las ofertas recibidas";
+        let dir = tempfile::tempdir().unwrap();
+        let l = leer_aportado(&dir, "acta.docx", &docx_con(&[parrafo(ACTA), SALTO.into(), imagen.into(), SALTO.into(), parrafo(tercera)].concat())).unwrap();
+        let donde = l.paginas.iter().find(|p| p.texto.contains(tercera)).map(|p| p.pagina);
+        assert_eq!(donde, Some(3), "la tercera página de Word debe citarse como la 3: {:?}", l.paginas);
+        assert_eq!(l.estado, "parcial", "la página de la imagen no tiene texto y debe declararse: {l:?}");
+        // Control: Word repite el salto explícito con un lastRenderedPageBreak al empezar la página siguiente.
+        let eco = r#"<w:p><w:r><w:lastRenderedPageBreak/><w:t>Segunda pagina: requisitos de calificacion del postor</w:t></w:r></w:p>"#;
+        let l = leer_aportado(&dir, "eco.docx", &docx_con(&[parrafo(ACTA), SALTO.into(), eco.into()].concat())).unwrap();
+        assert_eq!((l.estado.as_str(), l.paginas.len()), ("texto", 2), "el eco no es otra página: {:?}", l.paginas);
+    }
+
+    /// Word guarda cada cuadro de texto dos veces (mc:Choice y mc:Fallback, para programas antiguos): se lee una.
+    #[test]
+    fn un_cuadro_de_texto_de_word_se_lee_una_vez() {
+        let texto = "<w:txbxContent><w:p><w:r><w:t>Monto ofertado por el postor: S/ 2 000</w:t></w:r></w:p></w:txbxContent>";
+        let cuadro = format!(r#"<w:p><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:anchor><a:graphic><a:graphicData><wps:wsp><wps:txbx>{texto}</wps:txbx></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice><mc:Fallback><w:pict><v:shape><v:textbox>{texto}</v:textbox></v:shape></w:pict></mc:Fallback></mc:AlternateContent></w:r></w:p>"#);
+        let dir = tempfile::tempdir().unwrap();
+        let l = leer_aportado(&dir, "cuadro.docx", &docx_con(&[parrafo(ACTA), cuadro].concat())).unwrap();
+        let todo: String = l.paginas.iter().map(|p| p.texto.as_str()).collect();
+        assert_eq!(todo.matches("Monto ofertado").count(), 1, "{todo:?}");
+        assert!(todo.contains("Constructora & Asociados"), "{todo:?}");
     }
 
     /// Un archivo disfrazado de ZIP falla como error de ese documento, y el siguiente se lee igual.

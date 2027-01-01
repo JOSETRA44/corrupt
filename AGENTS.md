@@ -18,7 +18,7 @@ Lee solo lo demás que necesites:
 | Conectar una fuente | [agregar-una-fuente](docs/agregar-una-fuente.md), [fuentes](docs/fuentes.md) |
 | Interpretar un campo del OECE | [ADR 0002](docs/adr/0002-significado-de-los-datos.md) |
 | Cambiar la arquitectura | [invariantes](docs/invariantes.md), [adr/](docs/adr/) |
-| Saber qué casos conocidos ve y cuáles no | [`casos/`](casos/), [SPEC-0017](docs/specs/SPEC-0017-casos-conocidos.md) |
+| Saber qué casos conocidos ve y cuáles no | [`casos/`](casos/), [SPEC-0018](docs/specs/SPEC-0018-casos-conocidos.md) |
 | Elegir en qué trabajar | [observaciones/](docs/observaciones/), [specs/](docs/specs/), [deuda-tecnica](docs/deuda-tecnica.md) |
 
 ## Comandos

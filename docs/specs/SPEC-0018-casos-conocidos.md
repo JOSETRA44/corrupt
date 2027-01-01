@@ -1,6 +1,8 @@
-# SPEC-0017: probar las reglas contra casos ya documentados
+# SPEC-0018: probar las reglas contra casos ya documentados
 
 Estado: hecha · 2027-01-01 · Origen: pedido del dueño («ver noticias de casos denunciados y si el algoritmo es capaz de detectarlos»)
+
+Nació como SPEC-0017 y cambió de número porque otra spec con ese número llegó antes a `main`. Las muestras, sus semillas y los mensajes de commit conservan «0017».
 
 ## Problema
 Hasta hoy solo se medía la **precisión**: de lo que una regla señala, cuánto se sostiene. Nadie había preguntado lo contrario: de los casos que la Contraloría o la prensa ya documentaron, ¿cuántos habría señalado `corrup`? Además, casi todo el trabajo reciente trata una sola trampa, el fraccionamiento.
@@ -51,7 +53,7 @@ Una municipalidad dio a la misma persona 23 órdenes en un mes por S/ 190 125, 4
 ### Resultado
 En pie en **44 de 50** (88 %, IC95 76–94 %). **Entra** como experimental: 324 alertas en 98 entidades. Los seis fallos son vuelos para pacientes en emergencia (4), traslados aéreos que parecen pasajes y servicios fluviales distintos. Cuatro de las 44 eran discutibles; sin ellas serían 40 de 50, justo en el umbral.
 
-El sello guarda la huella de la lista, no los casos: nombrarían a personas. Se comprueba sobre el commit `296fd7f`, con la base local y la lista de alertas vistas al diseñar, que no se publica. Después del sello solo cambió la ficha, que ahora cita esta medida.
+El sello guarda la huella de la lista, no los casos: nombrarían a personas. Se comprueba sobre el commit `296fd7f`, con la base local y la lista de alertas vistas al diseñar, que no se publica. Después del sello solo cambiaron la ficha, que ahora cita esta medida, y el número de spec en un comentario del SQL.
 
 ## Resultado del banco
 16 casos, en [`casos/casos.json`](../../casos/casos.json). «Antes» son las diez reglas que había al empezar.

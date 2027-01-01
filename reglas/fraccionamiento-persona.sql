@@ -1,4 +1,4 @@
--- El punto ciego de `fraccionamiento`: servicios de personas naturales con negocio (SPEC-0017). Mismo tema, tope y descartes.
+-- El punto ciego de `fraccionamiento`: servicios de personas naturales con negocio (SPEC-0018). Mismo tema, tope y descartes.
 -- Primero se descartan, con una suma barata, los grupos que no pueden superar el límite:
 -- limpiar y comparar textos de diez millones de órdenes agotaría la memoria.
 WITH base AS NOT MATERIALIZED (

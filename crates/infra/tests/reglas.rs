@@ -226,7 +226,7 @@ fn fraccionamiento_corte_de_mes() {
     assert_eq!(evaluar("fraccionamiento-corte-de-mes", &d), son(&["PE-RUC-20A", "PE-RUC-20G"]));
 }
 
-/// SPEC-0017: servicios de poner o llevar un bien que una persona con negocio cobra en varias órdenes; los honorarios, no.
+/// SPEC-0018: servicios de poner o llevar un bien que una persona con negocio cobra en varias órdenes; los honorarios, no.
 #[test]
 fn fraccionamiento_persona() {
     let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";

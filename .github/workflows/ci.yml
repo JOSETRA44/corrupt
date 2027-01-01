@@ -29,6 +29,7 @@ jobs:
       - run: python -I -X utf8 scripts/pruebas/probar_repartida.py
       - run: python -I -X utf8 scripts/pruebas/probar_repetir.py
       - run: python -I -X utf8 scripts/pruebas/probar_corte_mes.py
+      - run: python -I -X utf8 scripts/pruebas/probar_repartida_corte.py
   # Binario de Linux como artefacto de la ejecución (no es una release ni se publica en ningún registro): sirve para
   # usar corrup fuera de Windows y para contar alertas con el binario real donde no hay cargo.
   binario-linux:

@@ -19,7 +19,7 @@ como_verificar = [
   "Pedir las conformidades: ¿se prestó cada servicio?",
 ]
 limites = [
-  "Precisión medida (v1, 2027-01-01): la pregunta está en pie en 44 de 50 alertas al azar (IC95 76–94 %), revisadas por un agente solo con las descripciones públicas. No mide si hubo fraccionamiento (SPEC-0017).",
+  "Precisión medida (v1, 2027-01-01): la pregunta está en pie en 44 de 50 alertas al azar (IC95 76–94 %), revisadas por un agente solo con las descripciones públicas. No mide si hubo fraccionamiento (SPEC-0018).",
   "Solo mira alquiler, transporte, limpieza, seguros, alimentación y difusión. Los honorarios de una persona quedan fuera.",
   "No cuenta el alquiler de inmuebles, que tiene su propio supuesto legal.",
   "Agrupa por las dos primeras palabras con contenido del objeto y por mes calendario, como `fraccionamiento`.",

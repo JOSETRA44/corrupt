@@ -1,4 +1,4 @@
-"""SPEC-0017: ¿ven las reglas los casos ya documentados? Solo lee la base local; tarda medio minuto.
+"""SPEC-0018: ¿ven las reglas los casos ya documentados? Solo lee la base local; tarda medio minuto.
 Uso: python -I -X utf8 scripts/casos.py [carpeta de docs/candidatas/ …]   (añade candidatas a las reglas vigentes)"""
 import json, sys
 from pathlib import Path

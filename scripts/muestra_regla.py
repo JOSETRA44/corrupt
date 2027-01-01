@@ -1,4 +1,4 @@
-"""Muestras selladas de una regla o candidata sobre la base local (SPEC-0017). Solo lee.
+"""Muestras selladas de una regla o candidata sobre la base local (SPEC-0018). Solo lee.
   sellar <regla> <semilla> <salida.sello.json> [vistas.json] [filtro SQL]   fija 50 alertas antes de revisarlas
   ver <salida.sello.json>                                                   las muestra, si nada cambió desde el sello
 Las alertas de órdenes no tienen OCID y nombran a personas: se sella la huella de la lista, nunca los nombres."""

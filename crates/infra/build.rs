@@ -1,4 +1,4 @@
-//! Pone duckdb.dll y pdfium.dll junto al ejecutable y al alcance de las pruebas.
+//! Pone DuckDB y PDFium (`.dll` en Windows, `.so` en Linux) junto al ejecutable y al alcance de las pruebas.
 use std::{env, fs, path::Path};
 
 fn main() {
@@ -10,7 +10,7 @@ fn main() {
     println!("cargo:rustc-link-search=native={}", salida.display());
     println!("cargo:rerun-if-changed=../../reglas");
     let junto_al_exe = salida.ancestors().find(|p| p.file_name().is_some_and(|n| n == perfil.as_str()));
-    for dll in ["vendor/duckdb/duckdb.dll", "vendor/pdfium/bin/pdfium.dll"] {
+    for dll in ["vendor/duckdb/duckdb.dll", "vendor/pdfium/bin/pdfium.dll", "vendor/duckdb/libduckdb.so", "vendor/pdfium/lib/libpdfium.so"] {
         let origen = raiz.join(dll);
         println!("cargo:rerun-if-changed={}", origen.display());
         if origen.exists() {

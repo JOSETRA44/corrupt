@@ -26,6 +26,8 @@ powershell -ExecutionPolicy Bypass -File scripts/preparar.ps1   # DuckDB y PDFiu
 cargo build --release
 ```
 
+**Linux (x86-64).** Cada ejecución del CI en main deja el artefacto `corrup-linux-x86_64` (30 días; no es una release): `corrup`, `libduckdb.so` y `libpdfium.so`, que van en la misma carpeta, con sus SHA-256. Para compilarlo: `sh scripts/preparar.sh` y `cargo build --release`. Con poca memoria, `CORRUP_MEMORIA=600MB` y `CORRUP_HILOS=2` bajan los topes de DuckDB.
+
 Carga los datos y ejecuta las reglas:
 
 ```powershell
@@ -111,7 +113,7 @@ corrup expediente no-existe -f json     # sobre de error, código 3
 - El OECE suele contar más postores que ofertas hubo: en 20 de 21 procesos revisados. Por eso `postor-unico` pierde casos y `socios-comunes` no prueba que ambas empresas ofertaran ([detalle](docs/observaciones/OBS-0001-ofertas-del-oece-infladas.md)).
 - El OECE no publica las ofertas económicas ni las adendas como datos; solo están en los PDF.
 - Lee PDF y DOCX, sueltos y dentro de ZIP; de RAR y de Word antiguo (`.doc`) solo guarda la copia.
-- Las páginas escaneadas se leen con el OCR en español de Windows, sin enviar nada a la red. Puede equivocarse en nombres y cifras: compruébalos en la copia. En otros sistemas aún no hay OCR.
+- Las páginas escaneadas se leen con el OCR en español de Windows, sin enviar nada a la red. Puede equivocarse en nombres y cifras: compruébalos en la copia. En Linux se leen con Tesseract, si está instalado con español (`tesseract-ocr-spa`); en macOS no se ha probado.
 - Los socios son los de hoy. Las sanciones, las vigentes y las cumplidas en los últimos años; las más antiguas no aparecen. Desde la primera carga, `corrup` conserva lo que cada lista deja de publicar (`sancion_historia`, `socio_historia`).
 - No conoce la fecha de creación de las empresas: SUNAT bloquea la consulta automática.
 - Lo que significa cada campo, con pruebas: [ADR 0002](docs/adr/0002-significado-de-los-datos.md).

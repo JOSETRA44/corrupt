@@ -2,6 +2,13 @@
 
 ## [Sin publicar]
 ### Corregido
+- DT-005 (en parte): fuera de Windows, las páginas escaneadas se leen con Tesseract, si está instalado con español (`spa`). Se busca `CORRUP_TESSERACT` o `tesseract` en el PATH.
+  - **Cómo:** cada página va a un archivo temporal PPM nuevo (`create_new`, que no sigue enlaces) y se borra al terminar. Se lee en paralelo, un hilo de Tesseract por página.
+  - **Sin Tesseract:** o si solo tiene inglés, no hay OCR, como antes. La página queda `parcial` y no se inventa texto. Un Tesseract que falla tampoco deja texto.
+  - **Prueba en CI:** el job de Linux instala `tesseract-ocr-spa` y PDFium, y exige (`CORRUP_EXIGIR_OCR`) que la prueba que dibuja un PDF y lo reconoce pase, en vez de omitirla.
+  - **Lo que queda:** en macOS, el mismo camino no se ha probado.
+  - **Windows:** no cambia.
+  - `scripts/preparar.sh` baja también PDFium para Linux, y el artefacto lo incluye.
 - DT-020: el expediente y el informe de cada alerta de un proceso citan la ley que regía cuando se convocó. Las de `fraccionamiento` son de órdenes de compra, no de procesos: no tienen expediente, y su ficha (`corrup reglas`) trae las dos normas. Hasta ahora, un proceso convocado en 2024 aparecía con «Ley 32069, …», aunque se rige por el TUO de la Ley 30225 (Cuarta Disposición Complementaria Transitoria de la Ley 32069, verificado en DT-007).
   - **Cómo funciona:** cada ficha suma `norma_anterior` con su artículo del TUO, comprobado en el texto oficial: art. 2 para los principios, 5.1.a y 20 para los contratos menores y el fraccionamiento, 11 para los impedimentos, 34.3 y 34.4 para los adicionales y 50 para las sanciones. `Regla::norma_para` elige la norma según la fecha de convocatoria.
   - **Qué no cambia:** las alertas, los detalles y las versiones de las reglas son los mismos. La medida de `fraccionamiento` v2 sigue valiendo.

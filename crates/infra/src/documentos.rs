@@ -137,7 +137,7 @@ fn motor() -> Resultado<&'static Pdfium> {
         Pdfium::bind_to_library(Pdfium::pdfium_platform_library_name_at_path(&junto))
             .map(Pdfium::new).map_err(|e| e.to_string())
     }).as_ref().map_err(|e| Falla::new(Codigo::Internal, format!("no pude iniciar PDFium: {e}"),
-        "Ejecuta scripts/preparar.ps1 y vuelve a compilar: pdfium.dll debe estar junto al programa."))
+        "Ejecuta scripts/preparar.ps1 (Windows) o scripts/preparar.sh (Linux) y vuelve a compilar: PDFium debe estar junto al programa."))
 }
 
 impl Pagina {
@@ -355,6 +355,8 @@ mod tests {
     #[test]
     fn reconoce_una_pagina_dibujada() {
         if !ocr::disponible() {
+            // En el CI de Linux, con Tesseract instalado, omitirla sería un falso verde (DT-005).
+            assert!(std::env::var_os("CORRUP_EXIGIR_OCR").is_none(), "CORRUP_EXIGIR_OCR: no encuentro el motor de OCR");
             eprintln!("sin motor de OCR en este equipo: prueba omitida");
             return;
         }

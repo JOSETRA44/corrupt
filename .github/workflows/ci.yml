@@ -45,11 +45,16 @@ jobs:
       - run: rustup update stable --no-self-update && rustup default stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release --locked -p corrup
+      # DT-005: fuera de Windows, el OCR es Tesseract con español. Aquí se exige: omitir la prueba sería un falso verde.
+      - run: sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-spa
+      - run: cargo test --release --locked -p corrup-infra -- ocr:: reconoce_una_pagina_dibujada
+        env:
+          CORRUP_EXIGIR_OCR: "1"
       - name: Empaquetar y probar fuera del árbol
         run: |
           mkdir corrup-linux
-          cp target/release/corrup vendor/duckdb/libduckdb.so corrup-linux/
-          (cd corrup-linux && sha256sum corrup libduckdb.so > SHA256SUMS)
+          cp target/release/corrup vendor/duckdb/libduckdb.so vendor/pdfium/lib/libpdfium.so corrup-linux/
+          (cd corrup-linux && sha256sum corrup libduckdb.so libpdfium.so > SHA256SUMS)
           export CORRUP_HOME="$RUNNER_TEMP/corrup-home" CORRUP_MEMORIA=300MB CORRUP_HILOS=1
           corrup-linux/corrup reglas -f json > "$RUNNER_TEMP/reglas.json"
           corrup-linux/corrup estado -f json > "$RUNNER_TEMP/estado.json"

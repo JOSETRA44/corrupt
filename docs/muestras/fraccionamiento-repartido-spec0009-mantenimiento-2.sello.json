@@ -1,0 +1,24 @@
+{
+ "spec": "SPEC-0006 y siguientes",
+ "regla": "fraccionamiento-repartido",
+ "version": 3,
+ "semilla": "spec0009-mantenimiento-2",
+ "n": 50,
+ "n_control": 0,
+ "solo_objeto": "SERVICIOS",
+ "solo_tema": "MANTENIMIENTO",
+ "excluidas": 50,
+ "casos": 50,
+ "mitad": "ajuste: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8'",
+ "meses": "2024-01 a 2026-11 (35)",
+ "alertas_totales": 389,
+ "poblacion_mitad_de_ajuste": {
+  "candidata": 152,
+  "control": 472
+ },
+ "regla_sha256": "b1edb461dce7f03e2a3fd1ed167d507335cb90f123bc0c251ca91fc11c3d104a",
+ "repartida_py_sha256": "3022e69984a177499631ff225229e8635bdfe691d36a6ab87d2801e7fa492e63",
+ "sha256_hoja": "d5b7fab04ee5da836622f8f851d653e939e0c4f99b402f2bded7c5c35a34a728",
+ "sha256_llave": "702bb05af8760aa30ad4a3b9f0fe33170d80206cf960377d673b5b7bc0291dd7",
+ "sellado": "2027-01-01T07:08:23+00:00"
+}

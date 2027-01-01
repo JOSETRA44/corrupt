@@ -49,8 +49,16 @@ La hoja 1 se regeneró con el script nuevo y dio la misma huella que su sello (`
 
 Con el script nuevo, las hojas 1 y C se regeneraron y dieron las huellas de sus sellos (`11c5cbea…` y `803caf78…`).
 
-## Cómo ejecutarla (unos 40 minutos, más unos 20 por cada parte C y D)
-1. En el equipo donde están las muestras (`CORRUP_MEDIR`; aquí, `~/corrup-datos/medir`), abrir `muestras/repeticion-spec0007-repeticion-1/hoja.md` y, después, `muestras/repeticion-spec0007-repeticion-c-1/hoja.md` y `muestras/repeticion-spec0007-repeticion-d-1/hoja.md`. Lleva nombres de entidades: no se publica.
+## Parte E: la regla del cruce entre proveedores y cambio de mes (añadida el 2027-01-01)
+[SPEC-0017](SPEC-0017-repartida-corte-de-mes.md) hizo nacer `fraccionamiento-repartido-corte-de-mes` con 43 de 50, también tres casos por encima del umbral. Una cuarta hoja, que no cambia las otras:
+- semilla **`spec0007-repeticion-e-1`**, 20 casos de la muestra de SPEC-0017 ([sello](../muestras/repeticion-spec0007-repeticion-e-1.sello.json)), con el criterio de esa spec;
+- se prepara con `repetir.py preparar spec0007-repeticion-e-1 20 --partes=E` y se abre igual;
+- la misma regla de decisión: repetida si la persona coincide en 17 de 20.
+
+Con el script nuevo, las hojas 1, C y D dan las huellas de sus sellos.
+
+## Cómo ejecutarla (unos 40 minutos, más unos 20 por cada parte C, D y E)
+1. En el equipo donde están las muestras (`CORRUP_MEDIR`; aquí, `~/corrup-datos/medir`), abrir `muestras/repeticion-spec0007-repeticion-1/hoja.md` y, después, `muestras/repeticion-spec0007-repeticion-c-1/hoja.md` `muestras/repeticion-spec0007-repeticion-d-1/hoja.md` y `muestras/repeticion-spec0007-repeticion-e-1/hoja.md`. Lleva nombres de entidades: no se publica.
 2. Llenar `revision.csv` en esa misma carpeta (ya trae los 40 casos y las columnas).
 3. Ejecutar `python -I -X utf8 scripts/repetir.py abrir <carpeta>`. Comprueba la llave contra el sello y escribe `resultado.json`, sin nombres, para publicar.
 

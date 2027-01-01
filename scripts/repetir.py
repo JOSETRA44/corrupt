@@ -2,7 +2,7 @@
 
 Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos de `medir.py`):
 
-  repetir.py preparar <semilla> [n] [--partes=A,B|C|D]
+  repetir.py preparar <semilla> [n] [--partes=A,B|C|D|E]
                                       n casos (20 por defecto) de cada muestra revisada de REGLAS, en una hoja nueva,
                                       barajados y sin las cajas ni las notas del agente
   repetir.py abrir <carpeta>          junta la revisión de la persona con la llave: acuerdo, kappa y precisión
@@ -30,6 +30,9 @@ REGLAS = [
     # SPEC-0014: la regla nueva pasó por tres casos y su criterio suma la regla 9. Va aparte (--partes=D), como la C.
     ("fraccionamiento-corte-de-mes", "fraccionamiento-corte-de-mes-spec0014-corte-v2-1", lambda c: c.get("rama") == "candidata",
      "D", "docs/specs/SPEC-0013-corte-de-mes.md, Protocolo (cajas y criterio: reglas 1 a 9, con un solo proveedor)"),
+    # SPEC-0017: la regla del cruce (varios proveedores y cambio de mes), también por tres casos. Aparte (--partes=E).
+    ("fraccionamiento-repartido-corte-de-mes", "fraccionamiento-repartido-corte-de-mes-spec0017-rcorte-1", lambda c: c.get("rama") == "candidata",
+     "E", "docs/specs/SPEC-0017-repartida-corte-de-mes.md, Protocolo (cajas y criterio: reglas 1 a 8 de SPEC-0005 y la 9 de SPEC-0013)"),
 ]
 PARTES_POR_DEFECTO = ("A", "B")
 CAJAS = {1: "dato incorrecto", 2: "regla mal aplicada o sin pregunta", 3: "explicación inocente visible", 4: "pregunta en pie"}

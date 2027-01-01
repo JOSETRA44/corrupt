@@ -41,6 +41,10 @@ repetir.preparar("prueba-d", 20, ("D",))
 llave_d = json.loads((DATOS / "muestras" / "repeticion-prueba-d" / "llave.json").read_text(encoding="utf-8"))["casos"]
 comprobar(len(llave_d) == 20 and all(k.startswith("D") and v["regla"] == "fraccionamiento-corte-de-mes" for k, v in llave_d.items()),
           "--partes=D prepara solo la parte D (fraccionamiento-corte-de-mes, SPEC-0014)")
+repetir.preparar("prueba-e", 20, ("E",))
+llave_e = json.loads((DATOS / "muestras" / "repeticion-prueba-e" / "llave.json").read_text(encoding="utf-8"))["casos"]
+comprobar(len(llave_e) == 20 and all(k.startswith("E") and v["regla"] == "fraccionamiento-repartido-corte-de-mes" for k, v in llave_e.items()),
+          "--partes=E prepara solo la parte E (fraccionamiento-repartido-corte-de-mes, SPEC-0017)")
 carpeta = DATOS / "muestras" / "repeticion-prueba-1"
 hoja = (carpeta / "hoja.md").read_text(encoding="utf-8")
 llave = json.loads((carpeta / "llave.json").read_text(encoding="utf-8"))["casos"]

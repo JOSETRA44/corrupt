@@ -96,8 +96,19 @@ Hasta aquí se medía si lo señalado se sostiene. [SPEC-0018](specs/SPEC-0018-c
 - `directa-inusual` v1 y v2: **36 de 50** las dos veces (IC95 58–83 %). No entra.
 - `sin-proceso-habitual`: **13 de 25** (IC95 33–70 %). No entra.
 
+## Conteo con el binario real de las versiones de SPEC-0021, 2027-01-01
+Con el binario de Linux del CI de la adopción (ejecución `53197017499`, commit `33bfe1d`, SHA-256 `092f3dc4…`), sobre las mismas 10 893 300 órdenes. `corrup analizar` tardó 455 s con `CORRUP_MEMORIA=500MB`, un hilo y `CORRUP_TEMPORAL=8GB`. `scripts/comparar_binario.py` comparó alerta por alerta las tres reglas que cambiaron:
+
+| Regla | Versión | Binario | `medir.py` | Iguales (id, detalle, fecha) | Diferencia máxima en montos |
+|---|---|---|---|---|---|
+| `fraccionamiento-repartido` | 8 | 12 517 | 12 517 | sí | 2,9 × 10⁻¹¹ |
+| `fraccionamiento-corte-de-mes` | 3 | 2 853 | 2 853 | sí | 2,9 × 10⁻¹¹ |
+| `fraccionamiento-repartido-corte-de-mes` | 2 | 5 224 | 5 224 | sí | 2,9 × 10⁻¹¹ |
+
+Ninguna alerta está solo en uno de los dos. En la misma ejecución, `fraccionamiento` dio 23 104 y `fraccionamiento-persona`, 324, como en el conteo de abajo; esas dos no cambiaron.
+
 ## Conteo con el binario real de las cinco reglas de fraccionamiento, 2027-01-01
-Es de las versiones anteriores a SPEC-0021: `fraccionamiento-repartido` v7, `fraccionamiento-corte-de-mes` v2 y `fraccionamiento-repartido-corte-de-mes` v1. Sus versiones nuevas solo se contaron con `medir.py` (12 517, 2 853 y 5 224).
+Es de las versiones anteriores a SPEC-0021: `fraccionamiento-repartido` v7, `fraccionamiento-corte-de-mes` v2 y `fraccionamiento-repartido-corte-de-mes` v1. Las nuevas se contaron arriba.
 
 Se repitió la comparación con el binario de Linux del CI (ejecución `53165228892`, commit `b5e076c`, SHA-256 `3649ba16…`), sobre las mismas 10 893 300 órdenes de CONOSCE (2024-01 a 2026-11). `corrup analizar` tardó 447 s con `CORRUP_MEMORIA=500MB`, un hilo y `CORRUP_TEMPORAL=8GB`. Con el tope temporal fijo de 1 GB, el mismo binario fallaba al guardar: de ahí `CORRUP_TEMPORAL` (commit `b5e076c`).
 

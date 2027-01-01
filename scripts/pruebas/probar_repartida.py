@@ -53,6 +53,11 @@ orden(e2, "20000000010", "ADQUISICION DE INSUMOS", 15000)
 orden(e2, "20000000011", "ADQUISICION DE ARENA GRUESA CORRESPONDIENTE AL MES DE ENERO", 15000)  # ya servido: fuera
 orden(e2, "20000000011", "ADQUISICION DE ARENA GRUESA CORRESPONDIENTE AL MES DE ENERO", 15000)
 orden(e2, "20000000012", "ADQUISICION DE ARENA GRUESA CORRESPONDIENTE AL MES DE ENERO", 15000)
+# SPEC-0015: un tema hecho solo de trámite («plan trabajo»); la v5 lo emite y la v6 no.
+e4 = en_ajuste("PLAN TRABAJO")
+orden(e4, "20000000041", "PLAN DE TRABAJO DE LA GERENCIA", 15000)
+orden(e4, "20000000041", "PLAN DE TRABAJO DE LA GERENCIA", 15000)
+orden(e4, "20000000042", "PLAN DE TRABAJO DE LA GERENCIA", 15000)
 orden(e2, "20000000013", "SERVICIO DE MANTENIMIENTO DE LOCAL", 15000, "SERVICIOS")  # mantenimiento (servicio): fuera
 orden(e2, "20000000013", "SERVICIO DE MANTENIMIENTO DE LOCAL", 15000, "SERVICIOS")
 orden(e2, "20000000014", "SERVICIO DE MANTENIMIENTO DE LOCAL", 15000, "SERVICIOS")
@@ -71,7 +76,7 @@ c.execute(f"COPY orden TO '{DATOS / 'ordenes' / '2024-03.parquet'}'")
 c.close()
 
 r = repartida.alertas()
-comprobar(r["alertas"] == 2 and r["ids_distintos"] == 2, "dos alertas: el cemento y el mantenimiento de vehículos, repartidos entre dos proveedores")
+comprobar(r["alertas"] == 3 and r["ids_distintos"] == 3, "tres alertas: el cemento, el mantenimiento de vehículos y «plan trabajo», repartidos entre dos proveedores")
 db = duckdb.connect(str(DATOS / "medir.duckdb"), read_only=True)
 sujeto, detalle = db.execute(f"SELECT sujeto_id, detalle FROM alerta_fraccionamiento_repartido_v{r['version']} WHERE detalle LIKE '%cemento%'").fetchone()
 mant, = db.execute(f"SELECT detalle FROM alerta_fraccionamiento_repartido_v{r['version']} WHERE detalle LIKE '%mantenimiento%'").fetchone()
@@ -103,6 +108,13 @@ hoja3 = (DATOS / "muestras" / "fraccionamiento-repartido-prueba-v3" / "hoja.md")
 comprobar("3 órdenes de 2 proveedores" in hoja3 and "CAMIONETA" in hoja3, "la v3 ve el mantenimiento de vehículos repartido")
 comprobar("IMPRESORA" not in hoja3 and "ASCENSOR" not in hoja3, "la hoja solo muestra las órdenes que la regla suma (SPEC-0009)")
 
+V6 = AQUI.parent.parent / "docs" / "candidatas" / "fraccionamiento-repartido-v6"
+comprobar(repartida.alertas(V6)["alertas"] == 2, "la v6 deja fuera el tema de trámite «plan trabajo»")
+repartida.sellar("prueba-v6", 5, 5, V6, control_de=repartida.CANDIDATA)
+llave6 = json.loads((DATOS / "muestras" / "fraccionamiento-repartido-prueba-v6" / "llave.json").read_text(encoding="utf-8"))["casos"]
+hoja6 = (DATOS / "muestras" / "fraccionamiento-repartido-prueba-v6" / "hoja.md").read_text(encoding="utf-8")
+comprobar([d["rama"] for d in llave6.values()].count("control") == 1 and "PLAN DE TRABAJO" in hoja6 and "INSUMOS" not in hoja6,
+          "--control-de: el control es lo que la v5 emite y la v6 no (SPEC-0015), no lo que quitan los filtros de SPEC-0006")
 comprobar(repartida.decidir(500, 40, 50)[0] == "nace como experimental", "40 de 50 con 500 alertas: nace")
 comprobar(repartida.decidir(500, 39, 50)[0].startswith("no nace: la pregunta"), "39 de 50 no llega al 80 %")
 comprobar(repartida.decidir(99, 50, 50)[0] == "no nace: no aporta volumen", "menos de 100 alertas no basta")

@@ -3,7 +3,7 @@
 Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos de `medir.py`):
 
   repartida.py alertas [carpeta]                cuenta las alertas de la candidata en todos los meses cargados
-  repartida.py sellar <semilla> <n> <n_control> [carpeta] [--solo=SERVICIOS] [--tema=MANTENIMIENTO] [--excluir=llave.json,...] [--min-proveedores=4] [--max-proveedores=3]
+  repartida.py sellar <semilla> <n> <n_control> [carpeta] [--solo=SERVICIOS] [--tema=MANTENIMIENTO] [--excluir=llave.json,...] [--min-proveedores=4] [--max-proveedores=3] [--control-de=reglas]
                                                 n alertas y n_control celdas que solo quitan los filtros nuevos,
                                                 de la mitad de ajuste de `corrup-vinculos`, en una hoja ciega
   repartida.py abrir <carpeta de la muestra>    junta la revisión con la llave y aplica la regla de SPEC-0006
@@ -94,15 +94,22 @@ def alertas(carpeta=CANDIDATA):
     return resumen
 
 
-def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None, solo_tema=None, excluir=(), min_proveedores=None, max_proveedores=None):
-    """Con `solo_objeto`, la candidata solo toma celdas de ese objeto (SPEC-0008 mide solo lo nuevo: servicios)."""
+def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None, solo_tema=None, excluir=(), min_proveedores=None, max_proveedores=None,
+           control_de=None):
+    """Con `solo_objeto`, la candidata solo toma celdas de ese objeto (SPEC-0008 mide solo lo nuevo: servicios).
+
+    Con `control_de` (la carpeta de la versión vigente), el control son las celdas que esa versión emite y la candidata
+    ya no: lo que quitan los cambios nuevos (SPEC-0015). Sin él, lo que quitan los filtros de SPEC-0006."""
     destino = DATOS / "muestras" / f"{IDENT}-{semilla}"
     if destino.exists():
         sys.exit(f"{destino} ya existe: una muestra sellada no se rehace.")
     c = medir.conectar()
     vista(c)
     ficha = celdas(c, carpeta, "repartida_celda")
-    celdas(c, carpeta, "repartida_neutra", neutra=True)
+    if control_de:
+        celdas(c, control_de, "repartida_neutra")
+    else:
+        celdas(c, carpeta, "repartida_neutra", neutra=True)
     # Control: lo que la candidata emitiría sin los filtros nuevos y con ellos deja de emitir.
     c.execute("""CREATE OR REPLACE TEMP TABLE repartida_control AS SELECT * FROM repartida_neutra x
         WHERE NOT EXISTS (SELECT 1 FROM repartida_celda k WHERE k.entidad_ruc = x.entidad_ruc AND k.tema = x.tema AND k.periodo = x.periodo)""")
@@ -154,7 +161,9 @@ def sellar(semilla, n, n_control, carpeta=CANDIDATA, solo_objeto=None, solo_tema
     total, = c.execute("SELECT count(*) FROM repartida_celda" + (" WHERE " + " AND ".join(donde) if donde else "")).fetchone()
     meses = sorted(p.stem for p in (DATOS / "ordenes").glob("*.parquet"))
     sello = {"spec": "SPEC-0006 y siguientes", "regla": IDENT, "version": ficha["version"], "semilla": semilla,
-             "n": n, "n_control": n_control, "solo_objeto": solo_objeto, "solo_tema": solo_tema, "excluidas": len(vistas), "min_proveedores": min_proveedores, "max_proveedores": max_proveedores, "casos": len(orden), "mitad": f"ajuste: {MITAD}",
+             "n": n, "n_control": n_control, "solo_objeto": solo_objeto, "solo_tema": solo_tema, "excluidas": len(vistas), "min_proveedores": min_proveedores, "max_proveedores": max_proveedores,
+             **({"control_de": str(Path(control_de).resolve().relative_to(medir.RAIZ)), "control_de_sha256": medir.huella_regla(IDENT, control_de)} if control_de else {}),
+             "casos": len(orden), "mitad": f"ajuste: {MITAD}",
              "meses": f"{meses[0]} a {meses[-1]} ({len(meses)})", "alertas_totales": total,
              "poblacion_mitad_de_ajuste": poblacion, "regla_sha256": medir.huella_regla(IDENT, carpeta),
              "repartida_py_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -219,11 +228,12 @@ if __name__ == "__main__":
     try:
         if a[:1] == ["alertas"] and len(a) <= 2:
             alertas(a[1] if len(a) == 2 else CANDIDATA)
-        elif a[:1] == ["sellar"] and 4 <= len(a) <= 10:
+        elif a[:1] == ["sellar"] and 4 <= len(a) <= 11:
             op = dict(x[2:].split("=", 1) for x in a[4:] if x.startswith("--"))
             resto = [x for x in a[4:] if not x.startswith("--")]
             sellar(a[1], int(a[2]), int(a[3]), resto[0] if resto else CANDIDATA, op.get("solo"), op.get("tema"),
-                   [x for x in op.get("excluir", "").split(",") if x], op.get("min-proveedores"), op.get("max-proveedores"))
+                   [x for x in op.get("excluir", "").split(",") if x], op.get("min-proveedores"), op.get("max-proveedores"),
+                   op.get("control-de"))
         elif a[:1] == ["abrir"] and len(a) == 2:
             abrir(a[1])
         else:

@@ -6,6 +6,7 @@ madurez = "experimental"
 requiere = ["oece"]
 peso = 4
 norma = "Ley 32069, artículo 64: adicionales hasta 25 % (bienes y servicios) y 15 % (obras) sin autorizaciones superiores"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículo 34.3 y 34.4, adicionales hasta 25 % (bienes y servicios) y 15 % (obras) sin autorizaciones superiores"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024); texto consolidado de la Ley 32069"
 explicaciones_inocentes = [
   "Contrataciones complementarias, que se suman al adicional y tienen su propio límite.",

@@ -6,6 +6,7 @@ madurez = "experimental"
 requiere = ["oece", "socio"]
 peso = 5
 norma = "Ley 32069, artículo 30 (impedimentos) y principio de competencia"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículo 11 (impedimentos) y artículo 2, principio de competencia"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024) (indicadores de colusión)"
 explicaciones_inocentes = [
   "Una de las dos figura como postora en el OECE, pero no llegó a presentar oferta.",

@@ -14,6 +14,8 @@ Cada punto costó una medición o un fallo. Los significados de campos del OECE 
   | Adicionales de bienes y servicios: 25 % (`monto-crece`) | Art. 34.3: «hasta por el veinticinco por ciento (25%) del monto del contrato original» | Art. 64.1: «hasta por el 25 % del monto del contrato original» |
   | Adicionales de obra: 15 % (`monto-crece`) | Art. 34.4: 15 %; más allá, hasta 50 %, con autorización previa de la Contraloría (34.5) | Art. 64.2: 15 % en obras de **solo construcción**; más allá, el titular hasta 30 % y la Contraloría hasta 50 % (64.3) |
 
+  Las fichas citan las dos leyes (`norma` y `norma_anterior`), y el expediente elige por la fecha de convocatoria (DT-020).
+
   Los artículos 5, 20 y 34 del TUO no cambiaron desde el DL 1444 (2018) hasta su derogación, según el texto con modificatorias que publica el OECE. Lo que sí cambia cada año son los márgenes de cada procedimiento de selección (leyes de presupuesto, como la 32185 para 2025), y ninguna regla los usa. Fuentes: el TUO tal como se publicó en El Peruano (copia en gob.pe), la «Ley N° 30225 y modificatorias» del OECE (gob.pe) y el texto consolidado de la Ley 32069 del Congreso.
 - Llegar **justo al 25 %** de adicional es legal y muy frecuente. Una regla que avise ahí genera ruido.
 - El monto final puede sumar adicionales y **contratación complementaria**, que tiene su propio límite.

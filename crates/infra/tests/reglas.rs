@@ -174,8 +174,8 @@ fn fraccionamiento_repartido() {
         ["20C", "20D", "20E", "20F"].iter().map(|p| varias(p, 1, 12000.0, "BIENES", "ADQUISICIÓN DE CEMENTO PORTLAND")).collect(),
         // Un tema sin objeto no dice qué se compró.
         varias("20G", 2, 15000.0, "BIENES", "ADQUISICIÓN DE INSUMOS"), varias("20H", 1, 15000.0, "BIENES", "ADQUISICIÓN DE INSUMOS"),
-        // Servicios: el mismo tema junta trabajos de sitios distintos.
-        varias("20I", 2, 15000.0, "SERVICIOS", "SERVICIO DE ALQUILER DE VOLQUETE"), varias("20J", 1, 15000.0, "SERVICIOS", "SERVICIO DE ALQUILER DE VOLQUETE"),
+        // Servicios que no son sobre bienes o locales de la entidad (aquí, un mantenimiento): el tema junta trabajos distintos.
+        varias("20I", 2, 15000.0, "SERVICIOS", "SERVICIO DE MANTENIMIENTO DE LOCAL"), varias("20J", 1, 15000.0, "SERVICIOS", "SERVICIO DE MANTENIMIENTO DE LOCAL"),
         // Lo que ya ve `fraccionamiento`: un proveedor, solo, supera el tope.
         varias("20K", 3, 15000.0, "BIENES", "ADQUISICIÓN DE PINTURA LATEX"), varias("20L", 1, 9000.0, "BIENES", "ADQUISICIÓN DE PINTURA LATEX"),
         // Pagos de lo ya servido y emergencias declaradas en la orden.
@@ -186,6 +186,30 @@ fn fraccionamiento_repartido() {
         varias("20Q", 2, 10000.0, "BIENES", "ADQUISICIÓN DE PAPEL BOND"), varias("20R", 1, 10000.0, "BIENES", "ADQUISICIÓN DE PAPEL BOND"),
     ].concat();
     assert_eq!(evaluar("fraccionamiento-repartido", &d), son(&["PE-RUC-20A+PE-RUC-20B"]));
+}
+
+/// SPEC-0008: servicios sobre bienes o locales de la entidad, sí; mantenimientos y servicios de personas naturales, no.
+#[test]
+fn fraccionamiento_repartido_en_servicios() {
+    let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
+    let varias = |prov: &str, n: u32, desc: &str| (0..n).map(|i| format!(
+        "INSERT INTO orden VALUES ('2026-03','20505208626','E','LIMA','{prov}-{i}','{desc}','SERVICIOS','Emitida','{menor}',15000,'Nuevos Soles','{prov}','P{prov}','2026-03-{:02}');", i + 1))
+        .collect::<String>();
+    let d = [
+        // Alerta: el alquiler de una camioneta repartido entre dos empresas.
+        varias("20A", 2, "SERVICIO DE ALQUILER DE CAMIONETA"), varias("20B", 1, "ALQUILER DE CAMIONETA PARA LA GERENCIA"),
+        // «Mantenimiento correctivo» junta vehículos, edificios y equipos: fuera.
+        varias("20C", 2, "SERVICIO DE MANTENIMIENTO CORRECTIVO DE ASCENSORES"), varias("20D", 1, "MANTENIMIENTO CORRECTIVO DE TABLEROS"),
+        // Servicios de personas naturales (RUC 10): suelen ser locación.
+        varias("10E", 2, "SERVICIO DE TRANSPORTE DE PERSONAL"), varias("10F", 1, "SERVICIO DE TRANSPORTE DE PERSONAL"),
+    ].concat();
+    assert_eq!(evaluar("fraccionamiento-repartido", &d), son(&["PE-RUC-20A+PE-RUC-20B"]));
+    let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "fraccionamiento-repartido").unwrap();
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    a.ejecutar(&d).unwrap();
+    a.evaluar(&r).unwrap();
+    let f = a.filas("SELECT detalle FROM alerta", &[]).unwrap();
+    assert!(f[0]["detalle"].as_str().unwrap().contains("«alquiler camioneta» (servicios)"), "el detalle dice que son servicios: {f:?}");
 }
 
 #[test]

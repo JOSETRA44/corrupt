@@ -1,6 +1,6 @@
 # SPEC-0006: una misma compra repartida entre dos o tres proveedores
 
-Estado: **medida; la regla nace como experimental** · 2027-01-01 · Sigue a [SPEC-0005](SPEC-0005-vinculos.md), que dejó esta pregunta para su propia spec
+Estado: **medida; la regla nace como experimental** (v1, bienes; la v2 de [SPEC-0008](SPEC-0008-repartida-servicios.md) añade servicios) · 2027-01-01 · Sigue a [SPEC-0005](SPEC-0005-vinculos.md), que dejó esta pregunta para su propia spec
 
 ## Problema
 `fraccionamiento` v2 agrupa por proveedor y ve más o menos la mitad de las celdas con pregunta ([SPEC-0002, fase 2](SPEC-0002-validar-reglas.md#fase-2)). Si una entidad reparte la misma necesidad entre dos proveedores, ninguno supera el tope solo y no hay alerta. SPEC-0005 probó si compartir socio o representante aportaba y no aportó. Con el mismo criterio, la línea base sin vínculo se sostuvo en 33 de 50 celdas (IC95 51–79 %): la pregunta existe, pero con esa precisión no basta para una regla.

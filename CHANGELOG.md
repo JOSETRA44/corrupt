@@ -67,6 +67,7 @@
 - OCR local para páginas escaneadas (Windows, hasta 300 por documento), marcadas con `ocr`. Lo ya descargado se relee sin bajarlo.
 - Pruebas en GitHub Actions.
 ### Cambiado
+- `fraccionamiento-repartido` v2 (SPEC-0008) añade servicios sobre bienes o locales de la entidad: alquiler, transporte, limpieza, seguros, refrigerios y difusión. Como en `fraccionamiento`, deja fuera los servicios de personas naturales. Los bienes no cambian: son las mismas 6 485 alertas, con los mismos `id`. Suma 1 166 alertas de servicios, y la pregunta se sostiene en 47 de 50 (IC95 84–99 %) en una muestra sellada de celdas nunca usadas para diseñarla. El detalle de esas alertas dice «(servicios)».
 - `fraccionamiento` cabe en memoria con tres años de órdenes, y las consultas no usan más de 1 GB de disco temporal.
 - `monto-crece` (v2) ya no avisa de contratos que llegan justo al tope legal del 25 %.
 - Los archivos masivos se borran tras cargarlos: la base conserva su URL, fecha y huella.

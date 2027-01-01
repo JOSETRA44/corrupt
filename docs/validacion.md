@@ -55,6 +55,9 @@ Semilla `spec0005-vinculos-1`: 30 celdas nuevas de la rama vinculada y 30 de una
 ## Muestra sellada, 2027-01-01: `fraccionamiento-repartido`
 Semilla `spec0006-repartida-1`: 50 alertas al azar de la mitad de ajuste de `corrup-vinculos`, nunca mirada, y 25 controles, en una hoja ciega ([sello](muestras/fraccionamiento-repartido-spec0006-repartida-1.sello.json), [resultado](muestras/fraccionamiento-repartido-spec0006-repartida-1.resultado.json)). Pregunta en pie en **42 de 50 (IC95 71–93 %)**; en los controles, 4 de 25 (4–36 %). Pasa la regla fijada por dos casos y nace como experimental. Revisó un agente; falta la repetición humana ([SPEC-0006](specs/SPEC-0006-compra-repartida.md)).
 
+## Muestra sellada, 2027-01-01: `fraccionamiento-repartido` v2, servicios
+Semilla `spec0008-servicios-1`: 50 alertas de servicios al azar de la mitad de ajuste de `corrup-vinculos` ([sello](muestras/fraccionamiento-repartido-spec0008-servicios-1.sello.json), [resultado](muestras/fraccionamiento-repartido-spec0008-servicios-1.resultado.json)). Pregunta en pie en **47 de 50 (IC95 84–99 %)**. La v2 reemplaza a la v1; la medida de bienes de SPEC-0006 sigue valiendo porque los bienes no cambiaron ([SPEC-0008](specs/SPEC-0008-repartida-servicios.md)).
+
 ## Lista para una persona: repetición de 20 casos por regla
 Semilla `spec0007-repeticion-1`: 20 casos ya revisados por el agente de `fraccionamiento` v2 y 20 de `fraccionamiento-repartido` v1, en una hoja que no muestra lo que decidió ([sello](muestras/repeticion-spec0007-repeticion-1.sello.json), instrucciones en [SPEC-0007](specs/SPEC-0007-repeticion-humana.md)). La medida del agente se da por repetida si la persona coincide en 17 de 20. Hasta entonces, todas las cifras de esta página son de agente.
 

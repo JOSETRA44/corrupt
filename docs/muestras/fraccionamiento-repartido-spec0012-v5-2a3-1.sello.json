@@ -1,0 +1,26 @@
+{
+ "spec": "SPEC-0006 y siguientes",
+ "regla": "fraccionamiento-repartido",
+ "version": 5,
+ "semilla": "spec0012-v5-2a3-1",
+ "n": 50,
+ "n_control": 0,
+ "solo_objeto": null,
+ "solo_tema": null,
+ "excluidas": 225,
+ "min_proveedores": null,
+ "max_proveedores": "3",
+ "casos": 50,
+ "mitad": "ajuste: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8'",
+ "meses": "2024-01 a 2026-11 (35)",
+ "alertas_totales": 7855,
+ "poblacion_mitad_de_ajuste": {
+  "candidata": 3755,
+  "control": 1120
+ },
+ "regla_sha256": "452ad2aaaf228805142b1ef1240dcb53e264243da89da80650b7477e5bfa5c7a",
+ "repartida_py_sha256": "8306c43560dbbe1cd79cf8843bf395ed99943861774af911caf1b09b8d956a03",
+ "sha256_hoja": "92bf3dc7b74fb178a14b1244b0c087463069e73519bdbcf48a01edb66f782105",
+ "sha256_llave": "85033f8ddd7f6ed8221c73def7d05a304eabcaef44f5b77ccaa6e1c723ebcef2",
+ "sellado": "2027-01-01T09:56:40+00:00"
+}

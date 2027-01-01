@@ -7,7 +7,7 @@ Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos de `medir.py`
 Arma una base de `corrup` en `$CORRUP_MEDIR/binario/` con las órdenes en Parquet de `medir.py`, ejecuta
 `corrup analizar` y compara, para cada regla que solo lee órdenes (por defecto `fraccionamiento` y
 `fraccionamiento-repartido`), las alertas del binario con las que calcula `medir.py` con el mismo SQL: cuántas,
-qué `id` y qué detalle, valor, monto y fecha. Imprime solo conteos y huellas: nada de nombres.
+qué `id`, detalle y fecha, y valor y monto con una tolerancia de una millonésima. Imprime solo conteos y huellas: nada de nombres.
 
 No compara la lectura de los Excel de CONOSCE (`conosce.rs` frente a `medir.py cargar`): las dos bases parten del
 mismo Parquet. Para eso haría falta que el binario bajara los meses, y aquí no se repiten esas descargas.
@@ -57,7 +57,11 @@ def analizar(binario, home):
     return {f["regla"]: f["alertas"] for f in json.loads(r.stdout)["rows"]}, round(time.time() - t)
 
 
-COLUMNAS = "id, detalle, round(valor, 6), round(monto, 2), fecha"
+# El id, el detalle y la fecha deben ser idénticos. Valor y monto son sumas en coma flotante: su último bit depende del
+# orden en que DuckDB sume, así que se comparan con una tolerancia (una millonésima de sol), no redondeados, porque
+# un redondeo a céntimos justo en medio céntimo cambia con ese último bit.
+COLUMNAS = "id, detalle, fecha"
+TOLERANCIA = 1e-6
 
 
 def comparar(base, reglas):
@@ -69,7 +73,10 @@ def comparar(base, reglas):
         binario = f"(SELECT {COLUMNAS} FROM bin.alerta WHERE regla = '{ident}')"
         propio = f"(SELECT {COLUMNAS} FROM {tabla})"
         uno = lambda q: c.execute(q).fetchone()[0]
-        informe[ident] = {
+        montos = c.execute(f"""SELECT count(*) FILTER (WHERE abs(b.valor - m.valor) > {TOLERANCIA} OR abs(b.monto - m.monto) > {TOLERANCIA}),
+                                      coalesce(max(greatest(abs(b.valor - m.valor), abs(b.monto - m.monto))), 0)
+                               FROM bin.alerta b JOIN {tabla} m USING (id) WHERE b.regla = '{ident}'""").fetchone()
+        r = informe[ident] = {
             "version": ficha["version"],
             "binario": uno(f"SELECT count(*) FROM {binario}"),
             "medir": uno(f"SELECT count(*) FROM {propio}"),
@@ -77,10 +84,11 @@ def comparar(base, reglas):
             "version_binario": c.execute(f"SELECT list(DISTINCT version) FROM bin.alerta WHERE regla = '{ident}'").fetchone()[0],
             "solo_binario": uno(f"SELECT count(*) FROM ({binario} EXCEPT ALL {propio})"),
             "solo_medir": uno(f"SELECT count(*) FROM ({propio} EXCEPT ALL {binario})"),
+            "montos_distintos": montos[0],
+            "diferencia_maxima_en_montos": montos[1],
             "huella_ids": hashlib.sha256("\n".join(r[0] for r in c.execute(f"SELECT id FROM {binario} ORDER BY id").fetchall()).encode()).hexdigest(),
         }
-        informe[ident]["iguales"] = informe[ident]["solo_binario"] == 0 == informe[ident]["solo_medir"] and \
-            informe[ident]["binario"] == informe[ident]["medir"]
+        r["iguales"] = r["solo_binario"] == 0 == r["solo_medir"] and r["montos_distintos"] == 0 and r["binario"] == r["medir"]
     c.close()
     return informe
 

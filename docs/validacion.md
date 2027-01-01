@@ -70,6 +70,14 @@ Semilla `spec0011-v5-1`: 50 alertas de 4 a 6 proveedores de la v5, sin las 50 ce
 ## Muestra sellada, 2027-01-01: `fraccionamiento-repartido` v5, de 2 o 3 proveedores
 Semilla `spec0012-v5-2a3-1`: 50 alertas de 2 o 3 proveedores de la v5, sin las 225 celdas ya vistas de ese tramo ([sello](muestras/fraccionamiento-repartido-spec0012-v5-2a3-1.sello.json), [resultado](muestras/fraccionamiento-repartido-spec0012-v5-2a3-1.resultado.json)). Pregunta en pie en **42 de 50 (IC95 71–93 %)**: 33 de 40 en bienes y 9 de 10 en servicios. Se confirma la regla fijada ([SPEC-0012](specs/SPEC-0012-v5-dos-tres.md)).
 
+## Conteo con el binario real, 2027-01-01
+El binario de Linux del CI (ejecución `53125405106`, commit `e31fa9f`, SHA-256 `7d2e6afc…`) ejecutó `corrup analizar` sobre las mismas 10 893 300 órdenes de CONOSCE (2024-01 a 2026-11) con las que `medir.py` contó todo lo de esta página. Tardó 208 s con `CORRUP_MEMORIA=350MB` y un hilo. `scripts/comparar_binario.py` comparó las alertas una por una:
+- `fraccionamiento` v2: **23 104 en los dos**, con los mismos `id`, detalles y fechas.
+- `fraccionamiento-repartido` v5: **12 836 en los dos**, con los mismos `id`, detalles y fechas.
+- Valor y monto coinciden hasta 1,4 × 10⁻⁸ soles. En 6 alertas de `fraccionamiento`, la suma en coma flotante cae justo en medio céntimo, y su redondeo a céntimos difiere entre los dos. El detalle no cambia, porque suma en decimal (DT-011).
+
+Las siete reglas que leen el OECE dijeron «no disponible», como deben. La comparación no cubre la lectura de los Excel de CONOSCE (`conosce.rs` frente a `medir.py cargar`): las dos bases parten del mismo Parquet.
+
 ## Lista para una persona: repetición de 20 casos por regla
 Semilla `spec0007-repeticion-1`: 20 casos ya revisados por el agente de `fraccionamiento` v2 y 20 de `fraccionamiento-repartido` v1, en una hoja que no muestra lo que decidió ([sello](muestras/repeticion-spec0007-repeticion-1.sello.json), instrucciones en [SPEC-0007](specs/SPEC-0007-repeticion-humana.md)). Una segunda hoja (`spec0007-repeticion-c-1`, [sello](muestras/repeticion-spec0007-repeticion-c-1.sello.json)) trae 20 casos de SPEC-0011, la medida que pasó por un caso. La medida del agente se da por repetida si la persona coincide en 17 de 20. Hasta entonces, todas las cifras de esta página son de agente.
 

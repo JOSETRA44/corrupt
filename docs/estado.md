@@ -14,7 +14,7 @@ Actualizado el 2027-01-01. Si cambias algo de aquí, cambia también la fecha.
 | 6. Solicitudes de información | a medias | Redacta el borrador; no envía ni sigue el plazo |
 | 7. Ampliación | sin empezar | Congreso, obras, declaraciones juradas, aportes de campaña |
 
-Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 procesos, 10,9 millones de órdenes, 9 802 sanciones y 1,5 millones de vínculos societarios, en 1,5 GB. `corrup analizar` tarda unos 14 s.
+Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 procesos, 10,9 millones de órdenes, 9 802 sanciones y 1,5 millones de vínculos societarios, en 1,5 GB. `corrup analizar` tarda unos 14 s. Las cifras de `fraccionamiento` y `fraccionamiento-repartido` se contaron con `medir.py` y el 2027-01-01 las repitió el binario real de Linux, alerta por alerta ([validación](validacion.md#conteo-con-el-binario-real-2027-01-01)).
 
 | Regla | Alertas | Confianza |
 |---|---|---|

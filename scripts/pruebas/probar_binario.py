@@ -73,7 +73,7 @@ comprobar(len(analizadas) == 9 and all(str(v).startswith("no disponible") for k,
 informe = comparar_binario.comparar(base, comparar_binario.POR_DEFECTO)
 for regla, r in informe.items():
     comprobar(r["iguales"] and r["binario"] == analizadas[regla] and r["version_binario"] == [r["version"]],
-              f"{regla}: mismas alertas, id, detalle, valor, monto y fecha en el binario y en medir.py ({r['binario']})")
+              f"{regla}: mismas alertas, id, detalle y fecha, y montos a una millonésima, en el binario y en medir.py ({r['binario']})")
 
 mal = subprocess.run([str(BINARIO), "estado", "-f", "json"], capture_output=True, text=True,
                      env={**os.environ, "CORRUP_HOME": str(home), "CORRUP_MEMORIA": "1GB'; DROP TABLE orden; --"})

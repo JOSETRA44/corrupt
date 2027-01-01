@@ -188,7 +188,8 @@ fn fraccionamiento_repartido() {
     assert_eq!(evaluar("fraccionamiento-repartido", &d), son(&["PE-RUC-20A+PE-RUC-20B"]));
 }
 
-/// SPEC-0008: servicios sobre bienes o locales de la entidad, sí; mantenimientos y servicios de personas naturales, no.
+/// SPEC-0008 y SPEC-0009: servicios sobre bienes o locales de la entidad y mantenimiento de vehículos, sí;
+/// otros mantenimientos y servicios de personas naturales, no.
 #[test]
 fn fraccionamiento_repartido_en_servicios() {
     let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
@@ -202,14 +203,19 @@ fn fraccionamiento_repartido_en_servicios() {
         varias("20C", 2, "SERVICIO DE MANTENIMIENTO CORRECTIVO DE ASCENSORES"), varias("20D", 1, "MANTENIMIENTO CORRECTIVO DE TABLEROS"),
         // Servicios de personas naturales (RUC 10): suelen ser locación.
         varias("10E", 2, "SERVICIO DE TRANSPORTE DE PERSONAL"), varias("10F", 1, "SERVICIO DE TRANSPORTE DE PERSONAL"),
+        // SPEC-0009: el mantenimiento de vehículos sí; la orden de impresora del mismo tema no entra en la suma.
+        varias("20G", 2, "MANTENIMIENTO PREVENTIVO DE CAMIONETA PLACA EGA-101"), varias("20H", 1, "MANTENIMIENTO PREVENTIVO DE VOLQUETE"),
+        varias("20I", 2, "MANTENIMIENTO PREVENTIVO DE IMPRESORA"),
     ].concat();
-    assert_eq!(evaluar("fraccionamiento-repartido", &d), son(&["PE-RUC-20A+PE-RUC-20B"]));
+    assert_eq!(evaluar("fraccionamiento-repartido", &d), son(&["PE-RUC-20A+PE-RUC-20B", "PE-RUC-20G+PE-RUC-20H"]));
     let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "fraccionamiento-repartido").unwrap();
     let mut a = AlmacenDuck::en_memoria().unwrap();
     a.ejecutar(&d).unwrap();
     a.evaluar(&r).unwrap();
-    let f = a.filas("SELECT detalle FROM alerta", &[]).unwrap();
-    assert!(f[0]["detalle"].as_str().unwrap().contains("«alquiler camioneta» (servicios)"), "el detalle dice que son servicios: {f:?}");
+    let f = a.filas("SELECT detalle FROM alerta ORDER BY detalle", &[]).unwrap();
+    assert!(f.iter().any(|x| x["detalle"].as_str().unwrap().contains("«alquiler camioneta» (servicios)")), "el detalle dice que son servicios: {f:?}");
+    assert!(f.iter().any(|x| x["detalle"].as_str().unwrap().starts_with("3 órdenes de 2 proveedores sobre «mantenimiento preventivo» (servicios)")),
+            "el mantenimiento cuenta solo las órdenes de vehículos: {f:?}");
 }
 
 #[test]

@@ -1,5 +1,5 @@
 id = "fraccionamiento-repartido"
-version = 2
+version = 3
 titulo = "Una misma compra repartida entre dos o tres proveedores"
 pregunta = "¿Se repartió una compra entre varios proveedores para que ninguna orden superara el tope del contrato menor?"
 madurez = "experimental"
@@ -7,7 +7,7 @@ requiere = ["ordenes"]
 peso = 3
 norma = "Ley 32069, artículos 34 (contratos menores hasta 8 UIT) y 50 (prohibición de fraccionar)"
 norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículos 5.1.a (contrataciones de hasta 8 UIT) y 20 (prohibición de fraccionar)"
-referencia = "SPEC-0006 y SPEC-0008; UIT 2026 de S/ 5 500 (DS 301-2025-EF); UIT 2027 de S/ 5 700 (DS 325-2026-EF, El Peruano, 30-12-2026)"
+referencia = "SPEC-0006, SPEC-0008 y SPEC-0009; UIT 2026 de S/ 5 500 (DS 301-2025-EF); UIT 2027 de S/ 5 700 (DS 325-2026-EF, El Peruano, 30-12-2026)"
 explicaciones_inocentes = [
   "Necesidades distintas del mismo tipo de bien, surgidas en el mes y atendidas por quien tenía stock.",
   "Una necesidad imprevisible adicional o falta de recursos para la compra completa (artículo 50.2).",
@@ -19,13 +19,14 @@ como_verificar = [
   "Revisar si el Plan Anual de Contrataciones ya preveía la necesidad total.",
 ]
 limites = [
-  "Bienes, y solo los servicios sobre bienes o locales de la entidad (alquiler, transporte, limpieza, seguros, refrigerios, difusión). En los demás servicios el mismo tema junta a menudo obras o mantenimientos de sitios o clases distintos (SPEC-0006 y SPEC-0008).",
+  "Bienes, y solo los servicios sobre bienes o locales de la entidad (alquiler, transporte, limpieza, seguros, refrigerios, difusión) y el mantenimiento de vehículos y maquinaria, contando solo las órdenes cuya descripción nombra uno (SPEC-0009). En los demás servicios el mismo tema junta a menudo obras o mantenimientos de sitios o clases distintos (SPEC-0006 y SPEC-0008).",
   "No cuenta servicios de personas naturales, que suelen ser pagos mensuales de locación.",
+  "Reconoce vehículos y máquinas por palabras de la descripción: a veces se equivoca («campana extractora», «barrera vehicular», «cisterna» de agua, maquinaria de talleres educativos).",
   "Solo 2 o 3 proveedores: con más, la medida de diseño no alcanzaba.",
   "Agrupa por el mismo tema que `fraccionamiento` y deja fuera los temas sin objeto claro («insumos», «dispositivos», «delegado local»).",
   "No ve lo que ya ve `fraccionamiento`: si un proveedor, solo, supera el tope, la alerta es de aquella regla.",
   "Las entidades no siempre registran todas sus órdenes.",
-  "Precisión medida (2027-01-01), revisando solo las descripciones públicas, en celdas nunca usadas para diseñarla. En bienes, hay una pregunta en pie en 42 de 50 alertas al azar (IC95 71–93 %, SPEC-0006); en servicios, en 47 de 50 (IC95 84–99 %, SPEC-0008). No mide si hubo fraccionamiento.",
+  "Precisión medida (2027-01-01), revisando solo las descripciones públicas, en celdas nunca usadas para diseñarla. En bienes, hay una pregunta en pie en 42 de 50 alertas al azar (IC95 71–93 %, SPEC-0006); en servicios, en 47 de 50 (IC95 84–99 %, SPEC-0008); en mantenimiento de vehículos y maquinaria, en 44 de 50 (IC95 76–96 %, SPEC-0009). No mide si hubo fraccionamiento.",
 ]
 [parametros]
 tramite = "\\b(OFICIO|MEMORANDUM|MEMORANDO|MEMO|INFORME|NOTA|PEDIDO|ANEXO|PROVEIDO|CARTA|SOLICITUD|EXPEDIENTE|EXP|RJ|RD|RM|RS|RG|RESOLUCION( [A-Z]+)?|TRANSF?|P/C|SIAF)\\s*(N[°ºª.]?|NRO\\.?)?\\s*[^ ]*[0-9][^ ]*"
@@ -44,3 +45,4 @@ emergencia = "EMERGENCIA"
 sin_objeto = "^(INSUMOS?|DISPOSITIVOS?|DISPOSITOVS|DELEGADOS?|LOCAL|ESTRATEGICOS?|MEDICAMENTOS?|PRODUCTOS?|FARMACEUTICOS?|EQUIPOS?|APOYO|GENERAL|RUBRO|EDIFICIOS|ESTRUCTURAS|TRANSFERENCIA|EXPEDIENTE|VIRTUD|ESPECIFICACIONES|INSTITUCIONAL|LABORATORIO|FARMACIA|MANTENIMIENTO|USUARIO|HNERMUSUARIO|ARTICULOS|DIVERSAS|DIVERSOS)$"
 max_proveedores = 3
 servicios_sobre_bienes = "^(ALQUILER|TRANSPORTE|TRASLADO|FLETE|FLETES|LIMPIEZA|SEGURO|SEGUROS|ALMUERZO|ALMUERZOS|REFRIGERIO|REFRIGERIOS|ALIMENTACION|COFFEE|COFFE|TRANSMISION|DIFUSION|PUBLICIDAD)$"
+vehiculos = "PLACA|VEHICUL|CAMIONETA|CAMION|VOLQUETE|MAQUINARIA|MOTONIVELADORA|CARGADOR|EXCAVADORA|COMPACTADOR|TRACTOR|RODILLO|MOTOCICLETA|\\bMOTOS?\\b|OMNIBUS|\\bBUS\\b|AUTOMOVIL|MINIVAN|CISTERNA|AMBULANCIA|FURGON"

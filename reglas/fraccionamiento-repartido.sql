@@ -1,7 +1,8 @@
 -- SPEC-0006 y SPEC-0008: la misma necesidad repartida entre 2 o 3 proveedores en el mes, de modo que ninguno
 -- supera el tope solo. Mismo tema, tope y descartes que `fraccionamiento` v2. Bienes, y servicios sobre bienes o locales
 -- de la entidad (alquiler, transporte, limpieza, seguros, refrigerios, difusión): en los demás servicios el mismo tema
--- junta trabajos de sitios o clases distintos.
+-- junta trabajos de sitios o clases distintos. Desde la v3 (SPEC-0009), también el mantenimiento de vehículos y maquinaria,
+-- orden por orden: solo cuentan las órdenes de mantenimiento cuya descripción nombra un vehículo o una máquina.
 -- Primero se descartan, con una suma barata, las entidades y meses que no pueden superar el límite.
 WITH base AS NOT MATERIALIZED (
   SELECT entidad_ruc, entidad, proveedor_ruc, proveedor, objeto, numero, descripcion, monto, emision,
@@ -22,10 +23,10 @@ WITH base AS NOT MATERIALIZED (
 ), o AS MATERIALIZED (
   -- El tema se calcula en la misma pasada y se guarda en vez de la descripción: guardar 1,9 millones de descripciones
   -- para deduplicarlas agotaba la memoria. La misma orden repetida (con otro estado) cuenta una vez, como en la v2.
-  SELECT DISTINCT entidad_ruc, entidad, proveedor_ruc, proveedor, objeto, numero, monto, emision, periodo, tope, tema
+  SELECT DISTINCT entidad_ruc, entidad, proveedor_ruc, proveedor, objeto, numero, monto, emision, periodo, tope, tema, vehiculo
   FROM (
     -- El tema, con la misma expresión que `fraccionamiento` v2.
-    SELECT b.*, array_to_string(list_slice(list_filter(
+    SELECT b.*, regexp_matches(upper(strip_accents(b.descripcion)), {{vehiculos}}) AS vehiculo, array_to_string(list_slice(list_filter(
       regexp_extract_all(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(upper(strip_accents(descripcion)),
         {{tramite}}, ' ', 'g'), '[*|;_.:,]+', ' ', 'g'), '[^ ]*[0-9][^ ]*', ' ', 'g'), {{antesala}}, '\2', 'g'), {{destino}}, ''),
         '[A-ZÑ]{4,}'),
@@ -37,14 +38,18 @@ WITH base AS NOT MATERIALIZED (
       AND NOT regexp_matches(upper(strip_accents(b.descripcion)), {{ya_servido}})
       AND NOT regexp_matches(upper(strip_accents(b.descripcion)), {{emergencia}})
   )
+), sumadas AS (
+  -- Las órdenes que la regla suma. El detalle lista estas mismas, no las demás del tema.
+  SELECT * FROM o
+  -- Un tema hecho solo de palabras de familia o de trámite («insumos», «dispositivos», «delegado local») no dice qué se compró.
+  WHERE tema <> '' AND len(list_filter(string_split(tema, ' '), lambda t: NOT regexp_matches(t, {{sin_objeto}}))) > 0
+    AND (objeto = 'BIENES' OR regexp_matches(split_part(tema, ' ', 1), {{servicios_sobre_bienes}})
+         OR (split_part(tema, ' ', 1) = 'MANTENIMIENTO' AND vehiculo))
 ), por_proveedor AS MATERIALIZED (
   -- Primero solo conteos y sumas: las listas, en millones de grupos, agotan la memoria. Se arman al final, para lo que queda.
   SELECT entidad_ruc, objeto, tema, periodo, proveedor_ruc, min(entidad) AS entidad, min(proveedor) AS proveedor,
          any_value(tope) AS tope, count(*) AS n, sum(monto) AS s, sum(monto::DECIMAL(38, 6)) AS s_exacta, max(emision) AS fecha
-  FROM o
-  -- Un tema hecho solo de palabras de familia o de trámite («insumos», «dispositivos», «delegado local») no dice qué se compró.
-  WHERE tema <> '' AND len(list_filter(string_split(tema, ' '), lambda t: NOT regexp_matches(t, {{sin_objeto}}))) > 0
-    AND (objeto = 'BIENES' OR regexp_matches(split_part(tema, ' ', 1), {{servicios_sobre_bienes}}))
+  FROM sumadas
   GROUP BY entidad_ruc, objeto, tema, periodo, proveedor_ruc
 ), celda AS MATERIALIZED (
   SELECT entidad_ruc, objeto, tema, periodo, min(entidad) AS entidad, any_value(tope) AS tope, count(*) AS proveedores,
@@ -59,7 +64,7 @@ WITH base AS NOT MATERIALIZED (
   FROM por_proveedor SEMI JOIN celda USING (entidad_ruc, objeto, tema, periodo) GROUP BY ALL
 ), numeros AS (
   SELECT entidad_ruc, objeto, tema, periodo, list(numero ORDER BY monto DESC, numero) AS numeros
-  FROM o SEMI JOIN celda USING (entidad_ruc, objeto, tema, periodo) GROUP BY ALL
+  FROM sumadas SEMI JOIN celda USING (entidad_ruc, objeto, tema, periodo) GROUP BY ALL
 )
 SELECT NULL::VARCHAR AS ocid, 'PE-RUC-' || entidad_ruc AS entidad_id, entidad,
        array_to_string(ids, '+') AS sujeto_id, array_to_string(nombres, ' y ') AS sujeto,

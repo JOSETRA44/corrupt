@@ -71,12 +71,15 @@ c.execute(f"COPY orden TO '{DATOS / 'ordenes' / '2024-03.parquet'}'")
 c.close()
 
 r = repartida.alertas()
-comprobar(r["alertas"] == 1 and r["ids_distintos"] == 1, "una sola alerta: el cemento repartido entre dos proveedores")
+comprobar(r["alertas"] == 2 and r["ids_distintos"] == 2, "dos alertas: el cemento y el mantenimiento de vehículos, repartidos entre dos proveedores")
 db = duckdb.connect(str(DATOS / "medir.duckdb"), read_only=True)
-sujeto, detalle = db.execute("SELECT sujeto_id, detalle FROM alerta_fraccionamiento_repartido_v2").fetchone()
+sujeto, detalle = db.execute("SELECT sujeto_id, detalle FROM alerta_fraccionamiento_repartido_v3 WHERE detalle LIKE '%cemento%'").fetchone()
+mant, = db.execute("SELECT detalle FROM alerta_fraccionamiento_repartido_v3 WHERE detalle LIKE '%mantenimiento%'").fetchone()
 db.close()
 comprobar(sujeto == "PE-RUC-20000000001+PE-RUC-20000000002", "el sujeto son los dos proveedores, ordenados")
 comprobar(detalle.startswith("3 órdenes de 2 proveedores sobre «cemento portland» en 03/2024 suman S/ 45000.00"), "el detalle da las cifras exactas")
+comprobar(mant.startswith("3 órdenes de 2 proveedores sobre «mantenimiento correctivo» (servicios) en 03/2024 suman S/ 45000.00") and len(mant.split("Órdenes: ")[1].split(", ")) == 3,
+          "el mantenimiento suma y lista solo las tres órdenes de vehículos")
 
 repartida.sellar("prueba-1", 5, 5)
 carpeta = DATOS / "muestras" / "fraccionamiento-repartido-prueba-1"
@@ -84,14 +87,14 @@ hoja = (carpeta / "hoja.md").read_text(encoding="utf-8")
 comprobar("PROVEEDOR 2" not in hoja and "Proveedor A" in hoja, "la hoja no muestra nombres de proveedores")
 comprobar("candidata" not in hoja and "control" not in hoja, "la hoja no dice de qué rama es cada celda")
 llave = json.loads((carpeta / "llave.json").read_text(encoding="utf-8"))["casos"]
-comprobar(sorted(d["rama"] for d in llave.values()) == ["candidata", "control"], "el control es lo que quitan los filtros nuevos (insumos)")
+comprobar([d["rama"] for d in llave.values()].count("control") == 1 and {d["rama"] for d in llave.values()} == {"candidata", "control"}, "el control es lo que quitan los filtros nuevos (insumos)")
 with open(carpeta / "revision.csv", "w", encoding="utf-8", newline="") as f:
     w = csv.writer(f)
     w.writerow(["caso", "caja", "nota"])
     w.writerows([k, 4 if d["rama"] == "candidata" else 2, "prueba"] for k, d in llave.items())
 repartida.abrir(carpeta)
 res = json.loads((carpeta / "resultado.json").read_text(encoding="utf-8"))
-comprobar(res["veredicto"] == "no nace: no aporta volumen", "con 1 alerta, la regla no nace por volumen")
+comprobar(res["veredicto"] == "no nace: no aporta volumen", "con 2 alertas, la regla no nace por volumen")
 
 v3 = next(d for d in (AQUI.parent.parent / "docs" / "candidatas" / "fraccionamiento-repartido-v3", repartida.CANDIDATA)
           if (d / "fraccionamiento-repartido.sql").exists() and "AS vehiculo" in (d / "fraccionamiento-repartido.sql").read_text(encoding="utf-8"))

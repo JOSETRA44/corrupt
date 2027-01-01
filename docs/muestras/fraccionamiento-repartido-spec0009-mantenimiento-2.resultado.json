@@ -1,0 +1,467 @@
+{
+ "sello": {
+  "spec": "SPEC-0006 y siguientes",
+  "regla": "fraccionamiento-repartido",
+  "version": 3,
+  "semilla": "spec0009-mantenimiento-2",
+  "n": 50,
+  "n_control": 0,
+  "solo_objeto": "SERVICIOS",
+  "solo_tema": "MANTENIMIENTO",
+  "excluidas": 50,
+  "casos": 50,
+  "mitad": "ajuste: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "alertas_totales": 389,
+  "poblacion_mitad_de_ajuste": {
+   "candidata": 152,
+   "control": 472
+  },
+  "regla_sha256": "b1edb461dce7f03e2a3fd1ed167d507335cb90f123bc0c251ca91fc11c3d104a",
+  "repartida_py_sha256": "3022e69984a177499631ff225229e8635bdfe691d36a6ab87d2801e7fa492e63",
+  "sha256_hoja": "d5b7fab04ee5da836622f8f851d653e939e0c4f99b402f2bded7c5c35a34a728",
+  "sha256_llave": "702bb05af8760aa30ad4a3b9f0fe33170d80206cf960377d673b5b7bc0291dd7",
+  "sellado": "2027-01-01T07:08:23+00:00"
+ },
+ "ramas": {
+  "candidata": {
+   "n": 50,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 6,
+    "explicación inocente": 0,
+    "pregunta en pie": 44
+   },
+   "pregunta_en_pie": [
+    44,
+    50,
+    0.757,
+    0.955
+   ]
+  },
+  "control": {
+   "n": 0,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 0,
+    "explicación inocente": 0,
+    "pregunta en pie": 0
+   },
+   "pregunta_en_pie": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "casos": [
+  {
+   "caso": "R001",
+   "clave": "5e67379245",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R002",
+   "clave": "9ad167ddaa",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R003",
+   "clave": "848dc6088f",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R004",
+   "clave": "fc69ebe2b1",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R005",
+   "clave": "0127d59790",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R006",
+   "clave": "37fd97ab0d",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R007",
+   "clave": "7723ec07cd",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R008",
+   "clave": "84bb8df1e9",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R009",
+   "clave": "8ae64f11e7",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R010",
+   "clave": "f5ea6bca82",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R011",
+   "clave": "3ef9818825",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R012",
+   "clave": "10f17b3626",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R013",
+   "clave": "ad06ba4c70",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R014",
+   "clave": "a8142bdefa",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R015",
+   "clave": "3ee311c03c",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R016",
+   "clave": "907e748411",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "obras viales en sitios distintos; «vehicular» viene de «transitabilidad vehicular» (3)"
+  },
+  {
+   "caso": "R017",
+   "clave": "07501d67cd",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R018",
+   "clave": "828426204e",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R019",
+   "clave": "071c60d085",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R020",
+   "clave": "8c92f61ef0",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "la mayor orden es de molinetes y barrera vehicular; sin ella no llega al tope (8)"
+  },
+  {
+   "caso": "R021",
+   "clave": "4e53ddd3c3",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "la mayor orden es de electrobombas de una cisterna de agua; sin ella no llega al tope (8)"
+  },
+  {
+   "caso": "R022",
+   "clave": "f6abaf24f9",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R023",
+   "clave": "a1f9990b59",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R024",
+   "clave": "9123fe9b7b",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R025",
+   "clave": "4dd5c9d1eb",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R026",
+   "clave": "bcc53e9353",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "maquinaria de uso educativo de talleres distintos, no vehículos (5)"
+  },
+  {
+   "caso": "R027",
+   "clave": "3c76899b9b",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R028",
+   "clave": "c3f6c14ec4",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R029",
+   "clave": "d804844695",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R030",
+   "clave": "866fe5b345",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R031",
+   "clave": "5d393ad256",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R032",
+   "clave": "613f85a007",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R033",
+   "clave": "b2cec796d2",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R034",
+   "clave": "c8a1d0e834",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R035",
+   "clave": "c7d8be57e8",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R036",
+   "clave": "ac43dd2ef9",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R037",
+   "clave": "a49360c104",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R038",
+   "clave": "97b80fd5f1",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R039",
+   "clave": "43cf7c9c10",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R040",
+   "clave": "6f4ed9131e",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R041",
+   "clave": "73651878c0",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R042",
+   "clave": "43bf11cd8b",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R043",
+   "clave": "5097f9387c",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R044",
+   "clave": "8081cce46b",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R045",
+   "clave": "4bcb1c5ee6",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "maquinaria de uso educativo (torno); sin ella no llega al tope (8)"
+  },
+  {
+   "caso": "R046",
+   "clave": "6c20a9f077",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R047",
+   "clave": "367c2f47d3",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "la mayor orden es de una campana extractora (la palabra contiene «tractor»); sin ella no llega al tope (8)"
+  },
+  {
+   "caso": "R048",
+   "clave": "9fe37633a2",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R049",
+   "clave": "f40f1708fe",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  },
+  {
+   "caso": "R050",
+   "clave": "e7b29299d9",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos o maquinaria de la entidad; mismo tipo (2)"
+  }
+ ],
+ "veredicto": "nace como experimental",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": true,
+  "ic95_bajo": 0.757,
+  "fisher_candidata_sobre_control": null
+ }
+}

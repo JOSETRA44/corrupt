@@ -21,7 +21,7 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 | `postor-unico` | 1 622 | Lo que señala es cierto (8 de 8), pero se le escapa la mayoría: OBS-0001 |
 | `socios-comunes` | 5 506 | **Dudosa**: no prueba que ambas ofertaran (OBS-0001) |
 | `monto-crece` | 2 220 | La v1 acertó 6 de 8 por completo. La v2 sigue sin medir: necesita el OECE y los documentos del SEACE. Su muestra está fijada y lista ([fase 4](specs/SPEC-0002-validar-reglas.md#fase-4)) |
-| `fraccionamiento-repartido` | 7 651 (v2) | Nueva: la misma compra repartida entre 2 o 3 proveedores, que `fraccionamiento` no ve. Bienes: pregunta en pie en 42 de 50 (IC95 71–93 %, SPEC-0006). Servicios sobre bienes o locales de la entidad: 47 de 50 (IC95 84–99 %, SPEC-0008) |
+| `fraccionamiento-repartido` | 8 040 (v3) | Nueva: la misma compra repartida entre 2 o 3 proveedores, que `fraccionamiento` no ve. Bienes: pregunta en pie en 42 de 50 (IC95 71–93 %, SPEC-0006). Servicios sobre bienes o locales de la entidad: 47 de 50 (IC95 84–99 %, SPEC-0008). Mantenimiento de vehículos y maquinaria: 44 de 50 (IC95 76–96 %, SPEC-0009) |
 | `fraccionamiento` | 23 104 (v2) | Precisa pero poco sensible: la afirmación se sostiene en 38 de 40 al azar (IC95 83–99 %), pero solo ve ~53 % (IC95 43–65 %) de las celdas con pregunta ([fase 2](specs/SPEC-0002-validar-reglas.md#fase-2)) |
 | `plazo-corto` | 3 753 | Sin validar; marca por diseño a los más rápidos de cada grupo |
 | `proveedor-nuevo` | 2 115 (v1) | Sin validar (v2 desde DT-015: el texto aclara que la lista de socios es la vigente). Usa un sustituto de la fecha de creación |
@@ -59,6 +59,7 @@ SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-1
 6. [SPEC-0006](specs/SPEC-0006-compra-repartida.md): la pregunta de la línea base de SPEC-0005, como regla aparte, solo para bienes. Nació `fraccionamiento-repartido` (experimental): 6 485 alertas, pregunta en pie en 42 de 50 (IC95 71–93 %). Siguiente: que una persona repita 20 casos y, quizá, afinar `sin_objeto`, siempre con una medida nueva.
 7. [SPEC-0007](specs/SPEC-0007-repeticion-humana.md): la repetición humana, lista para ejecutar en unos 40 minutos. Hay 40 casos ya revisados por el agente, en una hoja sellada que no muestra su decisión, y `repetir.py abrir` calcula el acuerdo. Solo falta que una persona la revise: ninguna regla puede pasar a `validada` sin eso.
 8. [SPEC-0008](specs/SPEC-0008-repartida-servicios.md): `fraccionamiento-repartido` v2 añade servicios sobre bienes o locales de la entidad: alquiler, transporte, limpieza, seguros, refrigerios y difusión. Suma 1 166 alertas; la pregunta se sostiene en 47 de 50 (IC95 84–99 %). El mantenimiento sigue fuera: el tema no distingue un vehículo de un edificio.
+9. [SPEC-0009](specs/SPEC-0009-repartida-mantenimiento.md): la v3 añade el mantenimiento de vehículos y maquinaria, contando solo las órdenes que nombran uno. Suma 389 alertas; la pregunta se sostiene en 44 de 50 (IC95 76–96 %). Siguiente: afinar la lista de palabras, que confunde «extractora», «barrera vehicular» o «cisterna» de agua, con una medida nueva.
 
 ## Rumbo abierto
 Ideas sin spec. No son compromisos ni un límite; cuando una se retome, se escribe su spec.

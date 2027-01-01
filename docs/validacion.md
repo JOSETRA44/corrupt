@@ -58,6 +58,9 @@ Semilla `spec0006-repartida-1`: 50 alertas al azar de la mitad de ajuste de `cor
 ## Muestra sellada, 2027-01-01: `fraccionamiento-repartido` v2, servicios
 Semilla `spec0008-servicios-1`: 50 alertas de servicios al azar de la mitad de ajuste de `corrup-vinculos` ([sello](muestras/fraccionamiento-repartido-spec0008-servicios-1.sello.json), [resultado](muestras/fraccionamiento-repartido-spec0008-servicios-1.resultado.json)). Pregunta en pie en **47 de 50 (IC95 84–99 %)**. La v2 reemplaza a la v1; la medida de bienes de SPEC-0006 sigue valiendo porque los bienes no cambiaron ([SPEC-0008](specs/SPEC-0008-repartida-servicios.md)).
 
+## Muestra sellada, 2027-01-01: `fraccionamiento-repartido` v3, mantenimiento
+Semilla `spec0009-mantenimiento-2`: 50 alertas de mantenimiento de vehículos y maquinaria, al azar de la mitad de ajuste ([sello](muestras/fraccionamiento-repartido-spec0009-mantenimiento-2.sello.json), [resultado](muestras/fraccionamiento-repartido-spec0009-mantenimiento-2.resultado.json)). Pregunta en pie en **44 de 50 (IC95 76–96 %)**. La muestra 1 se anuló antes de revisar por un fallo del instrumento ([SPEC-0009](specs/SPEC-0009-repartida-mantenimiento.md)).
+
 ## Lista para una persona: repetición de 20 casos por regla
 Semilla `spec0007-repeticion-1`: 20 casos ya revisados por el agente de `fraccionamiento` v2 y 20 de `fraccionamiento-repartido` v1, en una hoja que no muestra lo que decidió ([sello](muestras/repeticion-spec0007-repeticion-1.sello.json), instrucciones en [SPEC-0007](specs/SPEC-0007-repeticion-humana.md)). La medida del agente se da por repetida si la persona coincide en 17 de 20. Hasta entonces, todas las cifras de esta página son de agente.
 

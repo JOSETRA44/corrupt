@@ -67,6 +67,7 @@
 - OCR local para páginas escaneadas (Windows, hasta 300 por documento), marcadas con `ocr`. Lo ya descargado se relee sin bajarlo.
 - Pruebas en GitHub Actions.
 ### Cambiado
+- `fraccionamiento-repartido` v3 (SPEC-0009) añade el mantenimiento de vehículos y maquinaria, contando solo las órdenes cuya descripción nombra uno. Las 7 651 alertas de la v2 no cambian. Suma 389, y la pregunta se sostiene en 44 de 50 (IC95 76–96 %). La suma y la lista de órdenes del detalle salen de las mismas órdenes. `repartida.py` mostraba en la hoja órdenes que la regla no sumaba cuando el filtro es por orden; se corrigió con su prueba antes de medir, y la muestra afectada se anuló sin revisar.
 - `fraccionamiento-repartido` v2 (SPEC-0008) añade servicios sobre bienes o locales de la entidad: alquiler, transporte, limpieza, seguros, refrigerios y difusión. Como en `fraccionamiento`, deja fuera los servicios de personas naturales. Los bienes no cambian: son las mismas 6 485 alertas, con los mismos `id`. Suma 1 166 alertas de servicios, y la pregunta se sostiene en 47 de 50 (IC95 84–99 %) en una muestra sellada de celdas nunca usadas para diseñarla. El detalle de esas alertas dice «(servicios)».
 - `fraccionamiento` cabe en memoria con tres años de órdenes, y las consultas no usan más de 1 GB de disco temporal.
 - `monto-crece` (v2) ya no avisa de contratos que llegan justo al tope legal del 25 %.

@@ -30,6 +30,7 @@ cargo build --release                                           # ~2,5 min y ~1,
 cargo test --release --workspace                                # sin red
 cargo clippy --release --workspace --all-targets -- -D warnings
 target\release\corrup estado -f json                            # qué datos hay
+target\release\corrup                                           # consola para investigar (SPEC-0019)
 python -I -X utf8 scripts/probar_mcp.py                         # MCP de punta a punta, sin red
 python -I -X utf8 scripts/validar.py                            # muestras para medir reglas
 python -I -X utf8 scripts/casos.py                              # ¿ven las reglas los casos ya documentados?

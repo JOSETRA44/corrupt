@@ -2,6 +2,8 @@
 
 ## [Sin publicar]
 ### Corregido
+- SPEC-0019: filtrar alertas por departamento escondía todas las de órdenes, porque usaba el departamento del proceso y una orden no tiene proceso. En la base local eran 25 369 de 40 622 (62 %). Ahora se usa el de la entidad, y Callao es uno solo. La suma por departamentos es igual al total: 38 400 casos.
+- Una base creada por una versión anterior del programa fallaba en `corrup estado` si le faltaba una tabla nueva (`aviso_fuente`). Al abrirla para leer se añaden, vacías, las que falten.
 - DT-006 (en parte): `corrup documento` lee los `.doc` de Word 97-2003, sueltos o dentro de un ZIP, sin código nativo. Usa `cfb`, que abre el contenedor OLE, y un lector propio de la cabecera (FIB) y de la tabla de piezas.
   - **Qué lee:** el texto del documento principal, en cp1252 o UTF-16. Los saltos de página explícitos separan páginas, las celdas de una tabla van separadas por tabulación, y de un campo solo queda su resultado.
   - **Qué no lee:** encabezados, pies, notas, macros, objetos incrustados ni el resumen. Solo se abren los flujos `WordDocument` y `0Table`/`1Table`, con un tope de 20 MB cada uno.
@@ -65,6 +67,10 @@
 - `postor-unico` y `socios-comunes` (v2) ya no llaman «ofertas» a los postores que cuenta el OECE: en 20 de 21 procesos revisados son más que las ofertas reales. La detección no cambia todavía (OBS-0001).
 ### Añadido
 - SPEC-0007, parte E: `repetir.py preparar … --partes=E` prepara 20 casos de SPEC-0017 (`fraccionamiento-repartido-corte-de-mes`) para la repetición humana (semilla `spec0007-repeticion-e-1`, sellada). Las hojas 1, C y D siguen iguales. Quedan 100 casos en cinco partes para una persona.
+- SPEC-0019: consola para investigar con el teclado, al ejecutar `corrup` sin comando en una terminal o con `corrup consola`. Comandos `regiones`, `entidades`, `entidad`, `proveedores`, `caso`, `revisar` y `revisiones`, y cinco herramientas MCP (`corrup_regiones`, `corrup_entidades`, `corrup_entidad`, `corrup_proveedores`, `corrup_caso`). Las tres puertas usan las mismas consultas.
+  - **Alertas de órdenes:** `caso` muestra las órdenes que la sustentan y marca las que cita.
+  - **Anotaciones:** lo que concluyes de un caso queda en `revisiones.jsonl`, en tu equipo, fuera de la base.
+  - **Versión de las reglas:** la tabla `evaluacion` guarda con qué versión se evaluó cada regla. `estado` y la consola avisan si falta reevaluar.
 - Regla `fraccionamiento-repartido-corte-de-mes` (v1, experimental, SPEC-0017): la misma compra repartida entre 2 y 6 proveedores y partida por el cambio de mes, en una ventana de 30 días dentro del mismo año. Usa el tema, el tope, los descartes y los filtros de `fraccionamiento-repartido` v7. No ve lo que ya ve esa regla en uno de los dos meses, ni a un proveedor que llega solo al tope. Da 5 265 alertas en 2024-01 a 2026-11. En una muestra sellada de ventanas nunca usadas para diseñarla, la pregunta se sostiene en 43 de 50 (IC95 73–94 %). Con sus pruebas en `reglas.rs`, `scripts/repartida_corte.py` y su prueba en CI, y su comparación con el binario.
 - SPEC-0018: banco de casos ya documentados (`casos/casos.json`) y `scripts/casos.py`, que dice cuáles ven las reglas, cuáles se les escapan y cuáles no están en los datos.
 - Regla `fraccionamiento-persona` v1 (experimental): 324 alertas, pregunta en pie en 44 de 50 (IC95 76–94 %). Sale de un caso que ninguna regla veía.

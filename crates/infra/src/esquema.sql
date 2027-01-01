@@ -38,6 +38,8 @@ CREATE TABLE IF NOT EXISTS socio_historia (ruc VARCHAR, persona_id VARCHAR, nomb
 -- vigente sin las altas y con las bajas. Lo que no cambió no se guarda dos veces.
 CREATE TABLE IF NOT EXISTS version_oece (mes VARCHAR, tabla VARCHAR, cambio VARCHAR, fila VARCHAR, cuando TIMESTAMP,
   huella_anterior VARCHAR, huella VARCHAR);
+-- SPEC-0019: con qué versión se evaluó cada regla por última vez. Sin esto, «0 alertas» y «nunca se evaluó» se confunden.
+CREATE TABLE IF NOT EXISTS evaluacion (regla VARCHAR, version INTEGER, alertas BIGINT, cuando TIMESTAMP);
 CREATE TABLE IF NOT EXISTS alerta (
   id VARCHAR, regla VARCHAR, version INTEGER, peso INTEGER, ocid VARCHAR, entidad_id VARCHAR, entidad VARCHAR,
   sujeto_id VARCHAR, sujeto VARCHAR, valor DOUBLE, referencia DOUBLE, detalle VARCHAR, monto DOUBLE,

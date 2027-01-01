@@ -42,6 +42,13 @@ ruc = next((a["proveedor_id"][7:] for a in exp["adjudicaciones"] if a["proveedor
 llamar("corrup_proveedor", ruc=ruc)
 llamar("corrup_buscar", texto="puente")
 llamar("corrup_reglas")
+llamar("corrup_regiones")
+entidad = llamar("corrup_entidades", limite=1)["entidades"][0]
+llamar("corrup_entidad", ruc=entidad["ruc"])
+llamar("corrup_proveedores", limite=3)
+de_orden = next((c for c in llamar("corrup_alertas", regla="fraccionamiento", limite=1)["casos"]), None)
+if de_orden:  # sin órdenes cargadas no hay caso que mostrar
+    llamar("corrup_caso", clave=de_orden["clave"])
 llamar("corrup_informe", ocid=ocid)
 if llamar("corrup_solicitud", ocid=ocid, documentos=["Actas"]).get("enviada") is not False:
     fallos.append("corrup_solicitud debe declarar que no envía nada")

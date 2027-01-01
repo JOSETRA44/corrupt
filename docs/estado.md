@@ -10,7 +10,7 @@ Actualizado el 2027-01-01. Si cambias algo de aquí, cambia también la fecha.
 | 2. Datos | hecha | OECE mensual; sanciones, socios y órdenes de CONOSCE |
 | 3. Reglas | **experimentales** | Doce reglas; solo las cinco de fraccionamiento tienen 30 o más casos revisados ([fase 1](specs/SPEC-0002-validar-reglas.md#fase-1)) |
 | 4. Documentos | a medias | Lee PDF, ZIP y escaneados. Aún no extrae ofertas, adendas ni firmantes como datos |
-| 5. Agente | hecha | Diez herramientas MCP de solo lectura |
+| 5. Agente | hecha | Quince herramientas MCP de solo lectura, y una consola navegable (`corrup` sin comando) con las mismas consultas ([SPEC-0019](specs/SPEC-0019-consola-y-territorio.md)) |
 | 6. Solicitudes de información | a medias | Redacta el borrador; no envía ni sigue el plazo |
 | 7. Ampliación | sin empezar | Congreso, obras, declaraciones juradas, aportes de campaña |
 
@@ -51,6 +51,8 @@ Desde DT-008, `sync` distingue `fuente_cambio` (revisa: cambió una columna, una
 
 Desde DT-020, el expediente y el informe citan la norma de la ley que regía cuando se convocó el proceso: el TUO de la Ley 30225 hasta el 21-04-2025 y la Ley 32069 después. Las alertas de `fraccionamiento` son de órdenes, no de procesos: no tienen expediente, y su ficha (`corrup reglas`) trae las dos normas.
 
+Desde SPEC-0019, `--departamento` incluye las alertas de órdenes: antes escondía 25 369 de 40 622 (62 %) en la base local. Y `corrup estado` dice qué reglas falta reevaluar (`reglas_por_reevaluar`): tras actualizar el programa hay que ejecutar `corrup analizar`.
+
 ## Qué sigue, en orden
 SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-12-31): necesita el equipo de la dueña o su navegador. Lo mismo vale para medir cualquier regla salvo `fraccionamiento`: todas leen tablas del OECE. `fraccionamiento` sí corre con solo las órdenes de CONOSCE (DT-003 pagada): `corrup analizar` ya no la marca «no disponible» por falta del OECE. La medida de `monto-crece` v2 está lista para ejecutarse en ese equipo.
 
@@ -72,6 +74,8 @@ SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-1
 16. [SPEC-0016](specs/SPEC-0016-repartida-v7.md): la v7 devuelve los temas de nombre de proyecto u obra (MEJORAMIENTO, AMPLIACION, EJECUCION, OBRA) que la v6 quitaba: 81 alertas, de las que 22 de 27 tenían la pregunta en pie (IC95 62–94 %), por un caso sobre el umbral. Reemplaza a la v6: 12 624 alertas.
 17. [SPEC-0018](specs/SPEC-0018-casos-conocidos.md): banco de 16 casos documentados ([`casos/`](../casos/casos.json)). De los ciegos visibles en los datos, las reglas detectaban 1 de 5. Nació `fraccionamiento-persona`; `directa-inusual` y `sin-proceso-habitual` no pasaron. Siguiente: la misma compra partida a lo largo de **todo el año**, que dos casos muestran y ninguna regla mira (necesita su spec y casos ciegos nuevos), y más casos.
 18. [SPEC-0017](specs/SPEC-0017-repartida-corte-de-mes.md): nació `fraccionamiento-repartido-corte-de-mes` (experimental). Es la misma compra repartida entre varios proveedores y partida por el cambio de mes, el cruce que SPEC-0013 dejó fuera: 5 265 alertas, pregunta en pie en 43 de 50 (IC95 73–94 %). Falta que una persona repita 20 casos.
+
+19. [SPEC-0020](specs/SPEC-0020-partida-en-el-anio.md): la misma compra partida a lo largo del año. Borrador; falta fijar la medida y sellar la muestra.
 
 ## Rumbo abierto
 Ideas sin spec. No son compromisos ni un límite; cuando una se retome, se escribe su spec.

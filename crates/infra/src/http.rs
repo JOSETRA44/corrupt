@@ -144,6 +144,13 @@ impl Cliente {
 
     /// Reserva el turno del sitio y espera fuera del candado, para no frenar a los demás sitios.
     fn turno(&self, sitio: &str) -> Resultado<()> {
+        sleep(self.espera(sitio)?);
+        Ok(())
+    }
+
+    /// Reserva el próximo turno del sitio y dice cuánto falta para él. Separado de `turno` para que las pruebas
+    /// comprueben la espera sin medir el reloj, que en un CI cargado varía con la E/S de los archivos del equipo.
+    fn espera(&self, sitio: &str) -> Resultado<Duration> {
         let espera = {
             let mut m = self.sitios.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             let s = m.entry(sitio.to_owned()).or_default();
@@ -167,8 +174,7 @@ impl Cliente {
             // Con carpeta compartida manda el turno del equipo; si el archivo falla, al menos el de este proceso.
             self.ritmo.as_deref().and_then(|d| turno_del_equipo(d, sitio).ok()).map_or(local, |e| e.max(local))
         };
-        sleep(espera);
-        Ok(())
+        Ok(espera)
     }
 
     fn anotar(&self, sitio: &str, exito: bool) {
@@ -404,18 +410,16 @@ mod tests {
     fn un_proceso_respeta_la_pausa() {
         let dir = tempfile::tempdir().unwrap();
         let c = Cliente::compartido(dir.path()).unwrap();
-        let inicio = Instant::now();
-        c.turno(SITIO).unwrap();
-        // Si esperara la pausa tardaría al menos PAUSA; el margen cubre la E/S de los tres archivos del equipo en un CI cargado.
-        assert!(inicio.elapsed() + HOLGURA < PAUSA, "el primer turno no espera: {:?}", inicio.elapsed());
+        // Sin reloj: el primer turno de un sitio no espera nada. Medirlo con el reloj falló dos veces en el CI de Windows
+        // (ejecuciones 53060326149 y 53129766536), donde abrir los archivos del equipo llegó a tardar 1 s.
+        assert_eq!(c.espera(SITIO).unwrap(), Duration::ZERO, "el primer turno no espera");
         let mut antes = Instant::now();
         for _ in 0..2 {
             c.turno(SITIO).unwrap();
             assert!(antes.elapsed() + HOLGURA >= PAUSA, "dos turnos seguidos sin pausa");
             antes = Instant::now();
         }
-        c.turno("otro.sitio").unwrap();
-        assert!(antes.elapsed() + HOLGURA < PAUSA, "cada sitio lleva su propio ritmo: {:?}", antes.elapsed());
+        assert_eq!(c.espera("otro.sitio").unwrap(), Duration::ZERO, "cada sitio lleva su propio ritmo");
     }
 
     /// Un proceso que muere a mitad de un turno no deja el equipo bloqueado.

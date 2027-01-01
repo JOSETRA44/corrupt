@@ -1,6 +1,6 @@
 # SPEC-0021: una sola lista `sin_objeto` para las tres reglas que la usan
 
-Estado: **sellada; falta revisar** · 2027-01-01 · Sigue a [SPEC-0014](SPEC-0014-corte-de-mes-v2.md), [SPEC-0016](SPEC-0016-repartida-v7.md) y [SPEC-0017](SPEC-0017-repartida-corte-de-mes.md)
+Estado: **medida; la lista unida reemplaza a las tres** · 2027-01-01 · Sigue a [SPEC-0014](SPEC-0014-corte-de-mes-v2.md), [SPEC-0016](SPEC-0016-repartida-v7.md) y [SPEC-0017](SPEC-0017-repartida-corte-de-mes.md)
 
 ## Problema
 Tres reglas descartan los temas que no dicen qué se compró con el parámetro `sin_objeto`: `fraccionamiento-repartido`, `fraccionamiento-corte-de-mes` y `fraccionamiento-repartido-corte-de-mes`. Las tres listas se separaron al medir cada regla por su lado:
@@ -58,15 +58,43 @@ La lista unida solo puede quitar alertas, nunca añadirlas. Así que cada versi�
 ## Criterios de aceptación
 - [x] CA-1. `sin_objeto.py contar` da, por regla, lo que quita la lista unida, y confirma que no añade nada.
 - [x] CA-2. El sello se sube a main antes de revisar.
-- [ ] CA-3. La hoja se revisa a ciegas, con el IC95 de cada rama.
-- [ ] CA-4. Veredicto según la regla de arriba.
+- [x] CA-3. La hoja se revisa a ciegas, con el IC95 de cada rama.
+- [x] CA-4. Veredicto según la regla de arriba.
 - [x] CA-5. `scripts/pruebas/probar_sin_objeto.py` corre sin red y en CI. Comprueba por regla lo que se quita y lo que no, que la hoja no dice la regla ni la rama, que se excluyen las muestras anteriores y que se aplica la regla de decisión.
 
 ## Evidencia
-**CA-2, sello antes de revisar.** El commit `5f2e685` subió esta spec, las tres candidatas, el instrumento y su prueba, y su CI pasó en verde. El [sello](../muestras/sin-objeto-spec0021-sin-objeto-1.sello.json) se sube antes de revisar. Recoge:
+**CA-2, sello antes de revisar.** El commit `5f2e685` subió esta spec, las tres candidatas, el instrumento y su prueba, y su CI pasó en verde. El commit `8e33707` subió el [sello](../muestras/sin-objeto-spec0021-sin-objeto-1.sello.json) antes de revisar. Recoge:
 - la semilla `spec0021-sin-objeto-1` y las 622 celdas excluidas de las doce muestras anteriores;
 - lo que quedaba sin ver en la mitad de ajuste: 61, 20 y 5 quitadas, en el orden de la tabla. Entraron 10, 10 y 5: **n = 25**, así que la regla fijada pide **a lo sumo 10 en pie**. Con 10 de 25, el extremo superior del IC95 es 61 %;
 - 4 vigentes de cada regla (12), diagnósticas: **37 casos** en una hoja;
 - las huellas de cada vigente y de cada candidata, del script (`1462d43a…`, el de `5f2e685`), de la hoja y de la llave.
 
-El resultado se completa tras revisar.
+`sin_objeto.py abrir` comprobó que la llave coincide con el sello. Resultado sin nombres: [`…spec0021-sin-objeto-1.resultado.json`](../muestras/sin-objeto-spec0021-sin-objeto-1.resultado.json).
+
+**CA-3, medida.** Revisó un agente, a ciegas, los 37 casos barajados, con el criterio de SPEC-0005 y la regla 9 de SPEC-0013. Solo leyó la hoja y el criterio: ni esta spec, ni la llave, ni las candidatas.
+
+| Rama | n | Pregunta en pie | IC95 exacto |
+|---|---|---|---|
+| **Quitadas por la lista unida** (decide) | 25 | **2 (8 %)** | **1–26 %** |
+| Vigentes (diagnóstica) | 12 | 10 (83 %) | 52–98 % |
+
+Fisher, una cola, vigentes sobre quitadas: p = 1,1 × 10⁻⁵. Ningún caso cayó en «dato incorrecto» ni en «explicación inocente».
+
+Por regla (diagnóstico; no decide):
+
+| Regla | Quitadas en pie | Vigentes en pie |
+|---|---|---|
+| `fraccionamiento-repartido` | 1 de 10 | 4 de 4 |
+| `fraccionamiento-corte-de-mes` | 0 de 10 | 3 de 4 |
+| `fraccionamiento-repartido-corte-de-mes` | 1 de 5 | 3 de 4 |
+
+**CA-4, veredicto según la regla fijada: la lista unida reemplaza a las tres.** 2 de 25 ≤ 10.
+
+**Qué quita bien y qué no.**
+- 23 de las 25 quitadas no dicen qué se compró: «medicinas» (7), medicamentos sin decir cuáles o con solo el código de su cuadro o de su pedido (7), «consumibles» (4), «suministros» (3), «material de laboratorio» y «finalidad genérica».
+- Las 2 en pie son de dos temas que juntan palabras de la lista con una descripción que sí nombra el bien: «ccmn equipos», que eran equipos de cómputo, y «suministros», que era tóner para impresoras. Es el mismo límite de siempre: el tema sale si todas sus palabras están en la lista, aunque la descripción completa diga más. No se retoca la lista con esta muestra.
+- En las vigentes, los 2 «sin pregunta» son un pago de periodos ya ejecutados (regla 7) y órdenes de proyectos distintos. Los filtros de siempre no los atrapan; no es un efecto de esta lista.
+
+**Implementación.** Las tres fichas pasaron a `reglas/` con la lista unida: `fraccionamiento-repartido` v8, `fraccionamiento-corte-de-mes` v3 y `fraccionamiento-repartido-corte-de-mes` v2. El SQL no cambia. Cada ficha sigue citando la precisión de su versión anterior, que contiene a la nueva, y suma esta medida como la de lo que quitó. En `crates/infra/tests/reglas.rs`, cada regla suma un caso: un tema que solo la lista unida deja fuera ya no alerta. Son «suministros» en las dos repartidas y «accesorios» en la de un proveedor. Antes de subirlos se comprobó con el SQL de `reglas/`, en DuckDB, que la versión anterior sí alertaba con esos casos y la nueva no. `probar_repartida.py` reconstruye la v5 desde la v8.
+
+**Lo que esta medida no dice.** Revisó un agente, no una persona. Los temas quitados delatan la rama («medicinas», «consumibles»), como pasó en SPEC-0015. Las cifras del binario real de Linux (`validacion.md`) son de las versiones anteriores, hasta que se vuelvan a contar.

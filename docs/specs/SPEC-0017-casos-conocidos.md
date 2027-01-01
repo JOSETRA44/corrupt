@@ -40,6 +40,14 @@ En la duda, no está en pie. Solo se miran los datos abiertos, no la resolución
 ### Segunda medida, fijada antes de revisar
 La v2 de `directa-inusual` quita lo que explicaba 7 de los 14 fallos: supervisiones, emergencias escritas de otro modo, compras excepcionales y las que ordena una ley. Se mide con 50 alertas nuevas (semilla `spec0017-directa-2`), sin las vistas al diseñar ni las 50 de la v1. Mismo criterio y misma decisión. Es el último intento de esta spec: si no pasa, queda como candidata.
 
+### Resultado de la segunda muestra
+`directa-inusual` v2: en pie en **36 de 50** (72 %, IC95 58–83 %). No pasa y queda en [candidatas](../candidatas/directa-inusual-v2/). Las causas ya son otras: rellenos sanitarios posiblemente únicos en la zona, decretos de urgencia, calendarios electorales forzados.
+
+## Lo que enseñó un caso ciego: `fraccionamiento-persona`
+Una municipalidad dio a la misma persona 23 órdenes en un mes por S/ 190 125, 4,6 veces el tope, para alquilar sonido, estrados, sillas y baños. `fraccionamiento` no lo ve: en servicios solo mira empresas (RUC 20), para no confundir los honorarios mensuales de una persona con una compra partida. La candidata cubre ese hueco solo para los servicios que consisten en poner o llevar un bien, con la lista `servicios_sobre_bienes` ya usada por `fraccionamiento-repartido`. No cuenta honorarios ni alquiler de inmuebles.
+
+**Medida, fijada antes de revisar:** 50 alertas al azar (semilla `spec0017-persona-1`), sin las 30 del diseño ni las del caso que la inspiró. La pregunta está en pie si las descripciones muestran el mismo servicio, o partes de una misma necesidad, sin explicación a la vista (emergencia, pago de un contrato previo, honorarios). En la duda, no. **Entra si se sostiene en el 80 % o más.**
+
 ## Criterios de aceptación
 - [ ] CA-1. Las muestras se sellan en un commit anterior a su revisión.
 - [ ] CA-2. `scripts/casos.py` dice por cada caso si se detecta, se escapa o no es visible.

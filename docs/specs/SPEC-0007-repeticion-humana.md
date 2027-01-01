@@ -41,8 +41,16 @@ Los orden por `md5(semilla|regla|clave)` y los pone en una hoja nueva, en dos pa
 
 La hoja 1 se regeneró con el script nuevo y dio la misma huella que su sello (`11c5cbea…`).
 
-## Cómo ejecutarla (unos 40 minutos, más unos 20 de la parte C)
-1. En el equipo donde están las muestras (`CORRUP_MEDIR`; aquí, `~/corrup-datos/medir`), abrir `muestras/repeticion-spec0007-repeticion-1/hoja.md` y, después, `muestras/repeticion-spec0007-repeticion-c-1/hoja.md`. Lleva nombres de entidades: no se publica.
+## Parte D: la regla nueva del cambio de mes (añadida el 2027-01-01)
+[SPEC-0014](SPEC-0014-corte-de-mes-v2.md) hizo nacer `fraccionamiento-corte-de-mes` con 43 de 50, tres casos por encima del umbral, y su criterio suma una regla (la 9: que cada orden cubra un mes distinto no rompe la necesidad). Es una lectura que una persona podría hacer distinto. Hay una tercera hoja, que no cambia las otras dos:
+- semilla **`spec0007-repeticion-d-1`**, 20 casos de la muestra de SPEC-0014 ([sello](../muestras/repeticion-spec0007-repeticion-d-1.sello.json)), con el criterio de [SPEC-0013](SPEC-0013-corte-de-mes.md);
+- se prepara con `repetir.py preparar spec0007-repeticion-d-1 20 --partes=D` y se abre igual;
+- la misma regla de decisión: repetida si la persona coincide en 17 de 20.
+
+Con el script nuevo, las hojas 1 y C se regeneraron y dieron las huellas de sus sellos (`11c5cbea…` y `803caf78…`).
+
+## Cómo ejecutarla (unos 40 minutos, más unos 20 por cada parte C y D)
+1. En el equipo donde están las muestras (`CORRUP_MEDIR`; aquí, `~/corrup-datos/medir`), abrir `muestras/repeticion-spec0007-repeticion-1/hoja.md` y, después, `muestras/repeticion-spec0007-repeticion-c-1/hoja.md` y `muestras/repeticion-spec0007-repeticion-d-1/hoja.md`. Lleva nombres de entidades: no se publica.
 2. Llenar `revision.csv` en esa misma carpeta (ya trae los 40 casos y las columnas).
 3. Ejecutar `python -I -X utf8 scripts/repetir.py abrir <carpeta>`. Comprueba la llave contra el sello y escribe `resultado.json`, sin nombres, para publicar.
 

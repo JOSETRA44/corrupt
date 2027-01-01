@@ -1,0 +1,20 @@
+{
+ "spec": "SPEC-0007",
+ "semilla": "spec0007-repeticion-d-1",
+ "n_por_regla": 20,
+ "casos": 20,
+ "origen": {
+  "fraccionamiento-corte-de-mes": {
+   "muestra": "fraccionamiento-corte-de-mes-spec0014-corte-v2-1",
+   "sello_sha256": "ab0bf37b913e379636fc671dc9499a66e522b3d7a3a906830bb0d112043d5cac"
+  }
+ },
+ "partes": [
+  "D"
+ ],
+ "minimo_acuerdo": 0.85,
+ "repetir_py_sha256": "618483e4495d88270f2db5af1c97d16eb60a1369293f68597030b5a37965f430",
+ "sha256_hoja": "31511e886fce44502052a29f831e40ba0f0cc9943c9c9e9ea43428aeb569ee79",
+ "sha256_llave": "dd7392d31319478df1dff6a23e9c0d48e3a35f2c963bb3e9c1515347ea42f3aa",
+ "sellado": "2027-01-01T12:24:35+00:00"
+}

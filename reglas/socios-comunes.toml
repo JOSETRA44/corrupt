@@ -1,26 +1,25 @@
 id = "socios-comunes"
-version = 2
+version = 3
 titulo = "Competidores con una persona en común"
 pregunta = "¿Compitieron de verdad dos empresas que comparten socio o representante?"
 madurez = "experimental"
-requiere = ["oece", "socio"]
+requiere = ["oece", "socio", "ofertas"]
 peso = 5
 norma = "Ley 32069, artículo 30 (impedimentos) y principio de competencia"
 norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículo 11 (impedimentos) y artículo 2, principio de competencia"
 referencia = "Open Contracting Partnership, Red flags in public procurement (2024) (indicadores de colusión)"
 explicaciones_inocentes = [
-  "Una de las dos figura como postora en el OECE, pero no llegó a presentar oferta.",
-  "Las empresas compitieron por ítems distintos del mismo proceso.",
+  "Las empresas forman un grupo económico conocido y la entidad lo sabía.",
   "La persona dejó una de las empresas y el registro no estaba actualizado en esa fecha.",
 ]
 como_verificar = [
-  "Abrir el «Reporte de presentación de propuesta» del SEACE y comprobar que las dos ofertaron.",
+  "Abrir el «Reporte de presentación de propuesta» del SEACE y comparar la fecha y la hora de las dos ofertas.",
   "Confirmar la vigencia de cada cargo en la ficha del RNP y en Registros Públicos en la fecha del proceso.",
   "Comparar las dos ofertas: precios, redacción, metadatos y errores idénticos.",
 ]
 limites = [
-  "El OECE suele listar como postoras a empresas que no aparecen en el reporte de ofertas del SEACE: la alerta no prueba que ambas compitieran.",
-  "Omite procesos con varias convocatorias (cerca del 1 %), porque el OECE mezcla a los postores de todas.",
+  "Quién ofertó sale del «Listado de ofertantes» de CONOSCE. Se contrastó con 22 reportes del SEACE: ninguno lo contradijo, pero a uno le faltaban sus filas. Falta cerca del 8 % de los procesos adjudicados, y más en los recientes.",
+  "La precisión de la regla no se ha medido con una muestra.",
   "Solo alerta si una de las dos ganó o si hubo pocas ofertas. Los demás vínculos se ven en el perfil del proveedor.",
   "Usa la conformación vigente a la fecha de corte del OECE, no la histórica.",
   "La coincidencia es por documento de identidad, no por nombre. No detecta a los integrantes de un consorcio.",

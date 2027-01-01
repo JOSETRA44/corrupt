@@ -38,7 +38,7 @@ pub struct Pagina {
 
 /// 3: lee DOCX; 4: lee DOC de Word 97-2003; 5: OCR de las imágenes de un DOCX (DT-006). Las copias guardadas con un
 /// lector anterior se releen sin descargarlas.
-const LECTOR: u32 = 5;
+const LECTOR: u32 = 6;
 /// Tope por documento: a unas pocas páginas por segundo, más haría esperar demasiado.
 const MAX_OCR: usize = 300;
 /// 200 puntos por pulgada bastan para letra de expediente.
@@ -214,31 +214,41 @@ fn es_docx(bytes: &[u8]) -> bool {
         .is_ok_and(|mut z| z.by_name("word/document.xml").is_ok())
 }
 
-/// DT-006: texto de un DOCX, por páginas donde Word marcó un salto. Solo se lee `word/document.xml`: ni macros, ni
-/// plantillas, ni enlaces externos, y del XML solo las entidades predefinidas y las numéricas (nunca un DTD).
+/// DT-006: texto de un DOCX, por páginas donde Word marcó un salto. Se leen `word/document.xml` y, desde el lector 6,
+/// los encabezados, pies de página y notas (`anadir_partes`): ni macros, ni plantillas, ni enlaces externos, y del
+/// XML solo las entidades predefinidas y las numéricas (nunca un DTD).
 fn del_docx(bytes: &[u8], archivo: &str, cupo: &mut usize) -> Result<Vec<Pagina>, String> {
     let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|e| format!("DOCX ilegible: {e}"))?;
     let xml = leer_parte(&mut z, "word/document.xml", MAX_XML)?.ok_or_else(|| "DOCX sin word/document.xml".to_owned())?;
     let xml = String::from_utf8(xml).map_err(|e| format!("DOCX ilegible: {e}"))?;
     let mut paginas: Vec<Pagina> = Vec::new();
-    let mut con_imagenes = Vec::new();
-    for (i, (texto, imagenes)) in paginas_de_word(&xml).into_iter().enumerate() {
+    let (mut con_imagenes, mut llamadas) = (Vec::new(), Vec::new());
+    for (i, (texto, imagenes, notas)) in paginas_de_word(&xml).into_iter().enumerate() {
         paginas.push(Pagina { archivo: archivo.to_owned(), pagina: i + 1, texto, ocr: false });
         con_imagenes.push(imagenes);
+        llamadas.push(notas);
     }
     // Una página sin texto legible que trae imágenes (un acta escaneada pegada en Word) pasa por OCR, como un PDF.
     let faltan: Vec<usize> = (0..paginas.len()).filter(|&i| !paginas[i].legible() && !con_imagenes[i].is_empty()).take(*cupo).collect();
-    if faltan.is_empty() || !ocr::disponible() {
-        return Ok(paginas);
+    if !faltan.is_empty() && ocr::disponible() {
+        ocr_de_imagenes(&mut z, &mut paginas, &con_imagenes, faltan, cupo)?;
     }
-    let rels = leer_parte(&mut z, "word/_rels/document.xml.rels", MAX_XML)?.map(|b| relaciones(&String::from_utf8_lossy(&b))).unwrap_or_default();
+    // Después del OCR: un encabezado no debe volver legible una página escaneada y quitarle su OCR.
+    anadir_partes(&mut z, &mut paginas, &llamadas);
+    Ok(paginas)
+}
+
+/// El OCR de las imágenes de las páginas `faltan`, que no tienen texto legible.
+fn ocr_de_imagenes(z: &mut zip::ZipArchive<std::io::Cursor<&[u8]>>, paginas: &mut [Pagina], con_imagenes: &[Vec<String>],
+                   faltan: Vec<usize>, cupo: &mut usize) -> Result<(), String> {
+    let rels = leer_parte(z, "word/_rels/document.xml.rels", MAX_XML)?.map(|b| relaciones(&String::from_utf8_lossy(&b))).unwrap_or_default();
     let mut quedan = MAX_BYTES;
     for i in faltan {
         *cupo -= 1;
         let mut imagenes = Vec::new();
         for id in &con_imagenes[i] {
             let Some(destino) = rels.get(id) else { continue };
-            let Ok(Some(b)) = leer_parte(&mut z, destino, quedan.min(MAX_IMAGEN)) else { continue };
+            let Ok(Some(b)) = leer_parte(z, destino, quedan.min(MAX_IMAGEN)) else { continue };
             quedan = quedan.saturating_sub(b.len() as u64);
             imagenes.extend(imagen::decodificar(&b));
         }
@@ -249,7 +259,74 @@ fn del_docx(bytes: &[u8], archivo: &str, cupo: &mut usize) -> Result<Vec<Pagina>
             p.ocr = true;
         }
     }
-    Ok(paginas)
+    Ok(())
+}
+
+/// DT-006: lo que Word guarda fuera del cuerpo. Los encabezados y pies de página, sin repetir, van al final de la
+/// primera página; cada nota al pie, al final de la página donde se la llama (o de la última, si no se la llama);
+/// las notas al final, en la última. Una parte que no se puede leer o supera el tope se salta: el cuerpo ya vale.
+/// Todas juntas no pasan de `MAX_XML`, aunque el DOCX traiga cientos de encabezados.
+fn anadir_partes(z: &mut zip::ZipArchive<std::io::Cursor<&[u8]>>, paginas: &mut [Pagina], llamadas: &[Vec<String>]) {
+    let Some(ultima) = paginas.len().checked_sub(1) else { return };
+    let mut nombres: Vec<String> = z.file_names().filter_map(Result::ok).filter(|n| es_encabezado_o_pie(n)).map(std::borrow::Cow::into_owned).collect();
+    nombres.sort();
+    let (mut vistos, mut quedan): (Vec<String>, u64) = (Vec::new(), MAX_XML);
+    for n in nombres {
+        let Ok(Some(b)) = leer_parte(z, &n, quedan) else { continue };
+        quedan = quedan.saturating_sub(b.len() as u64);
+        let texto = texto_de_parte(&String::from_utf8_lossy(&b));
+        if texto.is_empty() || vistos.contains(&texto) { continue; }
+        let rotulo = if n.starts_with("word/header") { "Encabezado" } else { "Pie de página" };
+        paginas[0].texto.push_str(&format!("\n[{rotulo}] {texto}"));
+        vistos.push(texto);
+    }
+    for (parte, etiqueta, rotulo) in [("word/footnotes.xml", "w:footnote", "Nota al pie"), ("word/endnotes.xml", "w:endnote", "Nota al final")] {
+        let Ok(Some(b)) = leer_parte(z, parte, quedan) else { continue };
+        quedan = quedan.saturating_sub(b.len() as u64);
+        for (id, texto) in notas_de(&String::from_utf8_lossy(&b), etiqueta) {
+            let i = if etiqueta == "w:footnote" { llamadas.iter().position(|l| l.contains(&id)).unwrap_or(ultima) } else { ultima };
+            paginas[i].texto.push_str(&format!("\n[{rotulo} {id}] {texto}"));
+        }
+    }
+}
+
+/// `word/header3.xml` o `word/footer1.xml`, y nada más.
+fn es_encabezado_o_pie(nombre: &str) -> bool {
+    let Some(r) = nombre.strip_prefix("word/header").or_else(|| nombre.strip_prefix("word/footer")) else { return false };
+    r.strip_suffix(".xml").is_some_and(|d| d.chars().all(|c| c.is_ascii_digit()))
+}
+
+/// El texto de una parte de Word (un encabezado, un pie o una nota), en una pieza y sin espacios sobrantes.
+fn texto_de_parte(xml: &str) -> String {
+    let t: Vec<String> = paginas_de_word(xml).into_iter().map(|p| p.0).collect();
+    t.join("\n").lines().map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join(" ")
+}
+
+/// Cada nota de `footnotes.xml` o `endnotes.xml`, con su `w:id`. Los separadores que Word guarda como notas
+/// (`w:type="separator"` y afines) no son notas; `w:type="normal"` sí.
+fn notas_de(xml: &str, etiqueta: &str) -> Vec<(String, String)> {
+    let (abre, cierra) = (format!("<{etiqueta} "), format!("</{etiqueta}>"));
+    let mut notas = Vec::new();
+    let mut resto = xml;
+    while let Some(i) = resto.find(&abre) {
+        resto = &resto[i + abre.len()..];
+        let Some(fin_etiqueta) = resto.find('>') else { break };
+        let atributos = &resto[..fin_etiqueta];
+        if atributos.ends_with('/') {
+            resto = &resto[fin_etiqueta..];
+            continue;
+        }
+        let fin = resto.find(&cierra).unwrap_or(resto.len()).max(fin_etiqueta);
+        let cuerpo = &resto[fin_etiqueta..fin];
+        resto = &resto[fin..];
+        if atributos.contains("w:type=") && !atributos.contains(r#"w:type="normal""#) { continue; }
+        let Some(a) = atributos.find(r#"w:id=""#) else { continue };
+        let id = &atributos[a + 6..];
+        let Some(f) = id.find('"') else { continue };
+        let texto = texto_de_parte(cuerpo);
+        if !texto.is_empty() { notas.push((decodificar(&id[..f]), texto)); }
+    }
+    notas
 }
 
 /// Una parte del ZIP, con un tope: `take` protege aunque el ZIP mienta sobre el tamaño. `None` si no está.
@@ -288,10 +365,10 @@ fn relaciones(xml: &str) -> std::collections::HashMap<String, String> {
 /// número y la lectura la declare. Un salto explícito siempre abre página; el `lastRenderedPageBreak` que Word escribe
 /// al empezar cada página la abre solo si la actual ya tiene algo, porque tras un salto explícito es su eco.
 /// Lo que Word repite para programas antiguos (`mc:Fallback`, como el texto de un cuadro de texto) no se lee.
-/// … y, por cada página, los `r:embed` de sus imágenes, para su OCR.
-fn paginas_de_word(xml: &str) -> Vec<(String, Vec<String>)> {
-    // El texto de cada página, si tiene algo (texto visible o una imagen) y sus imágenes.
-    let mut paginas = vec![(String::new(), false, Vec::new())];
+/// … y, por cada página, los `r:embed` de sus imágenes, para su OCR, y los `w:id` de las notas al pie que llama.
+fn paginas_de_word(xml: &str) -> Vec<(String, Vec<String>, Vec<String>)> {
+    // El texto de cada página, si tiene algo (texto visible o una imagen), sus imágenes y sus llamadas a notas.
+    let mut paginas = vec![(String::new(), false, Vec::new(), Vec::new())];
     let mut resto = xml;
     let mut repetido = 0usize;
     while let Some(i) = resto.find('<') {
@@ -306,7 +383,7 @@ fn paginas_de_word(xml: &str) -> Vec<(String, Vec<String>)> {
         }
         if repetido > 0 { continue; }
         let tiene_algo = paginas.last().is_some_and(|p| p.1);
-        let (actual, algo, imagenes) = paginas.last_mut().expect("siempre hay una página");
+        let (actual, algo, imagenes, notas) = paginas.last_mut().expect("siempre hay una página");
         match (cierre, nombre) {
             (false, "w:t") if !etiqueta.ends_with('/') => {
                 let fin = resto.find("</w:t>").unwrap_or(resto.len());
@@ -320,9 +397,13 @@ fn paginas_de_word(xml: &str) -> Vec<(String, Vec<String>)> {
                 let id = &cuerpo[i + 9..];
                 imagenes.extend(id.find('"').map(|f| id[..f].to_owned()));
             },
+            (false, "w:footnoteReference") => if let Some(i) = cuerpo.find(r#"w:id=""#) {
+                let id = &cuerpo[i + 6..];
+                notas.extend(id.find('"').map(|f| decodificar(&id[..f])));
+            },
             (false, "w:tab") => actual.push('\t'),
-            (false, "w:br") if cuerpo.contains(r#"w:type="page""#) => paginas.push((String::new(), false, Vec::new())),
-            (false, "w:lastRenderedPageBreak") => if tiene_algo { paginas.push((String::new(), false, Vec::new())) },
+            (false, "w:br") if cuerpo.contains(r#"w:type="page""#) => paginas.push((String::new(), false, Vec::new(), Vec::new())),
+            (false, "w:lastRenderedPageBreak") => if tiene_algo { paginas.push((String::new(), false, Vec::new(), Vec::new())) },
             (false, "w:br" | "w:cr") | (true, "w:p") => actual.push('\n'),
             (true, "w:tc") => {
                 if actual.ends_with('\n') { actual.pop(); }
@@ -337,7 +418,7 @@ fn paginas_de_word(xml: &str) -> Vec<(String, Vec<String>)> {
     }
     // Lo que queda tras el último salto no es una página con contenido.
     while paginas.len() > 1 && paginas.last().is_some_and(|p| !p.1) { paginas.pop(); }
-    paginas.into_iter().map(|(t, _, i)| (t, i)).collect()
+    paginas.into_iter().map(|(t, _, i, n)| (t, i, n)).collect()
 }
 
 /// Solo las cinco entidades predefinidas de XML y las referencias numéricas; cualquier otra queda tal cual.
@@ -488,6 +569,11 @@ mod tests {
 
     /// DOCX con el cuerpo XML dado, tal cual.
     fn docx_con(cuerpo: &str) -> Vec<u8> {
+        docx_partes(cuerpo, &[])
+    }
+
+    /// DOCX con el cuerpo dado y otras partes (encabezados, notas…), tal cual.
+    fn docx_partes(cuerpo: &str, partes: &[(&str, String)]) -> Vec<u8> {
         let xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{cuerpo}</w:body></w:document>"#);
         let mut z = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
         let o = zip::write::SimpleFileOptions::default();
@@ -495,6 +581,10 @@ mod tests {
         z.write_all(br#"<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>"#).unwrap();
         z.start_file("word/document.xml", o).unwrap();
         z.write_all(xml.as_bytes()).unwrap();
+        for (nombre, contenido) in partes {
+            z.start_file(*nombre, o).unwrap();
+            z.write_all(contenido.as_bytes()).unwrap();
+        }
         z.finish().unwrap().into_inner()
     }
 
@@ -566,6 +656,32 @@ mod tests {
         let todo: String = l.paginas.iter().map(|p| p.texto.as_str()).collect();
         assert_eq!(todo.matches("Monto ofertado").count(), 1, "{todo:?}");
         assert!(todo.contains("Constructora & Asociados"), "{todo:?}");
+    }
+
+    /// DT-006: los encabezados y pies de página se leen una vez, en la página 1; cada nota al pie, en la página que
+    /// la llama; las notas al final, en la última. Los separadores que Word guarda como notas no se leen.
+    #[test]
+    fn lee_encabezados_pies_y_notas_de_un_docx() {
+        let w = r#"xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main""#;
+        let encabezado = format!("<w:hdr {w}><w:p><w:r><w:t>Proceso AS-SM-7-2025-CS</w:t></w:r></w:p></w:hdr>");
+        let partes = [
+            ("word/header1.xml", encabezado.clone()),
+            ("word/header2.xml", encabezado),
+            ("word/footer1.xml", format!("<w:ftr {w}><w:p><w:r><w:t>Comite de seleccion</w:t></w:r></w:p></w:ftr>")),
+            ("word/footnotes.xml", format!(r#"<w:footnotes {w}><w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote><w:footnote w:id="0"/><w:footnote w:id="2"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t xml:space="preserve"> Segun el articulo 49 del reglamento</w:t></w:r></w:p></w:footnote></w:footnotes>"#)),
+            ("word/endnotes.xml", format!(r#"<w:endnotes {w}><w:endnote w:id="1"><w:p><w:r><w:t>Fin de las bases</w:t></w:r></w:p></w:endnote></w:endnotes>"#)),
+            ("word/headerx.xml", format!("<w:hdr {w}><w:p><w:r><w:t>no es un encabezado</w:t></w:r></w:p></w:hdr>")),
+        ];
+        let segunda = r#"<w:p><w:r><w:t>Requisitos de calificacion del postor</w:t></w:r><w:r><w:footnoteReference w:id="2"/></w:r></w:p>"#;
+        let dir = tempfile::tempdir().unwrap();
+        let l = leer_aportado(&dir, "partes.docx", &docx_partes(&[parrafo(ACTA), SALTO.into(), segunda.into()].concat(), &partes)).unwrap();
+        assert_eq!(l.paginas.len(), 2, "{:?}", l.paginas);
+        let (p1, p2) = (&l.paginas[0].texto, &l.paginas[1].texto);
+        assert!(p1.contains("Constructora & Asociados"), "{p1:?}");
+        assert_eq!(p1.matches("[Encabezado] Proceso AS-SM-7-2025-CS").count(), 1, "el encabezado repetido va una vez: {p1:?}");
+        assert!(p1.contains("[Pie de página] Comite de seleccion") && !p1.contains("no es un encabezado"), "{p1:?}");
+        assert!(p2.contains("[Nota al pie 2] Segun el articulo 49 del reglamento") && !p1.contains("articulo 49"), "{p2:?}");
+        assert!(p2.contains("[Nota al final 1] Fin de las bases") && !p2.contains("[Nota al pie -1]"), "{p2:?}");
     }
 
     /// Un archivo disfrazado de ZIP falla como error de ese documento, y el siguiente se lee igual.

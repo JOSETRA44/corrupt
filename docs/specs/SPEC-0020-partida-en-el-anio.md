@@ -51,3 +51,5 @@ Los 5 sin pregunta: 4 son nombres de clase («ferretería» tres veces y «mater
 La lógica pasó a `reglas/` sin cambios. El peso es 3 y no 4: repetir una compra durante el año tiene más explicaciones normales que partirla en un mes.
 
 **Lo que esta medida no dice.** Revisó las dos muestras el mismo agente que diseñó la regla, y ve los nombres de las entidades. Falta que una persona repita 20 casos (SPEC-0007). No mide si hubo fraccionamiento.
+
+**Lo que costó el filtro de mes.** Quita 212 alertas (7 632 sin él, 7 420 con él) y una es Monsefú, un caso que la Contraloría señaló y que dio origen a esta spec. Se vio después de medir, al repetir el banco de casos. No se corrige aquí: cambiar la regla exige otra muestra sellada. Hipótesis para una v3: aplicar el filtro solo a servicios, porque un alquiler del mes pasado es un pago, pero un bien como el combustible se compra igual aunque la orden nombre el periodo.

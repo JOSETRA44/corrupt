@@ -24,7 +24,7 @@ limites = [
   "Cuenta solo órdenes de al menos el 10 % del tope, para que una compra grande con varias muy pequeñas no alerte.",
   "Un año en curso está incompleto: la misma compra puede alertar más adelante.",
   "Las entidades no siempre registran todas sus órdenes.",
-  "No cuenta una orden que nombra un mes anterior al de su emisión: suele pagar lo ya servido.",
+  "No cuenta una orden que nombra un mes anterior al de su emisión: suele pagar lo ya servido. Por eso deja escapar compras partidas de bienes regularizadas al mes siguiente, como un caso de combustible que la Contraloría señaló.",
   "Precisión medida (v2, 2027-01-01) por un agente, solo con las descripciones públicas y en entidades no usadas para diseñarla: hay una pregunta en pie en 45 de 50 alertas al azar (IC95 78–97 %, SPEC-0020). No mide si hubo fraccionamiento. Lo que aún se cuela: nombres de clase, como «ferretería» o «materiales eléctricos».",
 ]
 [parametros]

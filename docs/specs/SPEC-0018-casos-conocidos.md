@@ -78,7 +78,9 @@ El sello guarda la huella de la lista, no los casos: nombrarían a personas. Se 
 - [x] CA-3. Cada regla que entra tiene pruebas de lo que alerta y de lo que no.
 
 ## Repetición con las 13 reglas (2027-01-01)
-`fraccionamiento-anual` ve Monsefú, pero ese caso la inspiró, así que no cuenta como acierto a ciegas: siguen siendo 1 de 5. Se amplió hasta abril la fecha del caso, porque una alerta anual lleva la fecha de su última orden. Arequipa sigue escapando. Para medir de verdad hacen falta casos nuevos.
+Siguen siendo 1 de 5 a ciegas. `fraccionamiento-anual` **no ve Monsefú**, aunque ese caso la inspiró: la v1 sí lo veía, pero la v2 descarta las órdenes que nombran un mes anterior al de su emisión, y dos de las tres compras de combustible dicen «periodo enero» y «periodo febrero» con emisión en febrero y marzo ([SPEC-0020](SPEC-0020-partida-en-el-anio.md)). Arequipa también sigue escapando.
+
+La fecha del caso se amplió hasta abril, porque una alerta anual lleva la fecha de su última orden; con eso, la v1 cuenta como detección. Para medir de verdad hacen falta casos nuevos.
 
 ## Fuera de alcance
 El recorte del presupuesto contra la anemia. No es una compra, sino una decisión de gasto: necesita una fuente de presupuesto (SPEC-0004) y preguntas de otro tipo.

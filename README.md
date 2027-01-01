@@ -26,9 +26,12 @@ Requisitos: Windows x64, Rust 1.90 o posterior y las herramientas de C++ de Visu
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/preparar.ps1   # DuckDB y PDFium, con SHA-256 verificado
 cargo build --release
+powershell -ExecutionPolicy Bypass -File scripts/instalar.ps1   # lo copia y lo añade al PATH de tu usuario
 ```
 
-**Linux (x86-64).** Cada ejecución del CI en main deja el artefacto `corrup-linux-x86_64` (30 días; no es una release): `corrup`, `libduckdb.so` y `libpdfium.so`, que van en la misma carpeta, con sus SHA-256. Para compilarlo: `sh scripts/preparar.sh` y `cargo build --release`. Con poca memoria, `CORRUP_MEMORIA=600MB` y `CORRUP_HILOS=2` bajan los topes de DuckDB.
+Desde una terminal nueva basta con escribir `corrup`. Para actualizar, compila y repite el último paso; para quitarlo, añádele `-Quitar`.
+
+**Linux (x86-64).** Cada ejecución del CI en main deja el artefacto `corrup-linux-x86_64` (30 días; no es una release): `corrup`, `libduckdb.so` y `libpdfium.so`, que van en la misma carpeta, con sus SHA-256. Para compilarlo: `sh scripts/preparar.sh` y `cargo build --release`. Con poca memoria, `CORRUP_MEMORIA=600MB` y `CORRUP_HILOS=2` bajan los topes de DuckDB, y `CORRUP_TEMPORAL=4GB` le deja más disco temporal.
 
 Carga los datos y ejecuta las reglas:
 
@@ -43,7 +46,7 @@ Cada mes pesa unos 27 MB; la lista de socios, unos 230 MB (se omite con `--sin-s
 ## Consola
 
 ```powershell
-target\release\corrup
+corrup
 ```
 
 Sin comando, en una terminal, abre un programa para investigar con el teclado. Parte de preguntas («¿qué caso miro primero?», «¿qué pasa en una entidad?», «¿quién es este proveedor?») y cada pantalla lleva a la siguiente: región → entidad → caso → órdenes → proveedor.
@@ -65,7 +68,7 @@ Tus anotaciones quedan en `revisiones.jsonl`, en la carpeta de datos, y solo en 
 
 **Claude Code**
 ```powershell
-claude mcp add corrup -- C:\ruta\a\corrup\target\release\corrup.exe mcp
+claude mcp add corrup -- corrup mcp
 ```
 
 **Claude Desktop** (`%APPDATA%\Claude\claude_desktop_config.json`), **Cursor** y otros

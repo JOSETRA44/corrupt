@@ -1,5 +1,5 @@
 id = "fraccionamiento-corte-de-mes"
-version = 2
+version = 3
 titulo = "Varias órdenes pequeñas en 30 días, partidas por el cambio de mes, que juntas exigían un concurso"
 pregunta = "¿Se dividió una compra entre el final de un mes y el comienzo del siguiente para no convocar un procedimiento de selección?"
 madurez = "experimental"
@@ -25,6 +25,7 @@ limites = [
   "Las entidades no siempre registran todas sus órdenes.",
   "Excluye servicios de personas naturales, que suelen ser pagos mensuales de locación.",
   "Precisión medida (v2, 2027-01-01), revisando solo las descripciones públicas, en celdas nunca usadas para diseñarla: hay una pregunta en pie en 43 de 50 alertas al azar (IC95 73–94 %, SPEC-0014). No mide si hubo fraccionamiento. Lo que aún se cuela: descripciones sin objeto que esquivan la lista («medicinas», «reactivos de inmunología») y pagos de periodos ya consumidos escritos de otra forma.",
+  "Desde la v3 (SPEC-0021), la lista de temas sin objeto es la misma en las tres reglas de fraccionamiento que la usan. Lo que quitó respecto de la v2: de 25 celdas al azar de las tres reglas, 2 tenían la pregunta en pie (IC95 1–26 %). La precisión citada arriba es de la v2, que contiene a esta.",
 ]
 [parametros]
 tramite = "\\b(OFICIO|MEMORANDUM|MEMORANDO|MEMO|INFORME|NOTA|PEDIDO|ANEXO|PROVEIDO|CARTA|SOLICITUD|EXPEDIENTE|EXP|RJ|RD|RM|RS|RG|RESOLUCION( [A-Z]+)?|TRANSF?|P/C|SIAF)\\s*(N[°ºª.]?|NRO\\.?)?\\s*[^ ]*[0-9][^ ]*"
@@ -42,5 +43,5 @@ descarta = "PROCESO DE SELEC|CONCURSO|LICITACION|SUBASTA|ADJUDICACION|CONTRATO N
 palabras_genericas = "^(ADQUISI.*|OBJETO|PRESENTE|TIENE|GENERA|EMITE|ANEXO|METAS?|CUMPLIMIENTO|PROGRAMADAS?|OFICIO|NOTA|CONTRATADOS?|CONTRATACION|COMPRA|SERVICIOS?|PRESTACION|SUMINISTRO|REQUERIMIENTO|PEDIDO|ORDEN|PAGO|PARA|POR|CON|DEL|LOS|LAS|SEGUN|BIENES|MATERIAL|MATERIALES|VARIOS|DIVERSOS|OTROS|MEDICOS?|PACIENTES?|TODO|COSTO)$"
 ya_servido = "CORRESPONDIENTE AL MES|EFECTOS DE PAGO|PARA REGISTRAR|\\bDEL [0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4} AL [0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4}"
 emergencia = "EMERGENCIA"
-sin_objeto = "^(INSUMOS?|DISPOSITIVOS?|DISPOSITOVS|DELEGADOS?|LOCAL|ESTRATEGICOS?|MEDICAMENTOS?|PRODUCTOS?|FARMACEUTICOS?|EQUIPOS?|APOYO|GENERAL|RUBRO|EDIFICIOS|ESTRUCTURAS|TRANSFERENCIA|EXPEDIENTE|VIRTUD|ESPECIFICACIONES|INSTITUCIONAL|LABORATORIO|FARMACIA|MANTENIMIENTO|USUARIO|HNERMUSUARIO|ARTICULOS|DIVERSAS|DIVERSOS|REACTIVOS?|QUIMICOS?|DROGAS?|INCENTIVOS?|SOLICITADOS?|ANUAL|AGRICOLAS?|[A-Z]*USUARIO|DEBE|FUERA|PETITORIO|CCMN|FINALIDAD?|GENERICAS?)$"
+sin_objeto = "^(INSUMOS?|DISPOSITIVOS?|DISPOSITOVS|DELEGADOS?|LOCAL|ESTRATEGICOS?|MEDICAMENTOS?|PRODUCTOS?|FARMACEUTICOS?|EQUIPOS?|APOYO|GENERAL|RUBRO|EDIFICIOS|ESTRUCTURAS|TRANSFERENCIA|EXPEDIENTE|VIRTUD|ESPECIFICACIONES|INSTITUCIONAL|LABORATORIO|FARMACIA|MANTENIMIENTO|USUARIO|HNERMUSUARIO|ARTICULOS|DIVERSAS|DIVERSOS|REACTIVOS?|QUIMICOS?|DROGAS?|INCENTIVOS?|SOLICITADOS?|ANUAL|AGRICOLAS?|[A-Z]*USUARIO|CARQ|SOLICIT[A-Z]*|EXPTE|SINAD|SMCMN|PLAN(ES)?|TRABAJOS?|GERENCIA|SUBGERENCIA|GESTION|EDUCATIVOS?|NIVEL|ACCESORIOS|LLAMKASUN|DEBE|FUERA|PETITORIO|CCMN|FINALIDAD?|GENERICAS?|SUMINISTROS?|CONSUMIBLES?|MEDICINAS?)$"
 servicios_sobre_bienes = "^(ALQUILER|TRANSPORTE|TRASLADO|FLETE|FLETES|LIMPIEZA|SEGURO|SEGUROS|ALMUERZO|ALMUERZOS|REFRIGERIO|REFRIGERIOS|ALIMENTACION|COFFEE|COFFE|TRANSMISION|DIFUSION|PUBLICIDAD)$"

@@ -30,6 +30,8 @@ jobs:
       - run: python -I -X utf8 scripts/pruebas/probar_repetir.py
       - run: python -I -X utf8 scripts/pruebas/probar_corte_mes.py
       - run: python -I -X utf8 scripts/pruebas/probar_repartida_corte.py
+      - run: python -I -X utf8 scripts/pruebas/probar_sin_objeto.py
+      - run: python -I -X utf8 scripts/pruebas/probar_familia.py
   # Binario de Linux como artefacto de la ejecución (no es una release ni se publica en ningún registro): sirve para
   # usar corrup fuera de Windows y para contar alertas con el binario real donde no hay cargo.
   binario-linux:
@@ -49,7 +51,7 @@ jobs:
       - run: cargo build --release --locked -p corrup
       # DT-005: fuera de Windows, el OCR es Tesseract con español. Aquí se exige: omitir la prueba sería un falso verde.
       - run: sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-spa
-      - run: "cargo test --release --locked -p corrup-infra -- ocr:: reconoce_una_pagina_dibujada"
+      - run: "cargo test --release --locked -p corrup-infra -- ocr:: imagen:: reconoce_una_pagina_dibujada lee_el_texto_de_las_imagenes_de_un_docx"
         env:
           CORRUP_EXIGIR_OCR: "1"
       - name: Empaquetar y probar fuera del árbol

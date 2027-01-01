@@ -178,6 +178,8 @@ fn fraccionamiento_repartido() {
         varias("20G", 2, 15000.0, "BIENES", "ADQUISICIÓN DE INSUMOS"), varias("20H", 1, 15000.0, "BIENES", "ADQUISICIÓN DE INSUMOS"),
         // Desde la v6, tampoco un tema hecho solo de trámite (SPEC-0015).
         varias("20X", 2, 15000.0, "BIENES", "PLAN DE TRABAJO DE LA GERENCIA"), varias("20Y", 1, 15000.0, "BIENES", "PLAN DE TRABAJO DE LA GERENCIA"),
+        // Desde la v8, tampoco los temas que la lista unida de SPEC-0021 deja fuera («suministros»).
+        varias("22A", 2, 15000.0, "BIENES", "ADQUISICIÓN DE SUMINISTROS"), varias("22B", 1, 15000.0, "BIENES", "ADQUISICIÓN DE SUMINISTROS"),
         // Desde la v7, el nombre de un proyecto citado con su código sí cuenta (SPEC-0016).
         varias("21A", 2, 15000.0, "BIENES", "00001 - MEJORAMIENTO DE LOS SERVICIOS DE APOYO AL DESARROLLO PRODUCTIVO"),
         varias("21B", 1, 15000.0, "BIENES", "00001 - MEJORAMIENTO DE LOS SERVICIOS DE APOYO AL DESARROLLO PRODUCTIVO"),
@@ -213,6 +215,8 @@ fn fraccionamiento_corte_de_mes() {
         tres("20B", corte, "BIENES", "ADQUISICIÓN DE MEDICAMENTOS"),
         tres("20F", corte, "SERVICIOS", "SERVICIO DE MANTENIMIENTO DE LOCAL"),
         tres("20H", corte, "BIENES", "ADQUISICIÓN DE ARENA GRUESA CORRESPONDIENTE AL MES DE MARZO"),
+        // Desde la v3, la lista sin objeto es la unida de SPEC-0021: «accesorios» sale, como en `fraccionamiento-repartido`.
+        tres("20J", corte, "BIENES", "ADQUISICIÓN DE ACCESORIOS"),
         // Lo que ya ve `fraccionamiento`: tres órdenes de marzo que superan el tope, más una de abril.
         tres("20C", ["2026-03-03", "2026-03-10", "2026-03-17"], "BIENES", "ADQUISICIÓN DE PINTURA LATEX"),
         orden("20C", "2026-04-02", 15000.0, "BIENES", "ADQUISICIÓN DE PINTURA LATEX"),
@@ -273,6 +277,8 @@ fn fraccionamiento_repartido_corte_de_mes() {
         orden("20F", "2027-01-05", "ADQUISICIÓN DE ARENA GRUESA"),
         orden("20H", "2026-03-25", "ADQUISICIÓN DE INSUMOS"), orden("20I", "2026-03-28", "ADQUISICIÓN DE INSUMOS"), orden("20H", "2026-04-05", "ADQUISICIÓN DE INSUMOS"),
         orden("20J", "2026-03-01", "ADQUISICIÓN DE ARENA FINA"), orden("20K", "2026-03-05", "ADQUISICIÓN DE ARENA FINA"), orden("20J", "2026-04-15", "ADQUISICIÓN DE ARENA FINA"),
+        // Desde la v2, la lista sin objeto es la unida de SPEC-0021: «suministros» sale.
+        orden("20L", "2026-03-25", "ADQUISICIÓN DE SUMINISTROS"), orden("20M", "2026-03-28", "ADQUISICIÓN DE SUMINISTROS"), orden("20L", "2026-04-05", "ADQUISICIÓN DE SUMINISTROS"),
     ].concat();
     assert_eq!(evaluar("fraccionamiento-repartido-corte-de-mes", &d), son(&["PE-RUC-20A+PE-RUC-20B"]));
 }

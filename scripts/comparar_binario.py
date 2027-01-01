@@ -67,6 +67,9 @@ TOLERANCIA = 1e-6
 
 def comparar(base, reglas):
     c = medir.conectar()
+    # Los mismos hilos que el binario: con poca memoria, `fraccionamiento-repartido-corte-de-mes` necesita uno.
+    if os.environ.get("CORRUP_HILOS", "").isdigit():
+        c.execute(f"SET threads={int(os.environ['CORRUP_HILOS'])}")
     c.execute(f"ATTACH '{base.as_posix()}' AS bin (READ_ONLY)")
     informe = {}
     for ident in reglas:

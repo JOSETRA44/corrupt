@@ -109,13 +109,14 @@ comprobar("3 órdenes de 2 proveedores" in hoja3 and "CAMIONETA" in hoja3, "la v
 comprobar("IMPRESORA" not in hoja3 and "ASCENSOR" not in hoja3, "la hoja solo muestra las órdenes que la regla suma (SPEC-0009)")
 
 # La v5, reconstruida: la ficha vigente sin las 15 palabras de trámite que añadió la v6 y la v7 conserva (SPEC-0015).
+# Las nueve que sumó la v8 (SPEC-0021) siguen en ella: no cambian lo que esta prueba mira.
 V5 = DATOS / "v5"
 V5.mkdir()
 (V5 / "fraccionamiento-repartido.sql").write_text((repartida.CANDIDATA / "fraccionamiento-repartido.sql").read_text(encoding="utf-8"), encoding="utf-8")
 ficha = (repartida.CANDIDATA / "fraccionamiento-repartido.toml").read_text(encoding="utf-8")
 nuevas = "|CARQ|SOLICIT[A-Z]*|EXPTE|SINAD|SMCMN|PLAN(ES)?|TRABAJOS?|GERENCIA|SUBGERENCIA|GESTION|EDUCATIVOS?|NIVEL|ACCESORIOS|LLAMKASUN"
-comprobar(nuevas in ficha and "version = 7" in ficha, "la ficha vigente es la v7 (SPEC-0015 y SPEC-0016)")
-(V5 / "fraccionamiento-repartido.toml").write_text(ficha.replace(nuevas, "").replace("version = 7", "version = 5"), encoding="utf-8")
+comprobar(nuevas in ficha and "version = 8" in ficha, "la ficha vigente es la v8 (SPEC-0015, SPEC-0016 y SPEC-0021)")
+(V5 / "fraccionamiento-repartido.toml").write_text(ficha.replace(nuevas, "").replace("version = 8", "version = 5"), encoding="utf-8")
 comprobar(repartida.alertas(V5)["alertas"] == 3, "la v5 sí emitía el tema de trámite «plan trabajo»")
 repartida.sellar("prueba-v6", 5, 5, repartida.CANDIDATA, control_de=V5)
 llave6 = json.loads((DATOS / "muestras" / "fraccionamiento-repartido-prueba-v6" / "llave.json").read_text(encoding="utf-8"))["casos"]

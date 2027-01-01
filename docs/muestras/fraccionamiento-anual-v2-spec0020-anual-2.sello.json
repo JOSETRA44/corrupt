@@ -1,0 +1,11 @@
+{
+ "regla": "fraccionamiento-anual-v2",
+ "huella_regla": "f33245de0b5d45aa1618f4b11b6f74ee50363dbe60f1e09965fe97f57d807caa",
+ "semilla": "spec0020-anual-2",
+ "filtro": "md5(entidad_id)[1:10] NOT IN ('015bc832a4', '01bafaf27d', '06969e876d', '08c5c93a17', '117102b379', '1be1aeed59', '1d0c6ef21d', '1f570bc095', '20d0c30eb3', '221a98b0f8', '259aef1f6d', '2739fc0095', '287081ce21', '2f3d87f8a9', '30bd971c16', '327c6d1e01', '38821fbdcd', '38bf96822b', '3a5186acac', '3b7881ff85', '4123a4c61f', '416bdf7d24', '427fa01baf', '442f19d243', '495b68ec47', '5000e767c5', '51b840d4dc', '5331ccc9ab', '55c6771d2b', '5a29105114', '5aaecb854e', '5e798a166c', '5f6fd5317a', '615b167582', '6bfd5a3cca', '6cce02060a', '6cf9a2cd6c', '6f02154628', '702c086731', '7356df604e', '7978e89806', '7c67fdd4d2', '7cd000e001', '83a8b9e138', '85028b4e73', '930dbc43b9', '943f2775f9', '9b910d59f8', '9be59165ab', '9dae93eb80', '9faf0eb9b3', 'a015dd0350', 'a728632393', 'a8744467a1', 'ad7c0bbc4e', 'b77e50ccf6', 'bd88c1aa41', 'c6abfcda03', 'ca955e5903', 'cb0f709fa9', 'ce22cb2990', 'cfb30c1cdc', 'd27f7c629d', 'd43ae91f50', 'd4ead368f8', 'dd4c6f6c9b', 'e30632ebdd', 'e5fcc753ee', 'e833c2fd16', 'eb94c4173f', 'ed3b1dd0ef', 'f0965dc779', 'f726bd37cd', 'f9fff026e3', 'fb10f981e3', 'fc8141db89', 'fcf6040b7f')",
+ "marco": 5434,
+ "excluidas": 0,
+ "casos": 50,
+ "huella_lista": "3abca7eafe6618fc1917eab91de4b9e52586b75063239198e5395ba876675c6b",
+ "ocid": []
+}

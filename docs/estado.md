@@ -14,17 +14,17 @@ Actualizado el 2027-01-01. Si cambias algo de aquí, cambia también la fecha.
 | 6. Solicitudes de información | a medias | Redacta el borrador; no envía ni sigue el plazo |
 | 7. Ampliación | sin empezar | Congreso, obras, declaraciones juradas, aportes de campaña |
 
-Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 procesos, 10,9 millones de órdenes, 9 802 sanciones y 1,5 millones de vínculos societarios, en 1,5 GB. `corrup analizar` tarda unos 14 s. Las cifras de `fraccionamiento` y `fraccionamiento-repartido` se contaron con `medir.py` y el 2027-01-01 las repitió el binario real de Linux, alerta por alerta ([validación](validacion.md#conteo-con-el-binario-real-2027-01-01)).
+Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 procesos, 10,9 millones de órdenes, 9 802 sanciones y 1,5 millones de vínculos societarios, en 1,5 GB. `corrup analizar` tarda unos 14 s. Las cifras de `fraccionamiento` y `fraccionamiento-repartido` se contaron con `medir.py` y el 2027-01-01 las repitió el binario real de Linux, alerta por alerta. Lo mismo vale para `fraccionamiento-corte-de-mes`, `fraccionamiento-persona` y `fraccionamiento-repartido-corte-de-mes` ([validación](validacion.md#conteo-con-el-binario-real-de-las-cinco-reglas-de-fraccionamiento-2027-01-01)). Tras SPEC-0021, el binario repitió también las versiones nuevas (v8, v3 y v2), alerta por alerta ([validación](validacion.md#conteo-con-el-binario-real-de-las-versiones-de-spec-0021-2027-01-01)).
 
 | Regla | Alertas | Confianza |
 |---|---|---|
 | `postor-unico` | 1 622 | Lo que señala es cierto (8 de 8), pero se le escapa la mayoría: OBS-0001 |
 | `socios-comunes` | 5 506 | **Dudosa**: no prueba que ambas ofertaran (OBS-0001) |
 | `monto-crece` | 2 220 | La v1 acertó 6 de 8 por completo. La v2 sigue sin medir: necesita el OECE y los documentos del SEACE. Su muestra está fijada y lista ([fase 4](specs/SPEC-0002-validar-reglas.md#fase-4)) |
-| `fraccionamiento-repartido` | 12 624 (v7) | Nueva: la misma compra repartida entre 2 o 3 proveedores, que `fraccionamiento` no ve. Con la v5, de 2 o 3 proveedores (bienes, servicios sobre bienes o locales y mantenimiento de vehículos): pregunta en pie en 42 de 50 (IC95 71–93 %, SPEC-0012). De 4 a 6 proveedores: 41 de 50 (IC95 69–91 %, SPEC-0011; pasó por un caso). La v6 quita 293 de temas solo de trámite: en 30 de ellas, 9 en pie (IC95 15–49 %, SPEC-0015). La v7 devuelve 81 de nombres de proyecto u obra: 22 de 27 en pie (IC95 62–94 %, SPEC-0016) |
+| `fraccionamiento-repartido` | 12 517 (v8) | Nueva: la misma compra repartida entre 2 o 3 proveedores, que `fraccionamiento` no ve. Con la v5, de 2 o 3 proveedores (bienes, servicios sobre bienes o locales y mantenimiento de vehículos): pregunta en pie en 42 de 50 (IC95 71–93 %, SPEC-0012). De 4 a 6 proveedores: 41 de 50 (IC95 69–91 %, SPEC-0011; pasó por un caso). La v6 quita 293 de temas solo de trámite: en 30 de ellas, 9 en pie (IC95 15–49 %, SPEC-0015). La v7 devuelve 81 de nombres de proyecto u obra: 22 de 27 en pie (IC95 62–94 %, SPEC-0016). La v8 usa la lista unida de temas sin objeto y quita 107 (SPEC-0021) |
 | `fraccionamiento` | 23 104 (v2) | Precisa pero poco sensible: la afirmación se sostiene en 38 de 40 al azar (IC95 83–99 %), pero solo ve ~53 % (IC95 43–65 %) de las celdas con pregunta ([fase 2](specs/SPEC-0002-validar-reglas.md#fase-2)) |
-| `fraccionamiento-corte-de-mes` | 2 923 (v2) | Nueva: la misma compra de un proveedor en 30 días, partida por el cambio de mes, que `fraccionamiento` no ve. Bienes y servicios sobre bienes de la entidad, sin temas sin objeto ni pagos de lo ya servido: pregunta en pie en 43 de 50 (IC95 73–94 %, SPEC-0014). La v1, sin esos filtros, dio 26 de 50 (SPEC-0013) |
-| `fraccionamiento-repartido-corte-de-mes` | 5 265 (v1) | Nueva: la misma compra repartida entre 2 y 6 proveedores y partida por el cambio de mes, que ni `fraccionamiento-repartido` ni `fraccionamiento-corte-de-mes` ven. Pregunta en pie en 43 de 50 (IC95 73–94 %, SPEC-0017) |
+| `fraccionamiento-corte-de-mes` | 2 853 (v3) | Nueva: la misma compra de un proveedor en 30 días, partida por el cambio de mes, que `fraccionamiento` no ve. Bienes y servicios sobre bienes de la entidad, sin temas sin objeto ni pagos de lo ya servido: pregunta en pie en 43 de 50 (IC95 73–94 %, SPEC-0014). La v1, sin esos filtros, dio 26 de 50 (SPEC-0013). La v3 usa la lista unida y quita 70 (SPEC-0021) |
+| `fraccionamiento-repartido-corte-de-mes` | 5 224 (v2) | Nueva: la misma compra repartida entre 2 y 6 proveedores y partida por el cambio de mes, que ni `fraccionamiento-repartido` ni `fraccionamiento-corte-de-mes` ven. Pregunta en pie en 43 de 50 (IC95 73–94 %, SPEC-0017, v1). La v2 usa la lista unida y quita 41 (SPEC-0021) |
 | `fraccionamiento-persona` | 324 (v1) | Nueva: servicios de alquiler, transporte o alimentación que una persona con negocio cobra en varias órdenes del mismo mes. Pregunta en pie en 44 de 50 (IC95 76–94 %, SPEC-0018) |
 | `plazo-corto` | 3 753 | Sin validar; marca por diseño a los más rápidos de cada grupo |
 | `proveedor-nuevo` | 2 115 (v1) | Sin validar (v2 desde DT-015: el texto aclara que la lista de socios es la vigente). Usa un sustituto de la fecha de creación |
@@ -45,7 +45,7 @@ Desde DT-010, recargar un mes del OECE conserva lo que cambió respecto de la ve
 
 Los umbrales de las reglas (8 UIT, 25 % y 15 %) se comprobaron en el TUO de la Ley 30225 y en la Ley 32069: son los mismos en todo el periodo cargado, 2024–2026 (DT-007). Queda una diferencia de la ley nueva, que el 15 % de obras solo rige para las de solo construcción (DT-019).
 
-`corrup documento` lee DOCX y `.doc` de Word 97-2003 además de PDF, sueltos o dentro de un ZIP (DT-006, en parte). Los RAR siguen sin leerse, y un `.doc` cifrado o de Word 6 o 95 se declara ilegible. De un DOCX no se leen las imágenes (una página que solo tiene una imagen sale sin texto, y la lectura, `parcial`), ni encabezados, pies de página o notas al pie.
+`corrup documento` lee DOCX (y pasa por OCR las imágenes de sus páginas sin texto) y `.doc` de Word 97-2003 además de PDF, sueltos o dentro de un ZIP (DT-006, en parte). Los RAR siguen sin leerse, y un `.doc` cifrado o de Word 6 o 95 se declara ilegible. De un DOCX no se leen encabezados, pies de página ni notas al pie, y sus imágenes solo pasan por OCR si son PNG o JPEG.
 
 Desde DT-008, `sync` distingue `fuente_cambio` (revisa: cambió una columna, una fecha, el tamaño o la dirección; se conservó la foto anterior) de `sin_respuesta` y de `cargado`. Las columnas nuevas se ven en `corrup estado`.
 
@@ -74,8 +74,13 @@ SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-1
 16. [SPEC-0016](specs/SPEC-0016-repartida-v7.md): la v7 devuelve los temas de nombre de proyecto u obra (MEJORAMIENTO, AMPLIACION, EJECUCION, OBRA) que la v6 quitaba: 81 alertas, de las que 22 de 27 tenían la pregunta en pie (IC95 62–94 %), por un caso sobre el umbral. Reemplaza a la v6: 12 624 alertas.
 17. [SPEC-0018](specs/SPEC-0018-casos-conocidos.md): banco de 16 casos documentados ([`casos/`](../casos/casos.json)). De los ciegos visibles en los datos, las reglas detectaban 1 de 5. Nació `fraccionamiento-persona`; `directa-inusual` y `sin-proceso-habitual` no pasaron. Siguiente: la misma compra partida a lo largo de **todo el año**, que dos casos muestran y ninguna regla mira (necesita su spec y casos ciegos nuevos), y más casos.
 18. [SPEC-0017](specs/SPEC-0017-repartida-corte-de-mes.md): nació `fraccionamiento-repartido-corte-de-mes` (experimental). Es la misma compra repartida entre varios proveedores y partida por el cambio de mes, el cruce que SPEC-0013 dejó fuera: 5 265 alertas, pregunta en pie en 43 de 50 (IC95 73–94 %). Falta que una persona repita 20 casos.
+<<<<<<< HEAD
 
 19. [SPEC-0020](specs/SPEC-0020-partida-en-el-anio.md): la misma compra partida a lo largo del año. Candidata y muestra de 50 selladas; falta revisarla y decidir.
+=======
+19. [SPEC-0021](specs/SPEC-0021-sin-objeto-unificada.md): una sola lista de temas sin objeto (59 palabras) para `fraccionamiento-repartido`, `fraccionamiento-corte-de-mes` y `fraccionamiento-repartido-corte-de-mes`, que se habían separado al medir cada una. No añade alertas y quita 218 (107, 70 y 41). De 25 quitadas al azar, 2 tenían la pregunta en pie (IC95 1–26 %); la regla fijada pedía a lo sumo 10. Reemplaza a las tres listas: v8, v3 y v2. El binario real de Linux da las mismas alertas que `medir.py` en las tres.
+20. [SPEC-0020](specs/SPEC-0020-partida-en-el-anio.md): la misma compra partida a lo largo del año. Borrador; falta fijar la medida y sellar la muestra.
+>>>>>>> consola
 
 ## Rumbo abierto
 Ideas sin spec. No son compromisos ni un límite; cuando una se retome, se escribe su spec.

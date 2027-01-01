@@ -1,0 +1,556 @@
+{
+ "sello": {
+  "spec": "SPEC-0021",
+  "semilla": "spec0021-sin-objeto-1",
+  "n_quitadas_por_regla": 10,
+  "n_vigentes_por_regla": 4,
+  "excluidas": 622,
+  "casos": 37,
+  "meses": "2024-01 a 2026-11 (35)",
+  "reglas": {
+   "fraccionamiento-repartido": {
+    "mitad": "ajuste: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8'",
+    "alertas": {
+     "vigente": 12624,
+     "candidata": 12517
+    },
+    "poblacion_mitad_de_ajuste": {
+     "quitada": 61,
+     "vigente": 5872
+    },
+    "vigente_sha256": "4e740ed250d5a2b2bf39ec443b9e3cd5121d814b745b6f0abc490a7786935dda",
+    "candidata_sha256": "f3925b86111f50629b5d21d380c60aa2ea619c8fb4832db8bfcb2a2912002f4e"
+   },
+   "fraccionamiento-corte-de-mes": {
+    "mitad": "ajuste: substr(md5('corrup-particion|PE-RUC-' || entidad_ruc || '|PE-RUC-' || proveedor_ruc || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8' AND substr(md5('corrup-particion|PE-RUC-' || entidad_ruc || '|PE-RUC-' || proveedor_ruc || '|' || strftime(periodo + INTERVAL 1 MONTH, '%m/%Y')), 1, 1) < '8'",
+    "alertas": {
+     "vigente": 2923,
+     "candidata": 2853
+    },
+    "poblacion_mitad_de_ajuste": {
+     "quitada": 20,
+     "vigente": 657
+    },
+    "vigente_sha256": "6d98c0eed43875be95f46d1086b60c70913a08b9888260692a54cfed4f197864",
+    "candidata_sha256": "478831991462fdae269c1f124b9fca997a58cc82153266dff232f708ebf9290c"
+   },
+   "fraccionamiento-repartido-corte-de-mes": {
+    "mitad": "ajuste: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8' AND substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo + INTERVAL 1 MONTH, '%m/%Y')), 1, 1) < '8'",
+    "alertas": {
+     "vigente": 5265,
+     "candidata": 5224
+    },
+    "poblacion_mitad_de_ajuste": {
+     "quitada": 5,
+     "vigente": 1254
+    },
+    "vigente_sha256": "788668a3e602833e5d8110b7a34f260926a2955a4a05b6c5ff35f39e9e516a1d",
+    "candidata_sha256": "0a7aca31578f1590dd2e212d94111200d25e366a0317d42ba5ecd359be3cc348"
+   }
+  },
+  "sin_objeto_py_sha256": "1462d43a4f818f83940990f5eb048d99cffd72a5796ba8af70167e8ddeb9b556",
+  "sha256_hoja": "9a83dfc1567273435402106aaa4a08e46a6e12127c6a6ede4a02c75d9700b356",
+  "sha256_llave": "31ac01e2d12dc9e30b39926d41faed125ce8f91ac62251a0bb6722e2da05bfc7",
+  "sellado": "2027-01-01T20:37:51+00:00"
+ },
+ "ramas": {
+  "quitada": {
+   "n": 25,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 23,
+    "explicación inocente": 0,
+    "pregunta en pie": 2
+   },
+   "pregunta_en_pie": [
+    2,
+    25,
+    0.01,
+    0.26
+   ]
+  },
+  "vigente": {
+   "n": 12,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 2,
+    "explicación inocente": 0,
+    "pregunta en pie": 10
+   },
+   "pregunta_en_pie": [
+    10,
+    12,
+    0.516,
+    0.979
+   ]
+  }
+ },
+ "por_regla": {
+  "fraccionamiento-corte-de-mes · quitada": {
+   "n": 10,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 10,
+    "explicación inocente": 0,
+    "pregunta en pie": 0
+   },
+   "pregunta_en_pie": [
+    0,
+    10,
+    0.0,
+    0.308
+   ]
+  },
+  "fraccionamiento-corte-de-mes · vigente": {
+   "n": 4,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 1,
+    "explicación inocente": 0,
+    "pregunta en pie": 3
+   },
+   "pregunta_en_pie": [
+    3,
+    4,
+    0.194,
+    0.994
+   ]
+  },
+  "fraccionamiento-repartido · quitada": {
+   "n": 10,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 9,
+    "explicación inocente": 0,
+    "pregunta en pie": 1
+   },
+   "pregunta_en_pie": [
+    1,
+    10,
+    0.003,
+    0.445
+   ]
+  },
+  "fraccionamiento-repartido · vigente": {
+   "n": 4,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 0,
+    "explicación inocente": 0,
+    "pregunta en pie": 4
+   },
+   "pregunta_en_pie": [
+    4,
+    4,
+    0.398,
+    1.0
+   ]
+  },
+  "fraccionamiento-repartido-corte-de-mes · quitada": {
+   "n": 5,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 4,
+    "explicación inocente": 0,
+    "pregunta en pie": 1
+   },
+   "pregunta_en_pie": [
+    1,
+    5,
+    0.005,
+    0.716
+   ]
+  },
+  "fraccionamiento-repartido-corte-de-mes · vigente": {
+   "n": 4,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 1,
+    "explicación inocente": 0,
+    "pregunta en pie": 3
+   },
+   "pregunta_en_pie": [
+    3,
+    4,
+    0.194,
+    0.994
+   ]
+  }
+ },
+ "veredicto": "la lista unida reemplaza a las tres",
+ "criterios": {
+  "en_pie_max": 10
+ },
+ "casos": [
+  {
+   "caso": "S001",
+   "clave": "d35dcfec3e",
+   "regla": "fraccionamiento-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 1,
+   "caja": 2,
+   "nota": "Solo «MEDICINAS»: no dice qué se compró (regla 6)."
+  },
+  {
+   "caso": "S002",
+   "clave": "2f2fef0fd9",
+   "regla": "fraccionamiento-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 1,
+   "caja": 2,
+   "nota": "Solo «MEDICINAS»: no dice qué se compró (regla 6)."
+  },
+  {
+   "caso": "S003",
+   "clave": "498f7de0b1",
+   "regla": "fraccionamiento-repartido-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«Medicamento» con código de cuadro y solicitudes distintas: no dice qué fármaco (regla 6)."
+  },
+  {
+   "caso": "S004",
+   "clave": "f9b2503b88",
+   "regla": "fraccionamiento-repartido",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "«Adquisición de medicamentos» con códigos de trámite: sin objeto claro (regla 6); ningún pedido común suma 3 órdenes sobre el tope."
+  },
+  {
+   "caso": "S005",
+   "clave": "0cc4238b33",
+   "regla": "fraccionamiento-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 1,
+   "caja": 2,
+   "nota": "«Materiales consumibles» para diferentes áreas: no dice qué bien (regla 6)."
+  },
+  {
+   "caso": "S006",
+   "clave": "4effa09db6",
+   "regla": "fraccionamiento-repartido",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 5,
+   "caja": 2,
+   "nota": "«Medicamentos fuera de petitorio» sin decir cuáles, en redes distintas (regla 6)."
+  },
+  {
+   "caso": "S007",
+   "clave": "cde82e1ac1",
+   "regla": "fraccionamiento-repartido",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 6,
+   "caja": 2,
+   "nota": "Solo códigos de pedido y cuadro: no dice qué se compró (regla 6)."
+  },
+  {
+   "caso": "S008",
+   "clave": "8032ffbe3e",
+   "regla": "fraccionamiento-corte-de-mes",
+   "rama": "vigente",
+   "objeto": "BIENES",
+   "proveedores": 1,
+   "caja": 4,
+   "nota": "Implementos de seguridad, misma meta, 3 órdenes que juntas superan el tope (reglas 1 y 4)."
+  },
+  {
+   "caso": "S009",
+   "clave": "0c1f8b6a22",
+   "regla": "fraccionamiento-repartido",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "«Materiales consumibles» para diferentes oficinas: no dice qué bien (regla 6)."
+  },
+  {
+   "caso": "S010",
+   "clave": "92c900e413",
+   "regla": "fraccionamiento-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 1,
+   "caja": 2,
+   "nota": "Solo «MEDICINAS»: no dice qué se compró (regla 6)."
+  },
+  {
+   "caso": "S011",
+   "clave": "a687634b38",
+   "regla": "fraccionamiento-repartido-corte-de-mes",
+   "rama": "vigente",
+   "objeto": "SERVICIOS",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "Alimentación de periodos ya ejecutados (enero y febrero) pagada después (regla 7)."
+  },
+  {
+   "caso": "S012",
+   "clave": "c97c627d71",
+   "regla": "fraccionamiento-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 1,
+   "caja": 2,
+   "nota": "«Material de laboratorio» sin decir qué, con expedientes distintos (regla 6)."
+  },
+  {
+   "caso": "S013",
+   "clave": "1edf2504f0",
+   "regla": "fraccionamiento-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 1,
+   "caja": 2,
+   "nota": "Solo «MEDICINAS»: no dice qué se compró (regla 6)."
+  },
+  {
+   "caso": "S014",
+   "clave": "6405e48cf4",
+   "regla": "fraccionamiento-repartido",
+   "rama": "vigente",
+   "objeto": "BIENES",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "Combustible para varias metas: mismo bien aunque cambie el destino; 8 órdenes sobre el tope (regla 1)."
+  },
+  {
+   "caso": "S015",
+   "clave": "d39fcf2312",
+   "regla": "fraccionamiento-corte-de-mes",
+   "rama": "vigente",
+   "objeto": "BIENES",
+   "proveedores": 1,
+   "caja": 4,
+   "nota": "Malla de alambre y grapas, misma familia de bienes; 3 órdenes sobre el tope (regla 1)."
+  },
+  {
+   "caso": "S016",
+   "clave": "c6dade5ad3",
+   "regla": "fraccionamiento-repartido-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«Consumibles» sin decir qué bien (regla 6)."
+  },
+  {
+   "caso": "S017",
+   "clave": "a2e5334b61",
+   "regla": "fraccionamiento-repartido",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "Consumibles de análisis y de purificación de agua, genéricos y distintos; el tope solo se pasa con la orden distinta (reglas 6 y 8)."
+  },
+  {
+   "caso": "S018",
+   "clave": "9dd74b304d",
+   "regla": "fraccionamiento-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 1,
+   "caja": 2,
+   "nota": "Solo «MEDICINAS»: no dice qué se compró (regla 6)."
+  },
+  {
+   "caso": "S019",
+   "clave": "5e889dcc6d",
+   "regla": "fraccionamiento-repartido-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 6,
+   "caja": 2,
+   "nota": "«Suministros» para usos distintos (inspecciones, mobiliario, infraestructura); lo comparable no llega al tope (reglas 6 y 8)."
+  },
+  {
+   "caso": "S020",
+   "clave": "2f645b6675",
+   "regla": "fraccionamiento-repartido",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "Solo «suministros»: no dice qué se compró (regla 6)."
+  },
+  {
+   "caso": "S021",
+   "clave": "f75f8ad233",
+   "regla": "fraccionamiento-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 1,
+   "caja": 2,
+   "nota": "«Adquisición de medicinas» sin decir cuáles (regla 6)."
+  },
+  {
+   "caso": "S022",
+   "clave": "1210e6214d",
+   "regla": "fraccionamiento-repartido",
+   "rama": "vigente",
+   "objeto": "BIENES",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "Víveres frescos para dietas de pacientes, misma familia, 8 órdenes el mismo día muy sobre el tope (regla 1)."
+  },
+  {
+   "caso": "S023",
+   "clave": "3f4077fb18",
+   "regla": "fraccionamiento-repartido-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 6,
+   "caja": 2,
+   "nota": "«Productos farmacéuticos»: ejemplo literal de sin objeto claro (regla 6)."
+  },
+  {
+   "caso": "S024",
+   "clave": "453809c978",
+   "regla": "fraccionamiento-repartido",
+   "rama": "vigente",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "Cemento, 4 órdenes que juntas superan el tope (regla 1)."
+  },
+  {
+   "caso": "S025",
+   "clave": "73c5822965",
+   "regla": "fraccionamiento-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 1,
+   "caja": 2,
+   "nota": "«Compra de medicamentos por SIS» sin decir cuáles (regla 6)."
+  },
+  {
+   "caso": "S026",
+   "clave": "b82cd359fe",
+   "regla": "fraccionamiento-repartido",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 6,
+   "caja": 2,
+   "nota": "«Finalidad genérica»: no dice qué se compró (regla 6)."
+  },
+  {
+   "caso": "S027",
+   "clave": "b6ddc7017c",
+   "regla": "fraccionamiento-corte-de-mes",
+   "rama": "vigente",
+   "objeto": "BIENES",
+   "proveedores": 1,
+   "caja": 4,
+   "nota": "Mismo producto (test de aliento), 3 órdenes que juntas superan el tope (regla 1)."
+  },
+  {
+   "caso": "S028",
+   "clave": "bd7d7fad90",
+   "regla": "fraccionamiento-repartido-corte-de-mes",
+   "rama": "vigente",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "Víveres como incentivos, misma familia aunque cambie el destino; 3 órdenes sobre el tope (regla 1)."
+  },
+  {
+   "caso": "S029",
+   "clave": "8006d549c2",
+   "regla": "fraccionamiento-repartido",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 5,
+   "caja": 2,
+   "nota": "«Adquisición de medicamentos» sin decir cuáles (regla 6)."
+  },
+  {
+   "caso": "S030",
+   "clave": "9f91f4dfe8",
+   "regla": "fraccionamiento-repartido",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«Suministros» para volquete, retroexcavadora y semáforos: sin objeto claro y fines distintos (regla 6)."
+  },
+  {
+   "caso": "S031",
+   "clave": "5732f40b05",
+   "regla": "fraccionamiento-corte-de-mes",
+   "rama": "vigente",
+   "objeto": "BIENES",
+   "proveedores": 1,
+   "caja": 2,
+   "nota": "Solo nombra proyectos distintos sin decir qué bien; ningún proyecto reúne 3 órdenes (reglas 3, 6 y 8)."
+  },
+  {
+   "caso": "S032",
+   "clave": "3d04055c5d",
+   "regla": "fraccionamiento-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 1,
+   "caja": 2,
+   "nota": "Solo «MEDICINAS»: no dice qué se compró (regla 6)."
+  },
+  {
+   "caso": "S033",
+   "clave": "6937226d92",
+   "regla": "fraccionamiento-repartido-corte-de-mes",
+   "rama": "vigente",
+   "objeto": "SERVICIOS",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "Mantenimiento de maquinaria, misma necesidad aunque cambie la máquina; 4 órdenes sobre el tope (regla 2)."
+  },
+  {
+   "caso": "S034",
+   "clave": "597f68dff8",
+   "regla": "fraccionamiento-repartido",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "Equipos de cómputo (CPU y monitor), 5 órdenes que juntas superan el tope (regla 1)."
+  },
+  {
+   "caso": "S035",
+   "clave": "b162cac714",
+   "regla": "fraccionamiento-repartido-corte-de-mes",
+   "rama": "vigente",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "Diésel, 3 órdenes que juntas superan el tope (regla 1)."
+  },
+  {
+   "caso": "S036",
+   "clave": "f36124129a",
+   "regla": "fraccionamiento-repartido-corte-de-mes",
+   "rama": "quitada",
+   "objeto": "BIENES",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "Tóner para impresoras del mismo requerimiento, 3 órdenes sobre el tope (regla 1)."
+  },
+  {
+   "caso": "S037",
+   "clave": "f589c4a453",
+   "regla": "fraccionamiento-repartido",
+   "rama": "vigente",
+   "objeto": "BIENES",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "Implementos de seguridad para la misma actividad, 3 órdenes sobre el tope (regla 1)."
+  }
+ ]
+}

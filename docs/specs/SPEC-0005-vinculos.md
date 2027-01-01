@@ -1,6 +1,6 @@
 # SPEC-0005: análisis de vínculos: ¿se reparte una compra entre empresas de las mismas personas?
 
-Estado: medida · 2026-12-31 · **Candidata experimental** por la regla fijada, con dos reservas que la hacen frágil (ver Veredicto) · Encargo de la dueña: explorar estrategias nuevas de detección y medir si alguna aporta
+Estado: **cerrada con resultado negativo** · 2027-01-01 · La primera muestra (2026-12-31) la dejó como candidata frágil; la [confirmación](#confirmacion) no la sostuvo: el vínculo no aporta y no nace ninguna regla · Encargo de la dueña: explorar estrategias nuevas de detección y medir si alguna aporta
 
 ## Problema
 `fraccionamiento` v2 es precisa (38 de 40) pero ve más o menos la mitad de las celdas con pregunta (fase 2 de [SPEC-0002](SPEC-0002-validar-reglas.md#fase-2)). Por diseño agrupa por proveedor: si una entidad reparte la misma necesidad entre **dos empresas distintas**, ninguna supera el tope sola y no hay alerta. La fase 2 lo dejó fuera de alcance («necesidades repartidas entre proveedores distintos»).
@@ -177,3 +177,26 @@ La misma de la primera muestra (`vinculos.py abrir` la aplica tal cual), ahora s
 - (c) la rama vinculada supera a la base con p < 0,05 (Fisher, una cola).
 
 **Si se cumplen las tres: se confirma** y nace `fraccionamiento-vinculado` como regla experimental (punto 2 del «Siguiente paso»). **Si falla cualquiera: no se confirma.** El negativo se publica aquí, no se escribe la regla, y la pregunta de la línea base («la misma necesidad repartida entre dos proveedores») queda para su propia spec. No hay una tercera vía ni se mira otra lectura del criterio para rescatarla.
+
+### Resultado (2027-01-01)
+**Sello antes de revisar.** Commit `82ea205`, [`vinculos-spec0005-vinculos-confirmacion-1.sello.json`](../muestras/vinculos-spec0005-vinculos-confirmacion-1.sello.json): 252 celdas vinculadas y 316 de base, todas de 2 proveedores, en la mitad de prueba y sin las 60 ya revisadas; script `02d005b8…` (el del commit `c1e6fb1`, donde quedó fijado este protocolo). Revisó un agente las 100 celdas a ciegas con el criterio de arriba, y después abrió la llave. `vinculos.py abrir` comprobó que la llave coincide con el sello. Resultado sin nombres: [`…confirmacion-1.resultado.json`](../muestras/vinculos-spec0005-vinculos-confirmacion-1.resultado.json).
+
+| Rama (2 proveedores) | n | Pregunta en pie | IC95 exacto | Sin pregunta | Explicación inocente |
+|---|---|---|---|---|---|
+| Vinculada | 50 | **30 (60 %)** | 45–74 % | 20 | 0 |
+| Base sin vínculo | 50 | **33 (66 %)** | 51–79 % | 15 | 2 |
+
+Fisher, una cola: **p = 0,80**. Diferencia −6 puntos (IC95 aproximado −25 a +13).
+
+**Veredicto según la regla fijada: no se confirma.** (a) se cumple (252 ≥ 100); (b) falla: 60 % < 80 % y el extremo inferior del IC95, 45 %, queda bajo el 60 %; (c) falla: la rama vinculada no supera a la base. **No se escribe `fraccionamiento-vinculado`.** Ni siquiera pasando a caja 4 las cinco celdas vinculadas más dudosas de caja 2, (c) se cumpliría: 35/50 frente a 33/50 da p = 0,42.
+
+**Por qué no se sostiene** (notas por regla del criterio, sin nombres): en la rama vinculada, 10 de los 20 «sin pregunta» son descripciones que no dicen qué se compró (regla 6: «material médico», «dispositivos médicos», «medicamentos»), 4 son pagos de servicios ya prestados (regla 7), 3 son mantenimientos de clase distinta (regla 5) y 1 son obras en sitios distintos (regla 3). En la base pesan más las obras en sitios distintos (5) y las sumas que solo llegan al tope con otra cosa (2). El vínculo no hace que la necesidad sea la misma más a menudo.
+
+**Cómo leerlo junto con la primera muestra.** Aquella dio 28 de 30 con un criterio más amplio, no escrito caso por caso, y mezclaba celdas de 2 y 3 proveedores; esta fija el criterio antes, iguala el número de proveedores y tiene 50 por rama. No se suman: miden con criterios distintos. Lo que queda firme es lo que ya advertían las reservas: la ventaja de la primera muestra venía de la composición y del criterio, no del vínculo. Con esta potencia (0,74 si la realidad fuera 93 % frente a 75 %), una diferencia grande a favor del vínculo habría tenido buenas probabilidades de verse; una pequeña no se puede descartar.
+
+**Lo que no dice.** Revisó un agente, no una persona: falta que alguien repita al menos 20 casos. Con la regla 6, la rama vinculada pierde muchas celdas de compras de salud descritas de forma genérica; con requerimientos o el PAC, algunas podrían resultar la misma necesidad. No se verificó que la persona siguiera en ambas empresas en el mes (la lista es la vigente a su fecha de corte).
+
+### Qué queda
+- **El vínculo queda como contexto, no como regla.** Que dos proveedores de una celda compartan persona es un dato verificable que podría mostrarse en el expediente o en el perfil del proveedor; no se mide aquí ni se hace.
+- **La pregunta de la línea base** («la misma necesidad repartida entre dos proveedores cualesquiera») se sostuvo en 33 de 50 (IC95 51–79 %) con este criterio, en un universo del orden de 2 600 celdas de 2 proveedores (327 × 8 en la mitad de prueba). Si se quiere como regla, necesita su propia spec y su propia medida, con semilla nueva; esta spec no la adopta.
+- `scripts/vinculos.py` queda como instrumento de medida, con su prueba en CI.

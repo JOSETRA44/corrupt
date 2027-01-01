@@ -1,0 +1,878 @@
+{
+ "sello": {
+  "spec": "SPEC-0005",
+  "semilla": "spec0005-vinculos-confirmacion-1",
+  "n_por_rama": 50,
+  "casos": 100,
+  "mitad": "prueba: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) >= '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "poblacion_mitad_prueba": {
+   "vinculada": 252,
+   "base": 316
+  },
+  "submuestra_base": "substr(md5('corrup-vinculos-base|' || entidad_ruc || '|' || strftime(periodo, '%m/%Y')), 1, 1) IN ('0', '1') (x8)",
+  "max_empresas_por_persona": 10,
+  "empresas_por_celda": 2,
+  "excluidas_por_revisadas": 60,
+  "fraccionamiento_sha256": "a2a0cd96076057328246e4721ff8fe2998364fdedc858c103372a7d90c7e8154",
+  "vinculos_py_sha256": "02d005b8805a21338b101196a05943575bcf35362de75da8d8e84fcb2f515101",
+  "socio_parquet_sha256": "04339de54d821077b2b5130e9bc0f54b94a5d202e51e176ca320567cfc5985fa",
+  "sha256_hoja": "34f92dde28b8c325c68c938c51debbd70d87a27da05dcb86f222122d329360ef",
+  "sha256_llave": "99dacd8d32d5bd99a35c99bad2ca9fe33678fc669ce850b9f3409012ada85261",
+  "sellado": "2027-01-01T04:59:25+00:00"
+ },
+ "ramas": {
+  "vinculada": {
+   "n": 50,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 20,
+    "explicación inocente": 0,
+    "pregunta en pie": 30
+   },
+   "pregunta_en_pie": [
+    30,
+    50,
+    0.452,
+    0.736
+   ],
+   "afirmacion_sostenida": [
+    30,
+    50,
+    0.452,
+    0.736
+   ]
+  },
+  "base": {
+   "n": 50,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 15,
+    "explicación inocente": 2,
+    "pregunta en pie": 33
+   },
+   "pregunta_en_pie": [
+    33,
+    50,
+    0.512,
+    0.788
+   ],
+   "afirmacion_sostenida": [
+    35,
+    50,
+    0.554,
+    0.821
+   ]
+  }
+ },
+ "casos": [
+  {
+   "caso": "V001",
+   "clave": "f3693d62a4",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "listones de madera (1)"
+  },
+  {
+   "caso": "V002",
+   "clave": "0ce109a37e",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "el mismo proyecto citado (4)"
+  },
+  {
+   "caso": "V003",
+   "clave": "fbf51eb99d",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«insumos de laboratorio» sin decir cuáles (6)"
+  },
+  {
+   "caso": "V004",
+   "clave": "9eed472fe6",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "V005",
+   "clave": "b62c8bfcca",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "diésel para distintas obras; bienes consolidables (1)"
+  },
+  {
+   "caso": "V006",
+   "clave": "6a7db664ac",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "equipos menores de construcción; misma familia (1)"
+  },
+  {
+   "caso": "V007",
+   "clave": "d59a477beb",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "la misma enzima (1)"
+  },
+  {
+   "caso": "V008",
+   "clave": "54f2126289",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "mantenimiento correctivo de vehículos (2)"
+  },
+  {
+   "caso": "V009",
+   "clave": "adad5edafe",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "acondicionamientos distintos: servicios higiénicos"
+  },
+  {
+   "caso": "V010",
+   "clave": "a3204a1f4d",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "repuestos para vehículos (1)"
+  },
+  {
+   "caso": "V011",
+   "clave": "6fe9b2153f",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "alquiler de sonido y equipos para eventos (2)"
+  },
+  {
+   "caso": "V012",
+   "clave": "7f02f459ed",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "mantenimiento correctivo de vehículos y maquinaria (2)"
+  },
+  {
+   "caso": "V013",
+   "clave": "3bcb7dcad3",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«apoyo general» no dice qué se compró (6)"
+  },
+  {
+   "caso": "V014",
+   "clave": "4424c060a0",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "vestuario y accesorios de seguridad (1)"
+  },
+  {
+   "caso": "V015",
+   "clave": "6a62069aed",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "materiales de ferretería (1)"
+  },
+  {
+   "caso": "V016",
+   "clave": "4748cd05d1",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "material granular (1)"
+  },
+  {
+   "caso": "V017",
+   "clave": "b837d7d8f2",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "limpieza de locales (2)"
+  },
+  {
+   "caso": "V018",
+   "clave": "d2a8d7d1d1",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "introductores vasculares (1)"
+  },
+  {
+   "caso": "V019",
+   "clave": "170ffbc792",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "mantenimientos distintos del mismo colegio: cancha"
+  },
+  {
+   "caso": "V020",
+   "clave": "5e24bcc55b",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "alquiler de maquinaria para el mismo proyecto (2 y 4)"
+  },
+  {
+   "caso": "V021",
+   "clave": "50e02cbc42",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "afirmado para distintas obras; bienes consolidables (1)"
+  },
+  {
+   "caso": "V022",
+   "clave": "fadce59127",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "pagos del mes anterior ya servido (7)"
+  },
+  {
+   "caso": "V023",
+   "clave": "2cb4ab92ec",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "combustible para distintas metas (1)"
+  },
+  {
+   "caso": "V024",
+   "clave": "5b8aa8bd6e",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "insumos de laboratorio e insumos médicos sin detalle (6)"
+  },
+  {
+   "caso": "V025",
+   "clave": "ee7332b2c1",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "alquiler de stand y alquiler de local son servicios distintos; sin el local no llega al tope (8)"
+  },
+  {
+   "caso": "V026",
+   "clave": "f06533bc93",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "diésel (1)"
+  },
+  {
+   "caso": "V027",
+   "clave": "5bb440fcfa",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«material estratégico» no dice qué (6)"
+  },
+  {
+   "caso": "V028",
+   "clave": "db13a27fa2",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "expedientes técnicos de proyectos distintos nombrados (3)"
+  },
+  {
+   "caso": "V029",
+   "clave": "1a4090e213",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "servicio de excavadora; alquiler de maquinaria (2)"
+  },
+  {
+   "caso": "V030",
+   "clave": "cfce91419e",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "transporte terrestre de personas (2)"
+  },
+  {
+   "caso": "V031",
+   "clave": "5390b20dfa",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "mantenimiento de caminos vecinales distintos (3)"
+  },
+  {
+   "caso": "V032",
+   "clave": "865f661363",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "sistemas de derivación; misma familia (1)"
+  },
+  {
+   "caso": "V033",
+   "clave": "3338839796",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«dispositivos médicos» sin decir cuáles (6)"
+  },
+  {
+   "caso": "V034",
+   "clave": "2237959d89",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "materiales de aseo y limpieza (1)"
+  },
+  {
+   "caso": "V035",
+   "clave": "a4308d4cc0",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 3,
+   "nota": "la descripción dice que es para atender una emergencia"
+  },
+  {
+   "caso": "V036",
+   "clave": "a3c9d2d837",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "repuestos para maquinaria (1)"
+  },
+  {
+   "caso": "V037",
+   "clave": "f4aa5ff9dc",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "consultorías con objetos distintos o cortados (6)"
+  },
+  {
+   "caso": "V038",
+   "clave": "3a7e6f9893",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«medicamentos» sin detalle"
+  },
+  {
+   "caso": "V039",
+   "clave": "8434a6a2f2",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "emulsión asfáltica (1)"
+  },
+  {
+   "caso": "V040",
+   "clave": "5192cee01a",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "implementación de bibliotecas en provincias distintas (3)"
+  },
+  {
+   "caso": "V041",
+   "clave": "9ad4c68ff9",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "alquiler y puesta en operación de grupos electrógenos (2)"
+  },
+  {
+   "caso": "V042",
+   "clave": "f24ebe58c7",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "la descripción no dice qué se compró (6)"
+  },
+  {
+   "caso": "V043",
+   "clave": "b476f0a074",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "repuestos y accesorios para vehículos (1)"
+  },
+  {
+   "caso": "V044",
+   "clave": "010e9e39d0",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«material médico» para servicios distintos (6)"
+  },
+  {
+   "caso": "V045",
+   "clave": "a7b44257df",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "EPP para distintas obras (1)"
+  },
+  {
+   "caso": "V046",
+   "clave": "7cb7634f14",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«dispositivos médicos» sin decir cuáles (6)"
+  },
+  {
+   "caso": "V047",
+   "clave": "e482eaeb50",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "diésel y gasohol para distintas metas (1)"
+  },
+  {
+   "caso": "V048",
+   "clave": "751bfb051d",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "EPP (1)"
+  },
+  {
+   "caso": "V049",
+   "clave": "04fe1ad697",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "limpieza integral de locales (2)"
+  },
+  {
+   "caso": "V050",
+   "clave": "ee1ac32f40",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "mantenimientos de clase distinta en penales distintos (5)"
+  },
+  {
+   "caso": "V051",
+   "clave": "c5e20c8f80",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "útiles de escritorio (1)"
+  },
+  {
+   "caso": "V052",
+   "clave": "a58429f686",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "órdenes generadas para pagar alquileres ya prestados (7)"
+  },
+  {
+   "caso": "V053",
+   "clave": "a10451b9f9",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "vaso de leche y repuestos son otra cosa; lo de vaso de leche es de un solo proveedor (8)"
+  },
+  {
+   "caso": "V054",
+   "clave": "6e5cff0b7d",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "mismos medicamentos del mismo requerimiento citado; ambiguo frente a la regla 6"
+  },
+  {
+   "caso": "V055",
+   "clave": "9a49c15d09",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«equipos médicos» sin decir cuáles (6)"
+  },
+  {
+   "caso": "V056",
+   "clave": "a500d41cc3",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "bienes distintos"
+  },
+  {
+   "caso": "V057",
+   "clave": "21b301afae",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "alimentos y bebidas (1)"
+  },
+  {
+   "caso": "V058",
+   "clave": "d424351e5a",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "mantenimiento de losas deportivas distintas nombradas (3)"
+  },
+  {
+   "caso": "V059",
+   "clave": "e5e6d022a0",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "V060",
+   "clave": "1f31bcf377",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "diésel para obras distintas (1)"
+  },
+  {
+   "caso": "V061",
+   "clave": "8c512b7618",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "alimentos para el mismo centro (1)"
+  },
+  {
+   "caso": "V062",
+   "clave": "eb35cab4f4",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "alimentos de un mes anterior ya consumido (7)"
+  },
+  {
+   "caso": "V063",
+   "clave": "7ea0d3409a",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«insumos médicos» sin detalle (6)"
+  },
+  {
+   "caso": "V064",
+   "clave": "3bf273a65b",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 3,
+   "nota": "ambulancia aérea para pacientes identificados"
+  },
+  {
+   "caso": "V065",
+   "clave": "8a61cb266e",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "bienes de ayuda humanitaria; no declara emergencia"
+  },
+  {
+   "caso": "V066",
+   "clave": "7455dac19d",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "herramientas manuales (1)"
+  },
+  {
+   "caso": "V067",
+   "clave": "2c9cb1dace",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "material dental (1)"
+  },
+  {
+   "caso": "V068",
+   "clave": "084243639f",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "uniformes de verano (1)"
+  },
+  {
+   "caso": "V069",
+   "clave": "2f961e610b",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "cemento (1)"
+  },
+  {
+   "caso": "V070",
+   "clave": "2130ea5011",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "repuestos para maquinaria (1)"
+  },
+  {
+   "caso": "V071",
+   "clave": "ada6b5bea0",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«materiales del rubro edificios» es el nombre de una clase (6)"
+  },
+  {
+   "caso": "V072",
+   "clave": "d50b9de7c1",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "mantenimiento correctivo de equipos médicos (2)"
+  },
+  {
+   "caso": "V073",
+   "clave": "07cdf6235f",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "transporte terrestre de pacientes referidos"
+  },
+  {
+   "caso": "V074",
+   "clave": "18297eeb68",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«dispositivos médicos» sin decir cuáles (6)"
+  },
+  {
+   "caso": "V075",
+   "clave": "e88f0cc138",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "tóner (1)"
+  },
+  {
+   "caso": "V076",
+   "clave": "596dc6fc54",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "organización de eventos (2)"
+  },
+  {
+   "caso": "V077",
+   "clave": "fe5f7c9364",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "cemento portland (1)"
+  },
+  {
+   "caso": "V078",
+   "clave": "496ff5ca86",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "diésel (1)"
+  },
+  {
+   "caso": "V079",
+   "clave": "ffb2e37e4f",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "materiales de construcción; bienes consolidables (1)"
+  },
+  {
+   "caso": "V080",
+   "clave": "5f8435e729",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«material de mantenimiento» sin detalle (6)"
+  },
+  {
+   "caso": "V081",
+   "clave": "275501d449",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "liquidaciones técnicas y financieras; no nombra proyectos distintos"
+  },
+  {
+   "caso": "V082",
+   "clave": "b2c86641b3",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "mantenimientos de clase distinta (5)"
+  },
+  {
+   "caso": "V083",
+   "clave": "c952832da5",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "obras en plazas distintas; la repetida es de un solo proveedor (3)"
+  },
+  {
+   "caso": "V084",
+   "clave": "5476aa3083",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "mantenimientos de clase distinta (5)"
+  },
+  {
+   "caso": "V085",
+   "clave": "90273ad5bd",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "llantas (1)"
+  },
+  {
+   "caso": "V086",
+   "clave": "9341650f88",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "diésel (1)"
+  },
+  {
+   "caso": "V087",
+   "clave": "5104c1ecc0",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "el mismo test de laboratorio (1)"
+  },
+  {
+   "caso": "V088",
+   "clave": "b2f27fe331",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "insumos del vaso de leche (1)"
+  },
+  {
+   "caso": "V089",
+   "clave": "37c5bea00b",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "consultores para fichas técnicas"
+  },
+  {
+   "caso": "V090",
+   "clave": "247f5163e8",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "alquiler de camionetas (2)"
+  },
+  {
+   "caso": "V091",
+   "clave": "a8f522c542",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "V092",
+   "clave": "db37e2f75d",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "EPP (1)"
+  },
+  {
+   "caso": "V093",
+   "clave": "377d6ab2dc",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "mantenimiento de infraestructura en hospitales distintos (3)"
+  },
+  {
+   "caso": "V094",
+   "clave": "4d17b65ebf",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "«material médico» sin detalle (6)"
+  },
+  {
+   "caso": "V095",
+   "clave": "1594fe26a9",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "la descripción solo cita oficios y una transferencia (6)"
+  },
+  {
+   "caso": "V096",
+   "clave": "40518ab36b",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "diésel (1)"
+  },
+  {
+   "caso": "V097",
+   "clave": "cbcd98af36",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "mantenimiento correctivo de vehículos (2)"
+  },
+  {
+   "caso": "V098",
+   "clave": "43689502c9",
+   "rama": "vinculada",
+   "empresas": 2,
+   "caja": 2,
+   "nota": "pagos del mes anterior ya servido (7)"
+  },
+  {
+   "caso": "V099",
+   "clave": "b7ce370c18",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "voladura de rocas del mismo proyecto (4)"
+  },
+  {
+   "caso": "V100",
+   "clave": "1c86802f3d",
+   "rama": "base",
+   "empresas": 2,
+   "caja": 4,
+   "nota": "implementación de eventos (2)"
+  }
+ ],
+ "veredicto": "descartada: la pregunta no se sostiene lo bastante",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": false,
+  "c_supera_base": false,
+  "ic95_bajo_vinculada": 0.452,
+  "fisher_p_una_cola": 0.7962
+ }
+}

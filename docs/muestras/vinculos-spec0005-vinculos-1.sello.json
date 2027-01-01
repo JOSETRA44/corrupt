@@ -1,0 +1,21 @@
+{
+ "spec": "SPEC-0005",
+ "semilla": "spec0005-vinculos-1",
+ "n_por_rama": 30,
+ "casos": 60,
+ "mitad": "prueba: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) >= '8'",
+ "meses": "2024-01 a 2026-11 (35)",
+ "poblacion_mitad_prueba": {
+  "vinculada": 307,
+  "base": 444
+ },
+ "submuestra_base": "substr(md5('corrup-vinculos-base|' || entidad_ruc || '|' || strftime(periodo, '%m/%Y')), 1, 1) = '0' (x16)",
+ "max_empresas_por_persona": 10,
+ "base_max_empresas": 3,
+ "fraccionamiento_sha256": "a2a0cd96076057328246e4721ff8fe2998364fdedc858c103372a7d90c7e8154",
+ "vinculos_py_sha256": "a2cf1f34e1b51c8a2fb8bf9d5ec57da12b75d3da540f7d35dd93d4c45ef293e0",
+ "socio_parquet_sha256": "04339de54d821077b2b5130e9bc0f54b94a5d202e51e176ca320567cfc5985fa",
+ "sha256_hoja": "2aeebdb18f4ae8a39aeff953376590bce44699b1a6cc44876c917b4a09de4dce",
+ "sha256_llave": "882f45f354aad548727df049740d2aa3e4f8463603ad5ab8bb79da0fd45dca47",
+ "sellado": "2027-01-01T01:11:04+00:00"
+}

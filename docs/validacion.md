@@ -47,5 +47,8 @@ Dos muestras selladas de la mitad de prueba ([sello y resultado de alertas nueva
 
 No pasó la regla de decisión, y la v2 sigue vigente ([fase 3](specs/SPEC-0002-validar-reglas.md#fase-3)).
 
+## Estrategia nueva, 2026-12-31: compras repartidas entre empresas vinculadas
+Semilla `spec0005-vinculos-1`: 30 celdas nuevas de la rama vinculada y 30 de una línea base sin vínculo, de una mitad de prueba propia, en una hoja ciega ([sello](muestras/vinculos-spec0005-vinculos-1.sello.json), [resultado](muestras/vinculos-spec0005-vinculos-1.resultado.json)). La pregunta se sostiene en 28 de 30 vinculadas (IC95 78–99 %) y en 20 de 30 de la base (47–83 %); Fisher p = 0,011. Pasa la regla fijada como candidata experimental, pero la ventaja sobre la base no resiste comparar solo celdas de 2 proveedores (p = 0,30) ni la lectura estricta de «misma necesidad» (p = 0,13). No es una regla todavía ([SPEC-0005](specs/SPEC-0005-vinculos.md)).
+
 ## Pendiente: `monto-crece` v2
 Fijada el 2026-12-31 con la semilla `spec0002-monto-crece-v2-1`: 30 casos de la mitad de prueba, excluidos los 8 de la v1. Se ejecuta con `scripts/validar.py sellar` donde el OECE responda ([SPEC-0002, fase 4](specs/SPEC-0002-validar-reglas.md#fase-4)). Aquí no se pudo: el OECE responde 403.

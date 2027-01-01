@@ -1,6 +1,6 @@
 # SPEC-0017: probar las reglas contra casos ya documentados
 
-Estado: en curso · 2027-01-01 · Origen: pedido del dueño («ver noticias de casos denunciados y si el algoritmo es capaz de detectarlos»)
+Estado: hecha · 2027-01-01 · Origen: pedido del dueño («ver noticias de casos denunciados y si el algoritmo es capaz de detectarlos»)
 
 ## Problema
 Hasta hoy solo se medía la **precisión**: de lo que una regla señala, cuánto se sostiene. Nadie había preguntado lo contrario: de los casos que la Contraloría o la prensa ya documentaron, ¿cuántos habría señalado `corrup`? Además, casi todo el trabajo reciente trata una sola trampa, el fraccionamiento.
@@ -15,8 +15,8 @@ Un banco de casos con su fuente y una orden que dice, por cada uno, si alguna re
 - Cada caso se marca `diseno` (sirvió para idear una regla) o `ciego` (se buscó después de idearlas). **Acertar un caso de diseño no demuestra nada.**
 - Que aparezca una alerta cuenta solo si trata de los mismos hechos: misma entidad, mismas fechas y mismas órdenes o proceso.
 
-## Dos reglas nuevas
-Salen de los casos de diseño. Ninguna nombra entidades ni proveedores.
+## Dos candidatas
+Salen de los casos de diseño. Ninguna pasó la medida. Ninguna nombra entidades ni proveedores.
 
 - **`directa-inusual`**: contratación directa de un millón de soles o más en algo que otras 10 entidades o más compran con concurso al menos el 80 % de las veces.
 - **`sin-proceso-habitual`**: la entidad declaró «sin proceso de selección previo» la misma compra al mismo proveedor en dos años o más, por 500 000 soles o más en total.
@@ -35,7 +35,7 @@ En la duda, no está en pie. Solo se miran los datos abiertos, no la resolución
 
 ### Resultado de la primera muestra
 - `directa-inusual` v1: en pie en **36 de 50** (72 %, IC95 58–83 %). No pasa.
-- `sin-proceso-habitual`: en pie en **13 de 25** (52 %, IC95 34–70 %). No pasa y queda en [candidatas](../candidatas/sin-proceso-habitual/). Detecta su caso de diseño, el seguro médico del Congreso, pero la mitad de lo demás son temas sin objeto.
+- `sin-proceso-habitual`: en pie en **13 de 25** (52 %, IC95 33–70 %). No pasa y queda en [candidatas](../candidatas/sin-proceso-habitual/). Detecta su caso de diseño, el seguro médico del Congreso, pero la mitad de lo demás son temas sin objeto.
 
 ### Segunda medida, fijada antes de revisar
 La v2 de `directa-inusual` quita lo que explicaba 7 de los 14 fallos: supervisiones, emergencias escritas de otro modo, compras excepcionales y las que ordena una ley. Se mide con 50 alertas nuevas (semilla `spec0017-directa-2`), sin las vistas al diseñar ni las 50 de la v1. Mismo criterio y misma decisión. Es el último intento de esta spec: si no pasa, queda como candidata.
@@ -48,10 +48,32 @@ Una municipalidad dio a la misma persona 23 órdenes en un mes por S/ 190 125, 4
 
 **Medida, fijada antes de revisar:** 50 alertas al azar (semilla `spec0017-persona-1`), sin las 30 del diseño ni las del caso que la inspiró. La pregunta está en pie si las descripciones muestran el mismo servicio, o partes de una misma necesidad, sin explicación a la vista (emergencia, pago de un contrato previo, honorarios). En la duda, no. **Entra si se sostiene en el 80 % o más.**
 
+### Resultado
+En pie en **44 de 50** (88 %, IC95 76–94 %). **Entra** como experimental: 324 alertas en 98 entidades. Los seis fallos son vuelos para pacientes en emergencia (4), traslados aéreos que parecen pasajes y servicios fluviales distintos. Cuatro de las 44 eran discutibles; sin ellas serían 40 de 50, justo en el umbral.
+
+El sello guarda la huella de la lista, no los casos: nombrarían a personas. Se comprueba sobre el commit `296fd7f`, con la base local y la lista de alertas vistas al diseñar, que no se publica. Después del sello solo cambió la ficha, que ahora cita esta medida.
+
+## Resultado del banco
+16 casos, en [`casos/casos.json`](../../casos/casos.json). «Antes» son las diez reglas que había al empezar.
+
+| Casos | Visibles en los datos | Antes | Ahora |
+|---|---|---|---|
+| Ciegos (11) | 5 | 1 | 1, más el de Ate, que ya no es ciego |
+| De diseño (5) | 4, tres de ellos en parte | 0 | 0 |
+
+- **Detectado a ciegas:** los expedientes técnicos de Balsapuerto, con `fraccionamiento`.
+- **Se escapan aunque están en los datos:** Monsefú (40 días, a caballo entre dos meses), el control interno de Arequipa (cuatro órdenes de febrero a noviembre a una persona) y los adicionales de SEAL (24,4 %, bajo el límite legal: el defecto es de trámite).
+- **No están en los datos:** puntajes, ofertas perdedoras, conformidades, entregas. Ninguna regla los verá sin leer documentos (SPEC-0001).
+- El seguro médico del Congreso y el internet de Loreto solo los ven las dos candidatas que no pasaron. Se corren a mano: `scripts/casos.py directa-inusual-v2 sin-proceso-habitual`.
+
+**Límites.** Cinco casos visibles no estiman una sensibilidad. Cuatro páginas de gob.pe no se pudieron leer directamente (rechazan lecturas automáticas): se citan por el resumen del buscador y el banco lo dice (`fuente_leida`). `socios-comunes` no cabe en memoria con `corrup sql`, y `scripts/casos.py` lo avisa. Su tabla de alertas guardada, de una versión anterior, no tenía ninguno de los casos.
+
+**Lo que enseña para la próxima regla:** dos de los tres que se escapan son la misma compra partida fuera de la ventana de un mes. Monsefú y Arequipa pasan a ser casos de diseño de esa regla; hará falta buscar otros ciegos.
+
 ## Criterios de aceptación
-- [ ] CA-1. Las muestras se sellan en un commit anterior a su revisión.
-- [ ] CA-2. `scripts/casos.py` dice por cada caso si se detecta, se escapa o no es visible.
-- [ ] CA-3. Cada regla que entra tiene pruebas de lo que alerta y de lo que no.
+- [x] CA-1. Las muestras se sellan en un commit anterior a su revisión.
+- [x] CA-2. `scripts/casos.py` dice por cada caso si se detecta, se escapa o no es visible.
+- [x] CA-3. Cada regla que entra tiene pruebas de lo que alerta y de lo que no.
 
 ## Fuera de alcance
 El recorte del presupuesto contra la anemia. No es una compra, sino una decisión de gasto: necesita una fuente de presupuesto (SPEC-0004) y preguntas de otro tipo.

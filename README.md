@@ -82,6 +82,7 @@ No usa claves ni contraseñas.
 | `fraccionamiento` | ¿Se dividió una compra para no convocar un concurso? | 4 |
 | `fraccionamiento-repartido` | ¿Se repartió una compra entre varios proveedores para que ninguna orden superara el tope? | 3 |
 | `fraccionamiento-corte-de-mes` | ¿Se dividió una compra entre el final de un mes y el comienzo del siguiente para no convocar un concurso? | 4 |
+| `fraccionamiento-persona` | ¿Se dividió un servicio de una misma persona para no convocar un procedimiento de selección? | 3 |
 | `monto-crece` | ¿Qué justificó que el costo final creciera tanto? | 4 |
 | `postor-unico` | ¿Por qué solo una empresa presentó oferta? | 3 |
 | `concentracion` | ¿Por qué casi siempre gana el mismo proveedor? | 2 |

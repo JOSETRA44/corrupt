@@ -22,7 +22,7 @@ limites = [
   "Agrupa por las dos primeras palabras con contenido del objeto: lo que va antes del destino («para…», «usuario…», «marca…»), sin referencias de trámite («oficio N° …») ni palabras con cifras. Puede separar compras iguales mal descritas o unir algunas distintas.",
   "No cuenta los recibos de agua, luz y alcantarillado, las actualizaciones de órdenes ni los reconocimientos de deuda: no son compras nuevas.",
   "Las entidades no siempre registran todas sus órdenes.",
-  "Excluye servicios de personas naturales, que suelen ser pagos mensuales de locación.",
+  "Excluye servicios de personas naturales, que suelen ser pagos mensuales de locación. Los de alquiler, transporte y similares los mira `fraccionamiento-persona`.",
   "Precisión medida (v2, 2026-12-31): lo que afirma de las órdenes se sostiene en 38 de 40 alertas al azar (IC95 83–99 %), revisadas solo con las descripciones públicas. No mide si hubo fraccionamiento (SPEC-0002, fase 1).",
   "No ve las compras hechas por la plataforma de la central de compras ni los pedidos repetidos con otro número.",
   "No ve la misma compra partida por el cambio de mes (p. ej. del 25 de marzo al 5 de abril): agrupa por mes calendario. Hay 5 249 ventanas de 30 días así, pero en una muestra sellada la pregunta se sostuvo en 26 de 50 (IC95 37–66 %), sobre todo por temas de salud sin objeto y pagos de lo ya servido: no se añadió como regla (SPEC-0013). Con los filtros de `fraccionamiento-repartido`, la v2 sí nació como regla aparte: `fraccionamiento-corte-de-mes` (43 de 50, SPEC-0014).",

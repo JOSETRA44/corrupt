@@ -18,6 +18,7 @@ Lee solo lo demás que necesites:
 | Conectar una fuente | [agregar-una-fuente](docs/agregar-una-fuente.md), [fuentes](docs/fuentes.md) |
 | Interpretar un campo del OECE | [ADR 0002](docs/adr/0002-significado-de-los-datos.md) |
 | Cambiar la arquitectura | [invariantes](docs/invariantes.md), [adr/](docs/adr/) |
+| Saber qué casos conocidos ve y cuáles no | [`casos/`](casos/), [SPEC-0017](docs/specs/SPEC-0017-casos-conocidos.md) |
 | Elegir en qué trabajar | [observaciones/](docs/observaciones/), [specs/](docs/specs/), [deuda-tecnica](docs/deuda-tecnica.md) |
 
 ## Comandos
@@ -31,6 +32,7 @@ cargo clippy --release --workspace --all-targets -- -D warnings
 target\release\corrup estado -f json                            # qué datos hay
 python -I -X utf8 scripts/probar_mcp.py                         # MCP de punta a punta, sin red
 python -I -X utf8 scripts/validar.py                            # muestras para medir reglas
+python -I -X utf8 scripts/casos.py                              # ¿ven las reglas los casos ya documentados?
 python -I -X utf8 scripts/medir.py                              # muestras selladas sin el binario (cualquier sistema)
 python -I -X utf8 scripts/pruebas/probar_validar.py            # prueba validar.py con un sustituto del binario
 python -I -X utf8 scripts/comparar_binario.py <corrup>         # alertas del binario frente a medir.py, mismas órdenes
@@ -40,7 +42,7 @@ Usa siempre `--release`: mezclar perfiles duplica el espacio ocupado.
 
 ## Lo que no debes suponer
 - **«Ofertas» del OECE no son ofertas.** La columna `proceso.ofertas` cuenta de más en casi todos los casos revisados ([OBS-0001](docs/observaciones/OBS-0001-ofertas-del-oece-infladas.md)).
-- **Una regla con muchas alertas no es una regla buena.** Las diez son experimentales.
+- **Una regla con muchas alertas no es una regla buena.** Las once son experimentales.
 - **Cambiar un `.sql` o `.toml` no cambia nada** hasta recompilar (van dentro del binario) y ejecutar `corrup analizar`.
 - **Cero alertas no significa que todo esté bien**: puede faltar la fuente. Mira `corrup estado`.
 - **Varios `corrup` a la vez ya se coordinan**: comparten la pausa por sitio (DT-001), el cortacircuito (DT-017) y la pausa tras un rechazo (DT-018). Si uno recibe un 403 o un captcha, todos dejan ese sitio durante 6 horas. Aun así, prueba primero **un** documento antes de lanzar muchos ([incidente](docs/incidentes/2026-12-30-seace-rechaza-descargas.md)).

@@ -1,0 +1,224 @@
+{
+ "spec": "SPEC-0017",
+ "revisor": "agente, solo con datos abiertos",
+ "fecha": "2027-01-01",
+ "fraccionamiento-persona": {
+  "version": 1,
+  "en_pie": 44,
+  "de": 50,
+  "discutibles_contadas_en_pie": [
+   8,
+   17,
+   18,
+   19
+  ],
+  "decisiones": [
+   {
+    "n": 1,
+    "en_pie": true
+   },
+   {
+    "n": 2,
+    "en_pie": true
+   },
+   {
+    "n": 3,
+    "en_pie": true
+   },
+   {
+    "n": 4,
+    "en_pie": true
+   },
+   {
+    "n": 5,
+    "en_pie": true
+   },
+   {
+    "n": 6,
+    "en_pie": true
+   },
+   {
+    "n": 7,
+    "en_pie": false,
+    "por_que_no": "traslados aéreos de personal, parecen pasajes"
+   },
+   {
+    "n": 8,
+    "en_pie": true
+   },
+   {
+    "n": 9,
+    "en_pie": true
+   },
+   {
+    "n": 10,
+    "en_pie": true
+   },
+   {
+    "n": 11,
+    "en_pie": true
+   },
+   {
+    "n": 12,
+    "en_pie": true
+   },
+   {
+    "n": 13,
+    "en_pie": true
+   },
+   {
+    "n": 14,
+    "en_pie": false,
+    "por_que_no": "vuelos para pacientes en emergencia"
+   },
+   {
+    "n": 15,
+    "en_pie": true
+   },
+   {
+    "n": 16,
+    "en_pie": true
+   },
+   {
+    "n": 17,
+    "en_pie": true
+   },
+   {
+    "n": 18,
+    "en_pie": true
+   },
+   {
+    "n": 19,
+    "en_pie": true
+   },
+   {
+    "n": 20,
+    "en_pie": true
+   },
+   {
+    "n": 21,
+    "en_pie": true
+   },
+   {
+    "n": 22,
+    "en_pie": true
+   },
+   {
+    "n": 23,
+    "en_pie": true
+   },
+   {
+    "n": 24,
+    "en_pie": true
+   },
+   {
+    "n": 25,
+    "en_pie": true
+   },
+   {
+    "n": 26,
+    "en_pie": true
+   },
+   {
+    "n": 27,
+    "en_pie": true
+   },
+   {
+    "n": 28,
+    "en_pie": true
+   },
+   {
+    "n": 29,
+    "en_pie": false,
+    "por_que_no": "servicios fluviales distintos: en duda"
+   },
+   {
+    "n": 30,
+    "en_pie": true
+   },
+   {
+    "n": 31,
+    "en_pie": false,
+    "por_que_no": "vuelos para pacientes en emergencia"
+   },
+   {
+    "n": 32,
+    "en_pie": true
+   },
+   {
+    "n": 33,
+    "en_pie": true
+   },
+   {
+    "n": 34,
+    "en_pie": true
+   },
+   {
+    "n": 35,
+    "en_pie": true
+   },
+   {
+    "n": 36,
+    "en_pie": true
+   },
+   {
+    "n": 37,
+    "en_pie": true
+   },
+   {
+    "n": 38,
+    "en_pie": true
+   },
+   {
+    "n": 39,
+    "en_pie": true
+   },
+   {
+    "n": 40,
+    "en_pie": true
+   },
+   {
+    "n": 41,
+    "en_pie": true
+   },
+   {
+    "n": 42,
+    "en_pie": true
+   },
+   {
+    "n": 43,
+    "en_pie": true
+   },
+   {
+    "n": 44,
+    "en_pie": true
+   },
+   {
+    "n": 45,
+    "en_pie": false,
+    "por_que_no": "vuelos para pacientes en emergencia"
+   },
+   {
+    "n": 46,
+    "en_pie": true
+   },
+   {
+    "n": 47,
+    "en_pie": true
+   },
+   {
+    "n": 48,
+    "en_pie": false,
+    "por_que_no": "vuelos para pacientes en emergencia"
+   },
+   {
+    "n": 49,
+    "en_pie": true
+   },
+   {
+    "n": 50,
+    "en_pie": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,174 @@
+[
+ {
+  "id": "congreso-seguro-medico",
+  "uso": "diseno",
+  "visible": "si",
+  "hecho": "Seguro médico privado de los congresistas contratado sin concurso varios años",
+  "quien_lo_afirma": "Prensa; no cita un hallazgo de la Contraloría",
+  "fuente": "https://www.infobae.com/peru/2025/09/08/congreso-gasta-s-95-millones-del-dinero-de-todos-los-peruanos-en-seguro-medico-de-lujo-mientras-hospitales-publicos-colapsan/",
+  "fuente_leida": true,
+  "donde": "entidad ILIKE 'CONGRESO%' AND detalle ILIKE '%medico congresistas%'"
+ },
+ {
+  "id": "internet-500-colegios-loreto",
+  "uso": "diseno",
+  "visible": "parcial",
+  "hecho": "S/ 95,6 millones en internet para 500 colegios rurales sin comprobar si tenían computadoras",
+  "quien_lo_afirma": "Prensa, con documentos de la Contraloría",
+  "fuente": "https://sudaca.pe/noticia/informes/cristian-rebosio-inversion-sin-planificacion/",
+  "fuente_leida": true,
+  "donde": "ocid = 'ocds-dgv273-seacev3-1194391'",
+  "nota": "Los datos muestran la compra directa; que falten computadoras solo se ve con una visita."
+ },
+ {
+  "id": "bolivarianos-alojamiento",
+  "uso": "diseno",
+  "visible": "parcial",
+  "hecho": "Alojamiento de los Juegos Bolivarianos 2025 por compra directa, con pagos irregulares",
+  "quien_lo_afirma": "Contraloría, hallazgo presunto (011-2026-2-0217-AC)",
+  "fuente": "https://www.infobae.com/peru/2026/09/17/contraloria-detecto-pagos-irregulares-de-ipd-por-s-188-millones-en-los-juegos-bolivarianos-2025/",
+  "fuente_leida": true,
+  "donde": "ocid = 'ocds-dgv273-seacev3-1173259'"
+ },
+ {
+  "id": "modulos-cajamarca",
+  "uso": "diseno",
+  "visible": "parcial",
+  "hecho": "50 aulas prefabricadas por compra directa, con sobrecosto",
+  "quien_lo_afirma": "Contraloría, hallazgo presunto (057-2025-2-5336-AC)",
+  "fuente": "https://www.cajamarcaopina.pe/contraloria-revela-perjuicio-millonario-por-irregular-compra-de-modulos-prefabricados-en-cajamarca/",
+  "fuente_leida": true,
+  "donde": "ocid = 'ocds-dgv273-seacev3-1053861'",
+  "nota": "Solo otras cuatro entidades compraron lo mismo: faltan pares para comparar."
+ },
+ {
+  "id": "almacen-pronied",
+  "uso": "diseno",
+  "visible": "no",
+  "hecho": "Alquiler de un almacén con sobreprecio, contrato anulado",
+  "quien_lo_afirma": "Ministerio de Educación",
+  "fuente": "https://www.gob.pe/institucion/minedu/noticias/1429860-minedu-deja-sin-efecto-escandaloso-contrato-con-sobrecosto-en-alquiler-de-almacen-para-el-pronied",
+  "fuente_leida": false,
+  "donde": "ocid = 'ocds-dgv273-seacev3-1233798'",
+  "nota": "Alquilar por compra directa es lo normal. Haría falta el precio por metro cuadrado. El proceso es el más probable, no confirmado."
+ },
+ {
+  "id": "balsapuerto-expedientes",
+  "uso": "ciego",
+  "visible": "si",
+  "hecho": "Expedientes técnicos por S/ 1 032 000 partidos entre cinco empresas",
+  "quien_lo_afirma": "Contraloría, hallazgo presunto",
+  "fuente": "https://www.gob.pe/institucion/contraloria/noticias/1434823-loreto-municipalidad-de-balsapuerto-fracciona-contratacion-valorizada-en-mas-de-s-1-millon-para-evitar-concurso-publico",
+  "fuente_leida": false,
+  "donde": "entidad_id = 'PE-RUC-20220541801' AND fecha BETWEEN '2026-01-01' AND '2026-04-30' AND detalle ILIKE '%consultoria obras%'"
+ },
+ {
+  "id": "ate-eventos",
+  "uso": "ciego",
+  "visible": "si",
+  "hecho": "Decenas de órdenes a una misma persona para eventos, con servicios no prestados",
+  "quien_lo_afirma": "Contraloría, hallazgo presunto; la municipalidad lo niega",
+  "fuente": "https://diariocorreo.pe/edicion/lima/franco-vidal-contraloria-detecta-pagos-indebidos-en-gastos-por-s348-millones-en-ate-noticia/",
+  "fuente_leida": true,
+  "donde": "entidad_id = 'PE-RUC-20131378620' AND contains(detalle, 'O/S-3858-2024')",
+  "nota": "Inspiró `fraccionamiento-persona`: para esa regla ya no es ciego.",
+  "inspiro": [
+   "fraccionamiento-persona"
+  ]
+ },
+ {
+  "id": "monsefu-ordenes",
+  "uso": "ciego",
+  "visible": "si",
+  "hecho": "Tres compras de combustible que en 40 días pasan el tope y dos órdenes del mismo día a un consorcio",
+  "quien_lo_afirma": "Contraloría, hallazgo presunto (11809-2026)",
+  "fuente": "https://diariocorreo.pe/edicion/lambayeque/chiclayo-fraccionamiento-de-contratos-por-mas-de-s130-mil-en-municipio-de-monsefu-noticia/",
+  "fuente_leida": true,
+  "donde": "entidad_id = 'PE-RUC-20191711328' AND fecha BETWEEN '2025-09-01' AND '2026-03-31' AND regexp_matches(detalle, 'O/C-(12|26|37|4|23|36)-2026|O/S-596-2025')",
+  "nota": "40 días no caben en un mes ni en la ventana de 30 días. Una de las dos órdenes del mismo día no está en los datos."
+ },
+ {
+  "id": "arequipa-control-interno",
+  "uso": "ciego",
+  "visible": "si",
+  "hecho": "Un mismo servicio de asesoría partido en cuatro órdenes a lo largo de 2024, por S/ 82 500",
+  "quien_lo_afirma": "Contraloría (10147-2025-CG/GRAR-AOP)",
+  "fuente": "https://diariocorreo.pe/edicion/arequipa/gobierno-regional-de-arequipa-fracciono-contrato-para-evitar-licitacion-noticia/",
+  "fuente_leida": true,
+  "donde": "entidad_id = 'PE-RUC-20498390570' AND regexp_matches(detalle, 'O/S-(410|2368|5484|7922)-2024')",
+  "nota": "Las cuatro órdenes están, pero de febrero a noviembre y a una persona: las reglas miran un mes."
+ },
+ {
+  "id": "seal-adicionales",
+  "uso": "ciego",
+  "visible": "si",
+  "hecho": "Adicionales por 24,9 % del contrato sin seguir el procedimiento",
+  "quien_lo_afirma": "Contraloría, según la prensa",
+  "fuente": "https://elbuho.pe/2026/09/arequipa-seal-aprobo-prestaciones-adicionales-por-s-12-7-millones-sin-cumplir-el-procedimiento-legal/",
+  "fuente_leida": true,
+  "donde": "ocid = 'ocds-dgv273-seacev3-2024-2409-213'",
+  "nota": "El contrato subió 24,4 %: no llega al 25 %. El defecto es de trámite, no de monto."
+ },
+ {
+  "id": "quillabamba-puntaje",
+  "uso": "ciego",
+  "visible": "no",
+  "hecho": "Puntaje de más a los postores en el mantenimiento de un hospital",
+  "quien_lo_afirma": "Contraloría (028-2026-OCI/5337-AOP)",
+  "fuente": "https://radarcuzco.com/noticia/cusco-contraloria-detecta-graves-fallas-en-contrato-de-dos-millones-para-hospita",
+  "fuente_leida": true,
+  "donde": "ocid = 'ocds-dgv273-seacev3-2026-37-127'",
+  "nota": "El proceso está; el puntaje solo en el acta de evaluación."
+ },
+ {
+  "id": "arequipa-cuatro-colegios",
+  "uso": "ciego",
+  "visible": "no",
+  "hecho": "Mantenimiento de cuatro colegios partido en órdenes, S/ 1,3 millones",
+  "quien_lo_afirma": "Contraloría, hallazgo presunto (024-2026-2-5334-AC)",
+  "fuente": "https://diariocorreo.pe/edicion/arequipa/gobierno-regional-de-arequipa-fracciono-contrataciones-por-s13-millones-para-trabajos-en-colegios-noticia/",
+  "fuente_leida": true,
+  "nota": "Solo aparecen órdenes sueltas con el nombre de los colegios; la noticia no da sus números."
+ },
+ {
+  "id": "huanchaco-diagnostico",
+  "uso": "ciego",
+  "visible": "no",
+  "hecho": "Diagnóstico de cámaras pagado sin sustento, S/ 19 985",
+  "quien_lo_afirma": "Contraloría, hallazgo presunto (016-2025-2-2048-SCE)",
+  "fuente": "https://causajusta.pe/trujillo-contraloria-detecta-perjuicio-economico-en-huanchaco-y-solicita-denunciar-penalmente-a-dos-funcionarios-municipales/",
+  "fuente_leida": true,
+  "nota": "La orden no apareció, y el defecto está en la conformidad."
+ },
+ {
+  "id": "ancash-postor-descalificado",
+  "uso": "ciego",
+  "visible": "no",
+  "hecho": "Descalificar sin razón a la oferta más barata, S/ 225 mil",
+  "quien_lo_afirma": "Contraloría, hallazgo presunto (021-2025-2-0706-SCE)",
+  "fuente": "https://www.gob.pe/institucion/contraloria/noticias/1359117-contraloria-detecta-perjuicio-economico-de-s-225-mil-en-la-direccion-regional-de-educacion-ancash",
+  "fuente_leida": false,
+  "nota": "Las ofertas perdedoras no están en los datos abiertos (SPEC-0001)."
+ },
+ {
+  "id": "ambo-internet-171-colegios",
+  "uso": "ciego",
+  "visible": "no",
+  "hecho": "Internet contratado para 171 colegios que no se prestó como debía",
+  "quien_lo_afirma": "Contraloría, hallazgo presunto",
+  "fuente": "https://www.gob.pe/institucion/contraloria/noticias/1422368-contraloria-advierte-incumplimiento-del-servicio-de-internet-para-171-colegios",
+  "fuente_leida": false,
+  "donde": "ocid = 'ocds-dgv273-seacev3-2026-1003000655-1'",
+  "nota": "La ejecución no está en los datos."
+ },
+ {
+  "id": "larco-contenedores",
+  "uso": "ciego",
+  "visible": "no",
+  "hecho": "Contenedores comprados al postor más caro, S/ 51 330",
+  "quien_lo_afirma": "Contraloría (6363-2026-CG/GRLIB-AOP)",
+  "fuente": "https://diariocorreo.pe/edicion/la-libertad/la-libertad-contraloria-observa-compra-de-contenedores-en-victor-larco-noticia/",
+  "fuente_leida": true,
+  "nota": "Las cotizaciones perdedoras no se publican."
+ }
+]

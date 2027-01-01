@@ -1,6 +1,11 @@
 # Cambios
 
 ## [Sin publicar]
+### Añadido
+- SPEC-0017: banco de casos ya documentados (`casos/casos.json`) y `scripts/casos.py`, que dice cuáles ven las reglas, cuáles se les escapan y cuáles no están en los datos.
+- Regla `fraccionamiento-persona` v1 (experimental): 324 alertas, pregunta en pie en 44 de 50 (IC95 76–94 %). Sale de un caso que ninguna regla veía.
+- Candidatas que no pasaron, publicadas con su medida: `directa-inusual` v1 y v2 (36 de 50 cada una) y `sin-proceso-habitual` (13 de 25).
+
 ### Corregido
 - DT-006 (en parte): `corrup documento` lee los `.doc` de Word 97-2003, sueltos o dentro de un ZIP, sin código nativo. Usa `cfb`, que abre el contenedor OLE, y un lector propio de la cabecera (FIB) y de la tabla de piezas.
   - **Qué lee:** el texto del documento principal, en cp1252 o UTF-16. Los saltos de página explícitos separan páginas, las celdas de una tabla van separadas por tabulación, y de un campo solo queda su resultado.

@@ -1,0 +1,491 @@
+{
+ "sello": {
+  "spec": "SPEC-0013",
+  "regla": "fraccionamiento-corte-de-mes",
+  "version": 1,
+  "semilla": "spec0013-corte-1",
+  "n": 50,
+  "excluidas": 0,
+  "casos": 50,
+  "mitad": "ajuste, los dos meses: substr(md5('corrup-particion|PE-RUC-' || entidad_ruc || '|PE-RUC-' || proveedor_ruc || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8' AND substr(md5('corrup-particion|PE-RUC-' || entidad_ruc || '|PE-RUC-' || proveedor_ruc || '|' || strftime(periodo + INTERVAL 1 MONTH, '%m/%Y')), 1, 1) < '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "alertas_totales": 5249,
+  "poblacion_mitad_de_ajuste": 1345,
+  "regla_sha256": "95eee49af9d436099b59a6533da3ecff5b7d85988c6f3afd42288a1dab283df8",
+  "corte_mes_py_sha256": "2de01fde5c0a33df2a31d4acfa07e4e334de4d83fa8adc625e4c71dd3ba9ee10",
+  "sha256_hoja": "6ea4610d6890604a53e849b55c07dd9761de01e0b898c61f1c83f34516fa22d7",
+  "sha256_llave": "a3a9512c9c55964fa17d458328bd40a6df0793d92a5bb91feeb5db52c6110764",
+  "sellado": "2027-01-01T10:45:50+00:00"
+ },
+ "n": 50,
+ "cajas": {
+  "dato incorrecto": 0,
+  "sin pregunta": 23,
+  "explicación inocente": 1,
+  "pregunta en pie": 26
+ },
+ "pregunta_en_pie": [
+  26,
+  50,
+  0.374,
+  0.663
+ ],
+ "veredicto": "no nace: la pregunta no se sostiene lo bastante",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": false,
+  "ic95_bajo": 0.374
+ },
+ "casos": [
+  {
+   "caso": "M001",
+   "clave": "cd5e7aff7f",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "alquiler de camiones cisterna y volquete (2)"
+  },
+  {
+   "caso": "M002",
+   "clave": "91904f169d",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "«medicamentos» sin decir cuáles (6)"
+  },
+  {
+   "caso": "M003",
+   "clave": "86d55f2d4e",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "«insumos médicos» sin decir cuáles (6)"
+  },
+  {
+   "caso": "M004",
+   "clave": "5dd9b7feed",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "diésel (1)"
+  },
+  {
+   "caso": "M005",
+   "clave": "69b128dcc0",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 9,
+   "caja": 4,
+   "nota": "materiales de construcción para varios destinos (1)"
+  },
+  {
+   "caso": "M006",
+   "clave": "c4d734e926",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "productos farmacéuticos delegados"
+  },
+  {
+   "caso": "M007",
+   "clave": "429970ad9b",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "mantenimientos de clases distintas: baños"
+  },
+  {
+   "caso": "M008",
+   "clave": "e642704daa",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "productos farmacéuticos sin nombrarlos (6)"
+  },
+  {
+   "caso": "M009",
+   "clave": "bf91e044df",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 6,
+   "caja": 4,
+   "nota": "papelería y útiles de oficina (1)"
+  },
+  {
+   "caso": "M010",
+   "clave": "b8d93af9fc",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 4,
+   "nota": "gasohol (1)"
+  },
+  {
+   "caso": "M011",
+   "clave": "ca4fce78f3",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 10,
+   "caja": 2,
+   "nota": "dos proyectos distintos con el mismo código; ninguno llega solo (3"
+  },
+  {
+   "caso": "M012",
+   "clave": "3c45fe60d5",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "medicamento delegado sin nombrarlo (6)"
+  },
+  {
+   "caso": "M013",
+   "clave": "2cf5512a1d",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "repuestos para maquinaria pesada (1)"
+  },
+  {
+   "caso": "M014",
+   "clave": "cab8827268",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 4,
+   "nota": "hojuelas y cereales fortificados"
+  },
+  {
+   "caso": "M015",
+   "clave": "b6417f85bf",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "recolección y transporte de residuos hospitalarios (2"
+  },
+  {
+   "caso": "M016",
+   "clave": "19fca59401",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 4,
+   "caja": 2,
+   "nota": "pago de valorizaciones de meses ya ejecutados (7)"
+  },
+  {
+   "caso": "M017",
+   "clave": "c5820f8c3c",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 9,
+   "caja": 4,
+   "nota": "cita la misma meta (4); no dice qué bien"
+  },
+  {
+   "caso": "M018",
+   "clave": "761e0a6d95",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "solo códigos de pedido; no dice qué se compró (6)"
+  },
+  {
+   "caso": "M019",
+   "clave": "713b2e356d",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 3,
+   "nota": "muros para la atención de una emergencia declarada en la orden"
+  },
+  {
+   "caso": "M020",
+   "clave": "ea172cdc7b",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 12,
+   "caja": 4,
+   "nota": "libros (1)"
+  },
+  {
+   "caso": "M021",
+   "clave": "f1edc3dd1b",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "«material e insumos de laboratorio» sin decir cuáles (6)"
+  },
+  {
+   "caso": "M022",
+   "clave": "5ffb9c3cdb",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 5,
+   "caja": 4,
+   "nota": "combustible para actividades distintas (1)"
+  },
+  {
+   "caso": "M023",
+   "clave": "51d8bd8eb9",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 7,
+   "caja": 4,
+   "nota": "el mismo servicio de imprimación asfáltica en siete órdenes; no nombra sitios distintos"
+  },
+  {
+   "caso": "M024",
+   "clave": "7a598a8ecb",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "formatos impresos (1)"
+  },
+  {
+   "caso": "M025",
+   "clave": "e913ad2f5e",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "cemento para obras distintas (1)"
+  },
+  {
+   "caso": "M026",
+   "clave": "eef19aaed3",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 5,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "M027",
+   "clave": "f88bf134e5",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 2,
+   "nota": "«material médico» sin decir cuál (6)"
+  },
+  {
+   "caso": "M028",
+   "clave": "46b7b19425",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "cemento (1)"
+  },
+  {
+   "caso": "M029",
+   "clave": "8b6d84c7d8",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "alquiler de equipo de sonido (2)"
+  },
+  {
+   "caso": "M030",
+   "clave": "9a0f5a95a9",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 4,
+   "caja": 2,
+   "nota": "mantenimiento rutinario de caminos vecinales distintos nombrados (3)"
+  },
+  {
+   "caso": "M031",
+   "clave": "663cead664",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "valorización de un adicional y saldos de ejecución de obra: no son compras nuevas (7)"
+  },
+  {
+   "caso": "M032",
+   "clave": "b1b35670a7",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "tubo de acero para una actividad y una obra (1)"
+  },
+  {
+   "caso": "M033",
+   "clave": "d6d75ad9a6",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 4,
+   "nota": "el mismo medicamento (1)"
+  },
+  {
+   "caso": "M034",
+   "clave": "51b1d3a4eb",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "servicio de agua y desagüe: recibos"
+  },
+  {
+   "caso": "M035",
+   "clave": "321b6e61b8",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 5,
+   "caja": 2,
+   "nota": "medicamentos delegados sin nombrarlos (6)"
+  },
+  {
+   "caso": "M036",
+   "clave": "a056937f75",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "«finalidad genérica»: no dice qué se compró (6)"
+  },
+  {
+   "caso": "M037",
+   "clave": "91fc468a24",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "dos fichas técnicas y un expediente que cita una orden previa; no suman tres de lo mismo (7"
+  },
+  {
+   "caso": "M038",
+   "clave": "73ae4fd293",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "alquiler de camiones para la misma actividad (2)"
+  },
+  {
+   "caso": "M039",
+   "clave": "246692481c",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "pruebas de hormonas para el mismo servicio de laboratorio (1)"
+  },
+  {
+   "caso": "M040",
+   "clave": "21bd94c082",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "medicamentos fuera de petitorio sin nombrarlos (6)"
+  },
+  {
+   "caso": "M041",
+   "clave": "9cd346edec",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 4,
+   "caja": 4,
+   "nota": "diésel (1)"
+  },
+  {
+   "caso": "M042",
+   "clave": "ee114e6b97",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 5,
+   "caja": 2,
+   "nota": "«dispositivos médicos» sin decir cuáles (6)"
+  },
+  {
+   "caso": "M043",
+   "clave": "2c26045457",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "la misma prueba de laboratorio (1)"
+  },
+  {
+   "caso": "M044",
+   "clave": "5944eadb86",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "sigla sin objeto claro (6)"
+  },
+  {
+   "caso": "M045",
+   "clave": "a98aca8809",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "pollos y carnes (1)"
+  },
+  {
+   "caso": "M046",
+   "clave": "38ad017eaa",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 18,
+   "caja": 2,
+   "nota": "combustible de quincenas ya consumidas; sin esas órdenes no llega al tope (7"
+  },
+  {
+   "caso": "M047",
+   "clave": "e16d5e8c17",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "seguridad y vigilancia del mismo local"
+  },
+  {
+   "caso": "M048",
+   "clave": "01878b13e4",
+   "rama": "candidata",
+   "objeto": "SERVICIOS",
+   "ordenes": 12,
+   "caja": 2,
+   "nota": "pago de agua potable de meses ya consumidos (7)"
+  },
+  {
+   "caso": "M049",
+   "clave": "f983387371",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 2,
+   "nota": "«dispositivos médicos» sin decir cuáles (6)"
+  },
+  {
+   "caso": "M050",
+   "clave": "db280ea4ea",
+   "rama": "candidata",
+   "objeto": "BIENES",
+   "ordenes": 3,
+   "caja": 4,
+   "nota": "el mismo desinfectante (1)"
+  }
+ ]
+}

@@ -70,6 +70,9 @@ Semilla `spec0011-v5-1`: 50 alertas de 4 a 6 proveedores de la v5, sin las 50 ce
 ## Muestra sellada, 2027-01-01: `fraccionamiento-repartido` v5, de 2 o 3 proveedores
 Semilla `spec0012-v5-2a3-1`: 50 alertas de 2 o 3 proveedores de la v5, sin las 225 celdas ya vistas de ese tramo ([sello](muestras/fraccionamiento-repartido-spec0012-v5-2a3-1.sello.json), [resultado](muestras/fraccionamiento-repartido-spec0012-v5-2a3-1.resultado.json)). Pregunta en pie en **42 de 50 (IC95 71–93 %)**: 33 de 40 en bienes y 9 de 10 en servicios. Se confirma la regla fijada ([SPEC-0012](specs/SPEC-0012-v5-dos-tres.md)).
 
+## Muestra sellada, 2027-01-01: `fraccionamiento-corte-de-mes` (negativo)
+Semilla `spec0013-corte-1`: 50 ventanas de 30 días que cruzan el cambio de mes, de la mitad de ajuste de SPEC-0002 en sus dos meses ([sello](muestras/fraccionamiento-corte-de-mes-spec0013-corte-1.sello.json), [resultado](muestras/fraccionamiento-corte-de-mes-spec0013-corte-1.resultado.json)). Pregunta en pie en **26 de 50 (IC95 37–66 %)**: no pasa, y la candidata no se añade ([SPEC-0013](specs/SPEC-0013-corte-de-mes.md)).
+
 ## Conteo con el binario real, 2027-01-01
 El binario de Linux del CI (ejecución `53125405106`, commit `e31fa9f`, SHA-256 `7d2e6afc…`) ejecutó `corrup analizar` sobre las mismas 10 893 300 órdenes de CONOSCE (2024-01 a 2026-11) con las que `medir.py` contó todo lo de esta página. Tardó 208 s con `CORRUP_MEMORIA=350MB` y un hilo. `scripts/comparar_binario.py` comparó las alertas una por una:
 - `fraccionamiento` v2: **23 104 en los dos**, con los mismos `id`, detalles y fechas.

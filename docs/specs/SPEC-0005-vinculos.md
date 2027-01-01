@@ -1,6 +1,6 @@
 # SPEC-0005: análisis de vínculos: ¿se reparte una compra entre empresas de las mismas personas?
 
-Estado: medida · 2026-12-31 · **Candidata experimental** por la regla fijada, con dos reservas que la hacen frágil (ver Veredicto) · Encargo de la dueña: explorar estrategias nuevas de detección y medir si alguna aporta
+Estado: **cerrada con resultado negativo** · 2027-01-01 · La primera muestra (2026-12-31) la dejó como candidata frágil; la [confirmación](#confirmacion) no la sostuvo: el vínculo no aporta y no nace ninguna regla · Encargo de la dueña: explorar estrategias nuevas de detección y medir si alguna aporta
 
 ## Problema
 `fraccionamiento` v2 es precisa (38 de 40) pero ve más o menos la mitad de las celdas con pregunta (fase 2 de [SPEC-0002](SPEC-0002-validar-reglas.md#fase-2)). Por diseño agrupa por proveedor: si una entidad reparte la misma necesidad entre **dos empresas distintas**, ninguna supera el tope sola y no hay alerta. La fase 2 lo dejó fuera de alcance («necesidades repartidas entre proveedores distintos»).
@@ -128,3 +128,75 @@ Los 2 «sin pregunta» de la rama vinculada son descripciones que no dicen qué 
 1. **Confirmar (c) con una muestra nueva, fijada antes**: semilla nueva, solo celdas de **2 proveedores** en las dos ramas, el criterio de «misma necesidad» escrito caso por caso antes de sellar (incluido qué hacer con proyectos distintos) y, si se puede, una persona que repita la revisión. Con 29 frente a 11 no hay potencia; hacen falta más celdas de base de 2 proveedores (la submuestra de 1/16 tiene 174 en la mitad de prueba; subir a 1/8 las duplica).
 2. Si (c) se confirma, escribir `reglas/fraccionamiento-vinculado.toml` y `.sql` con `requiere = ["ordenes", "socio"]`, experimental, con sus pruebas en `crates/infra/tests/reglas.rs` y su caso de empates. Si no se confirma, la pregunta firme es la de la línea base («la misma necesidad repartida entre dos proveedores»), que necesita su propia spec y su propia medida; el vínculo quedaría como dato de contexto en el expediente, no como regla.
 3. Lo que espera datos: postores, consorcios y comités en el grafo (OECE, 403 aquí; CONOSCE sin explorar, SPEC-0004).
+
+<a id="confirmacion"></a>
+## Confirmación (2027-01-01): ¿aporta el vínculo entre dos proveedores?
+Cumple el punto 1 del «Siguiente paso». La pregunta es una sola: **entre celdas de exactamente 2 proveedores, ¿la pregunta se sostiene más a menudo cuando comparten persona que cuando no?** Si no, el vínculo no aporta sobre agrupar la misma necesidad entre dos proveedores cualesquiera.
+
+### Qué cambia respecto de la primera muestra
+- **Solo celdas de 2 proveedores** en las dos ramas. Así la hoja ya no deja adivinar la rama por el número de proveedores.
+- **Línea base sobre 1/8** de las celdas entidad × mes (`md5` que empieza por `0` o `1`), en vez de 1/16. La submuestra anterior (solo `0`) queda dentro, con las mismas claves.
+- **Mismas mitades** (`corrup-vinculos`) y la misma mitad de prueba. Quedan **fuera las 60 celdas ya revisadas** (`--excluir` con el resultado de `spec0005-vinculos-1`). La primera muestra no ajustó nada: ni parámetros ni criterio se tocaron después de abrirla, salvo fijar por escrito el criterio de abajo.
+- Lista de socios: la misma copia seudonimizada de la exploración (`socio_parquet_sha256` en el sello); no se vuelve a bajar.
+
+### Totales antes de sellar (solo conteos)
+Con la base en 1/8 (`vinculos.py celdas`, 51 s): celdas nuevas en la mitad de prueba, **281 vinculadas de 2 proveedores** (307 en total) y **327 de base de 2 proveedores** en la submuestra (1 717 en total, unas 13 700 en todo el universo). Sin las 60 ya revisadas quedan unas 252 y 316. La comprobación contra la salida real de la v2 sacó 3 celdas.
+
+### Muestra
+Semilla **`spec0005-vinculos-confirmacion-1`**, **50 celdas por rama**, barajadas en una hoja ciega: proveedor como A o B, sin nombres ni rama. El sello se publica antes de revisar.
+
+**Potencia**, calculada antes de sellar con la regla de abajo (exacta sobre la binomial):
+
+| Realidad supuesta (vinculada frente a base) | Probabilidad de confirmar |
+|---|---|
+| 93 % frente a 60 % | 0,99 |
+| 93 % frente a 70 % | 0,89 |
+| 93 % frente a 75 % | 0,74 |
+| 93 % frente a 82 % (lo que sugería la primera muestra en celdas de 2) | 0,40 |
+| 85 % frente a 85 % (el vínculo no aporta) | 0,03 |
+
+Un negativo, entonces, quiere decir «no hay una diferencia grande», no «no hay diferencia». Detectar 93 frente a 82 pediría unas 150 celdas por rama: más de lo que un agente revisa con cuidado en una ventana.
+
+### Criterio de «misma necesidad», fijado antes de sellar
+Se mira solo el registro (fecha, monto, descripción). Se aplica igual a las dos ramas.
+1. **Bienes del mismo tipo** (el mismo producto o la misma familia: cemento, combustible, cánulas, repuestos, útiles) son la misma necesidad, aunque cambien el área usuaria, el destino, la cantidad, la marca o la obra a la que van. Los bienes se pueden consolidar en una sola compra.
+2. **Servicios del mismo tipo sobre bienes o locales de la entidad** (alquiler de maquinaria o vehículos, mantenimiento de vehículos o maquinaria, seguros, transporte, refrigerios, publicidad) son la misma necesidad aunque cambie el vehículo, el local o el área.
+3. **Obras, servicios de ejecución y estudios para proyectos, obras o sitios distintos nombrados** (rehabilitar el colegio X y el colegio Y, mantener el camino X y el camino Y, la ficha técnica del proyecto X y la del Y) **no** son la misma necesidad (caja 2), salvo que citen el mismo proyecto, CUI o meta.
+4. **Lo que cita el mismo proyecto, CUI o meta** es la misma necesidad aunque los bienes o servicios sean distintos.
+5. **Mantenimientos de clase distinta** (ascensores, tableros, central telefónica, servicios higiénicos) son necesidades distintas, aunque compartan la palabra «mantenimiento».
+6. **Sin objeto claro** (descripciones que no dicen qué se compró: «servicios comerciales», «productos farmacéuticos», «material médico», o solo el nombre de una clase del catálogo) → caja 2.
+7. **No son compras nuevas** (pagos de periodos ya ejecutados, recibos, actualizaciones, pagos que citan una orden o contrato previos) → caja 2.
+8. **Suma.** Las órdenes de la misma necesidad que sean compras nuevas deben ser 3 o más, venir de **los dos** proveedores y superar juntas el tope. Si solo se llega al tope sumando otra cosa → caja 2.
+
+Las cajas son las de la primera muestra (1 dato incorrecto, 2 sin pregunta, 3 explicación inocente visible, 4 pregunta en pie).
+
+### Regla de decisión, fijada antes de sellar
+La misma de la primera muestra (`vinculos.py abrir` la aplica tal cual), ahora sobre celdas de 2 proveedores:
+- (a) al menos 100 celdas vinculadas de 2 proveedores en la mitad de prueba, sin contar las ya revisadas;
+- (b) en la rama vinculada, pregunta en pie en al menos el 80 % y con el extremo inferior del IC95 en al menos el 60 % (con 50 casos: 40 o más);
+- (c) la rama vinculada supera a la base con p < 0,05 (Fisher, una cola).
+
+**Si se cumplen las tres: se confirma** y nace `fraccionamiento-vinculado` como regla experimental (punto 2 del «Siguiente paso»). **Si falla cualquiera: no se confirma.** El negativo se publica aquí, no se escribe la regla, y la pregunta de la línea base («la misma necesidad repartida entre dos proveedores») queda para su propia spec. No hay una tercera vía ni se mira otra lectura del criterio para rescatarla.
+
+### Resultado (2027-01-01)
+**Sello antes de revisar.** Commit `82ea205`, [`vinculos-spec0005-vinculos-confirmacion-1.sello.json`](../muestras/vinculos-spec0005-vinculos-confirmacion-1.sello.json): 252 celdas vinculadas y 316 de base, todas de 2 proveedores, en la mitad de prueba y sin las 60 ya revisadas; script `02d005b8…` (el del commit `c1e6fb1`, donde quedó fijado este protocolo). Revisó un agente las 100 celdas a ciegas con el criterio de arriba, y después abrió la llave. `vinculos.py abrir` comprobó que la llave coincide con el sello. Resultado sin nombres: [`…confirmacion-1.resultado.json`](../muestras/vinculos-spec0005-vinculos-confirmacion-1.resultado.json).
+
+| Rama (2 proveedores) | n | Pregunta en pie | IC95 exacto | Sin pregunta | Explicación inocente |
+|---|---|---|---|---|---|
+| Vinculada | 50 | **30 (60 %)** | 45–74 % | 20 | 0 |
+| Base sin vínculo | 50 | **33 (66 %)** | 51–79 % | 15 | 2 |
+
+Fisher, una cola: **p = 0,80**. Diferencia −6 puntos (IC95 aproximado −25 a +13).
+
+**Veredicto según la regla fijada: no se confirma.** (a) se cumple (252 ≥ 100); (b) falla: 60 % < 80 % y el extremo inferior del IC95, 45 %, queda bajo el 60 %; (c) falla: la rama vinculada no supera a la base. **No se escribe `fraccionamiento-vinculado`.** Ni siquiera pasando a caja 4 las cinco celdas vinculadas más dudosas de caja 2, (c) se cumpliría: 35/50 frente a 33/50 da p = 0,42.
+
+**Por qué no se sostiene** (notas por regla del criterio, sin nombres): en la rama vinculada, 10 de los 20 «sin pregunta» son descripciones que no dicen qué se compró (regla 6: «material médico», «dispositivos médicos», «medicamentos»), 4 son pagos de servicios ya prestados (regla 7), 3 son mantenimientos de clase distinta (regla 5) y 1 son obras en sitios distintos (regla 3). En la base pesan más las obras en sitios distintos (5) y las sumas que solo llegan al tope con otra cosa (2). El vínculo no hace que la necesidad sea la misma más a menudo.
+
+**Cómo leerlo junto con la primera muestra.** Aquella dio 28 de 30 con un criterio más amplio, no escrito caso por caso, y mezclaba celdas de 2 y 3 proveedores; esta fija el criterio antes, iguala el número de proveedores y tiene 50 por rama. No se suman: miden con criterios distintos. Lo que queda firme es lo que ya advertían las reservas: la ventaja de la primera muestra venía de la composición y del criterio, no del vínculo. Con esta potencia (0,74 si la realidad fuera 93 % frente a 75 %), una diferencia grande a favor del vínculo habría tenido buenas probabilidades de verse; una pequeña no se puede descartar.
+
+**Lo que no dice.** Revisó un agente, no una persona: falta que alguien repita al menos 20 casos. Con la regla 6, la rama vinculada pierde muchas celdas de compras de salud descritas de forma genérica; con requerimientos o el PAC, algunas podrían resultar la misma necesidad. No se verificó que la persona siguiera en ambas empresas en el mes (la lista es la vigente a su fecha de corte).
+
+### Qué queda
+- **El vínculo queda como contexto, no como regla.** Que dos proveedores de una celda compartan persona es un dato verificable que podría mostrarse en el expediente o en el perfil del proveedor; no se mide aquí ni se hace.
+- **La pregunta de la línea base** («la misma necesidad repartida entre dos proveedores cualesquiera») se sostuvo en 33 de 50 (IC95 51–79 %) con este criterio, en un universo del orden de 2 600 celdas de 2 proveedores (327 × 8 en la mitad de prueba). Si se quiere como regla, necesita su propia spec y su propia medida, con semilla nueva; esta spec no la adopta.
+- `scripts/vinculos.py` queda como instrumento de medida, con su prueba en CI.

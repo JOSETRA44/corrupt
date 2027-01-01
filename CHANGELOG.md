@@ -2,6 +2,7 @@
 
 ## [Sin publicar]
 ### Corregido
+- `socios-comunes` agotaba el disco temporal (1 GB) y no se podía evaluar en un equipo común. Ahora descarta antes de cruzar: 2 s, con las mismas 5 506 alertas, una por una.
 - SPEC-0019: filtrar alertas por departamento escondía todas las de órdenes, porque usaba el departamento del proceso y una orden no tiene proceso. En la base local eran 25 369 de 40 622 (62 %). Ahora se usa el de la entidad, y Callao es uno solo. La suma por departamentos es igual al total: 38 400 casos.
 - Una base creada por una versión anterior del programa fallaba en `corrup estado` si le faltaba una tabla nueva (`aviso_fuente`). Al abrirla para leer se añaden, vacías, las que falten.
 - DT-006 (en parte): `corrup documento` pasa por OCR las imágenes de un DOCX, como un acta escaneada pegada en Word. Antes esa página quedaba sin texto.

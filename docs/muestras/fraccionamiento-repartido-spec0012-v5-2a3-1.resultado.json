@@ -1,0 +1,469 @@
+{
+ "sello": {
+  "spec": "SPEC-0006 y siguientes",
+  "regla": "fraccionamiento-repartido",
+  "version": 5,
+  "semilla": "spec0012-v5-2a3-1",
+  "n": 50,
+  "n_control": 0,
+  "solo_objeto": null,
+  "solo_tema": null,
+  "excluidas": 225,
+  "min_proveedores": null,
+  "max_proveedores": "3",
+  "casos": 50,
+  "mitad": "ajuste: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "alertas_totales": 7855,
+  "poblacion_mitad_de_ajuste": {
+   "candidata": 3755,
+   "control": 1120
+  },
+  "regla_sha256": "452ad2aaaf228805142b1ef1240dcb53e264243da89da80650b7477e5bfa5c7a",
+  "repartida_py_sha256": "8306c43560dbbe1cd79cf8843bf395ed99943861774af911caf1b09b8d956a03",
+  "sha256_hoja": "92bf3dc7b74fb178a14b1244b0c087463069e73519bdbcf48a01edb66f782105",
+  "sha256_llave": "85033f8ddd7f6ed8221c73def7d05a304eabcaef44f5b77ccaa6e1c723ebcef2",
+  "sellado": "2027-01-01T09:56:40+00:00"
+ },
+ "ramas": {
+  "candidata": {
+   "n": 50,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 7,
+    "explicación inocente": 1,
+    "pregunta en pie": 42
+   },
+   "pregunta_en_pie": [
+    42,
+    50,
+    0.709,
+    0.928
+   ]
+  },
+  "control": {
+   "n": 0,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 0,
+    "explicación inocente": 0,
+    "pregunta en pie": 0
+   },
+   "pregunta_en_pie": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "casos": [
+  {
+   "caso": "R001",
+   "clave": "b75182d4d1",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "piedra grande de varios tamaños; misma familia (1)"
+  },
+  {
+   "caso": "R002",
+   "clave": "190cd6528a",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "combustible (1)"
+  },
+  {
+   "caso": "R003",
+   "clave": "5a60720909",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "repuestos para vehículos y maquinaria; misma familia (1)"
+  },
+  {
+   "caso": "R004",
+   "clave": "da3ac9d341",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  },
+  {
+   "caso": "R005",
+   "clave": "2d0d5071d0",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "combustible; la obra no rompe la necesidad (1)"
+  },
+  {
+   "caso": "R006",
+   "clave": "431daea196",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "cita el mismo proyecto (4)"
+  },
+  {
+   "caso": "R007",
+   "clave": "1f3210892f",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "madera (1)"
+  },
+  {
+   "caso": "R008",
+   "clave": "69ef5b6903",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "alquiler de volquete (2)"
+  },
+  {
+   "caso": "R009",
+   "clave": "218f829976",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "cita la misma meta (4); no dice qué bien"
+  },
+  {
+   "caso": "R010",
+   "clave": "be5ee2c35f",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 3,
+   "nota": "prótesis para pacientes identificados; sin esas órdenes no llega al tope"
+  },
+  {
+   "caso": "R011",
+   "clave": "a120aea013",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "combustible para las unidades de la entidad (1)"
+  },
+  {
+   "caso": "R012",
+   "clave": "0c80e552f9",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mobiliario médico y de oficina para programas distintos (1)"
+  },
+  {
+   "caso": "R013",
+   "clave": "ed50726ca5",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "madera (1)"
+  },
+  {
+   "caso": "R014",
+   "clave": "efffdef146",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "mantenimiento correctivo de maquinaria y vehículos (2)"
+  },
+  {
+   "caso": "R015",
+   "clave": "8cb9f922f4",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "accesorios distintos: volquete"
+  },
+  {
+   "caso": "R016",
+   "clave": "927a4e9f80",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«artículos» para sesiones y jornadas y un kit de aseo; sin objeto claro (6)"
+  },
+  {
+   "caso": "R017",
+   "clave": "a6d0a607f5",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "alquiler de equipo de sonido (2)"
+  },
+  {
+   "caso": "R018",
+   "clave": "0baf767949",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "materiales de limpieza repetidos por semana (1)"
+  },
+  {
+   "caso": "R019",
+   "clave": "4a0498b23d",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  },
+  {
+   "caso": "R020",
+   "clave": "be5b6f78f9",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "tres órdenes idénticas el mismo día; no nombra sitios distintos"
+  },
+  {
+   "caso": "R021",
+   "clave": "3a2b204e5a",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "agregado grueso para obras distintas (1)"
+  },
+  {
+   "caso": "R022",
+   "clave": "7e52726270",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "dos proyectos distintos con el mismo código; el camino solo no llega al tope (3"
+  },
+  {
+   "caso": "R023",
+   "clave": "d0f2ea5425",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "equipos de cómputo (1)"
+  },
+  {
+   "caso": "R024",
+   "clave": "d36b4d8919",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "llantas para ambulancias (1)"
+  },
+  {
+   "caso": "R025",
+   "clave": "261cb734f7",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "alquiler de local (2)"
+  },
+  {
+   "caso": "R026",
+   "clave": "9ef65a3e47",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "el mismo medicamento (1)"
+  },
+  {
+   "caso": "R027",
+   "clave": "faa9361ad3",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "el mismo medicamento (1)"
+  },
+  {
+   "caso": "R028",
+   "clave": "7b2814d246",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "materiales de construcción (1)"
+  },
+  {
+   "caso": "R029",
+   "clave": "a6bc76dcd9",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "alquiler de retroexcavadora (2)"
+  },
+  {
+   "caso": "R030",
+   "clave": "73504573a5",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "equipos de cómputo para varias áreas (1)"
+  },
+  {
+   "caso": "R031",
+   "clave": "5fc4de654a",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "útiles de oficina (1)"
+  },
+  {
+   "caso": "R032",
+   "clave": "c4dacb28bd",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "«materiales» sin objeto para dos convenios distintos; del mismo convenio solo dos órdenes (6"
+  },
+  {
+   "caso": "R033",
+   "clave": "4b83e4f285",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "alquiler de sonido y de computadoras son servicios distintos; las computadoras no llegan al tope (8)"
+  },
+  {
+   "caso": "R034",
+   "clave": "79a558c18b",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "material didáctico (1)"
+  },
+  {
+   "caso": "R035",
+   "clave": "d16dc75dfe",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "agregados para obras distintas (1)"
+  },
+  {
+   "caso": "R036",
+   "clave": "c3d36884b0",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "diésel (1)"
+  },
+  {
+   "caso": "R037",
+   "clave": "0784dc47ad",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 2,
+   "nota": "«material de laboratorio» con expedientes distintos; no dice qué se compró (6)"
+  },
+  {
+   "caso": "R038",
+   "clave": "18d89ef77b",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  },
+  {
+   "caso": "R039",
+   "clave": "541d22e8e8",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "herramientas (1)"
+  },
+  {
+   "caso": "R040",
+   "clave": "5b56abfe0f",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "alquiler de camioneta (2)"
+  },
+  {
+   "caso": "R041",
+   "clave": "7345d972a6",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "el mismo dispositivo (1)"
+  },
+  {
+   "caso": "R042",
+   "clave": "011768b903",
+   "rama": "candidata",
+   "proveedores": 3,
+   "caja": 4,
+   "nota": "tóner y tinta (1)"
+  },
+  {
+   "caso": "R043",
+   "clave": "a4b3637af6",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "alquiler de volquete (2)"
+  },
+  {
+   "caso": "R044",
+   "clave": "972d87f84d",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "repuestos para vehículos (1)"
+  },
+  {
+   "caso": "R045",
+   "clave": "8531346c62",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "equipos de protección personal (1)"
+  },
+  {
+   "caso": "R046",
+   "clave": "31917a8016",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "el mismo dispositivo (1)"
+  },
+  {
+   "caso": "R047",
+   "clave": "71fb4fb98c",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "cita la misma meta (4); no dice qué bien"
+  },
+  {
+   "caso": "R048",
+   "clave": "d466a07eff",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 2,
+   "nota": "bolsas distintas (banco de sangre"
+  },
+  {
+   "caso": "R049",
+   "clave": "e5254c6508",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "alquiler de cargador frontal (2)"
+  },
+  {
+   "caso": "R050",
+   "clave": "bfef758268",
+   "rama": "candidata",
+   "proveedores": 2,
+   "caja": 4,
+   "nota": "combustible; la obra no rompe la necesidad (1)"
+  }
+ ],
+ "veredicto": "nace como experimental",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": true,
+  "ic95_bajo": 0.709,
+  "fisher_candidata_sobre_control": null
+ }
+}

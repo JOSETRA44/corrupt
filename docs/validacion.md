@@ -67,6 +67,9 @@ Semilla `spec0010-proveedores-1`: 50 alertas nuevas de la candidata v4 ([sello](
 ## Muestra sellada, 2027-01-01: `fraccionamiento-repartido` v5, de 4 a 6 proveedores
 Semilla `spec0011-v5-1`: 50 alertas de 4 a 6 proveedores de la v5, sin las 50 celdas de SPEC-0010 ([sello](muestras/fraccionamiento-repartido-spec0011-v5-1.sello.json), [resultado](muestras/fraccionamiento-repartido-spec0011-v5-1.resultado.json)). Pregunta en pie en **41 de 50 (IC95 69–91 %)**. Pasa la regla fijada por un caso ([SPEC-0011](specs/SPEC-0011-repartida-v5.md)).
 
+## Muestra sellada, 2027-01-01: `fraccionamiento-repartido` v5, de 2 o 3 proveedores
+Semilla `spec0012-v5-2a3-1`: 50 alertas de 2 o 3 proveedores de la v5, sin las 225 celdas ya vistas de ese tramo ([sello](muestras/fraccionamiento-repartido-spec0012-v5-2a3-1.sello.json), [resultado](muestras/fraccionamiento-repartido-spec0012-v5-2a3-1.resultado.json)). Pregunta en pie en **42 de 50 (IC95 71–93 %)**: 33 de 40 en bienes y 9 de 10 en servicios. Se confirma la regla fijada ([SPEC-0012](specs/SPEC-0012-v5-dos-tres.md)).
+
 ## Lista para una persona: repetición de 20 casos por regla
 Semilla `spec0007-repeticion-1`: 20 casos ya revisados por el agente de `fraccionamiento` v2 y 20 de `fraccionamiento-repartido` v1, en una hoja que no muestra lo que decidió ([sello](muestras/repeticion-spec0007-repeticion-1.sello.json), instrucciones en [SPEC-0007](specs/SPEC-0007-repeticion-humana.md)). Una segunda hoja (`spec0007-repeticion-c-1`, [sello](muestras/repeticion-spec0007-repeticion-c-1.sello.json)) trae 20 casos de SPEC-0011, la medida que pasó por un caso. La medida del agente se da por repetida si la persona coincide en 17 de 20. Hasta entonces, todas las cifras de esta página son de agente.
 

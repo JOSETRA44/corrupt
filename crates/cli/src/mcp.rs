@@ -136,7 +136,7 @@ impl Servidor {
         self.correr(move |s| s.proveedor(&p.ruc)).await
     }
 
-    /// Descarga un documento del expediente, guarda la copia con su SHA-256 y devuelve el texto por página (hasta 12 000 letras por llamada; el resto figura en paginas_pendientes). En documentos largos usa «buscar» o el rango de páginas. La primera vez tarda de 10 a 60 s; después es local. Abre también los PDF que vengan en ZIP, como suelen estar las actas. Las páginas escaneadas se leen con OCR (llevan «ocr»: verifica nombres y cifras). Si el estado es «escaneado», «parcial» o «no_pdf», falta contenido y debes decirlo. Si el sitio bloquea, el error explica cómo aportar el archivo desde el navegador.
+    /// Descarga un documento del expediente, guarda la copia con su SHA-256 y devuelve el texto por página (hasta 12 000 letras por llamada; el resto figura en paginas_pendientes). En documentos largos usa «buscar» o el rango de páginas. La primera vez tarda de 10 a 60 s; después es local. Abre también DOCX y los PDF o DOCX que vengan en ZIP, como suelen estar las actas. Las páginas escaneadas de un PDF se leen con OCR (llevan «ocr»: verifica nombres y cifras); las imágenes de un DOCX no, y de él no se leen encabezados, pies ni notas al pie. Si el estado es «escaneado», «parcial» o «no_pdf», falta contenido y debes decirlo. Si el sitio bloquea, el error explica cómo aportar el archivo desde el navegador.
     #[tool(annotations(read_only_hint = true, open_world_hint = true))]
     async fn corrup_documento(&self, Parameters(p): Parameters<DocumentoP>) -> CallToolResult {
         self.correr(move |s| {

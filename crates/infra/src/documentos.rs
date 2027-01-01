@@ -214,32 +214,47 @@ fn del_docx(bytes: &[u8], archivo: &str) -> Result<Vec<Pagina>, String> {
     if xml.len() as u64 > MAX_XML {
         return Err("supera el límite de tamaño".into());
     }
-    let mut paginas = texto_de_word(&xml).into_iter().filter(|t| !t.trim().is_empty()).collect::<Vec<_>>();
-    if paginas.is_empty() { paginas.push(String::new()); }
+    let paginas = texto_de_word(&xml);
     Ok(paginas.into_iter().enumerate().map(|(i, texto)| Pagina { archivo: archivo.to_owned(), pagina: i + 1, texto, ocr: false }).collect())
 }
 
-/// Recorre el XML de Word y devuelve el texto de cada página. Párrafos y filas terminan en salto de línea; las
-/// celdas, en tabulación. El texto borrado en control de cambios (`w:delText`) no se toma.
+/// Recorre el XML de Word y devuelve el texto de cada página, al menos una. Párrafos y filas terminan en salto de
+/// línea; las celdas, en tabulación. El texto borrado en control de cambios (`w:delText`) no se toma.
+///
+/// Una página sin texto (por ejemplo, solo una imagen) se conserva vacía, para que las siguientes no cambien de
+/// número y la lectura la declare. Un salto explícito siempre abre página; el `lastRenderedPageBreak` que Word escribe
+/// al empezar cada página la abre solo si la actual ya tiene algo, porque tras un salto explícito es su eco.
+/// Lo que Word repite para programas antiguos (`mc:Fallback`, como el texto de un cuadro de texto) no se lee.
 fn texto_de_word(xml: &str) -> Vec<String> {
-    let mut paginas = vec![String::new()];
+    // El texto de cada página y si tiene algo: texto visible o una imagen.
+    let mut paginas = vec![(String::new(), false)];
     let mut resto = xml;
+    let mut repetido = 0usize;
     while let Some(i) = resto.find('<') {
         let Some(j) = resto[i..].find('>') else { break };
         let etiqueta = &resto[i + 1..i + j];
         resto = &resto[i + j + 1..];
         let (cierre, cuerpo) = etiqueta.strip_prefix('/').map_or((false, etiqueta), |t| (true, t));
         let nombre = cuerpo.split(|c: char| c.is_whitespace() || c == '/').next().unwrap_or_default();
-        let actual = paginas.last_mut().expect("siempre hay una página");
+        if nombre == "mc:Fallback" && !etiqueta.ends_with('/') {
+            repetido = if cierre { repetido.saturating_sub(1) } else { repetido + 1 };
+            continue;
+        }
+        if repetido > 0 { continue; }
+        let tiene_algo = paginas.last().is_some_and(|p| p.1);
+        let (actual, algo) = paginas.last_mut().expect("siempre hay una página");
         match (cierre, nombre) {
             (false, "w:t") if !etiqueta.ends_with('/') => {
                 let fin = resto.find("</w:t>").unwrap_or(resto.len());
-                actual.push_str(&decodificar(&resto[..fin]));
+                let t = decodificar(&resto[..fin]);
+                *algo |= !t.trim().is_empty();
+                actual.push_str(&t);
                 resto = &resto[fin..];
             }
+            (false, "w:drawing" | "w:pict") => *algo = true,
             (false, "w:tab") => actual.push('\t'),
-            (false, "w:br") if cuerpo.contains(r#"w:type="page""#) => nueva_pagina(&mut paginas),
-            (false, "w:lastRenderedPageBreak") => nueva_pagina(&mut paginas),
+            (false, "w:br") if cuerpo.contains(r#"w:type="page""#) => paginas.push((String::new(), false)),
+            (false, "w:lastRenderedPageBreak") => if tiene_algo { paginas.push((String::new(), false)) },
             (false, "w:br" | "w:cr") | (true, "w:p") => actual.push('\n'),
             (true, "w:tc") => {
                 if actual.ends_with('\n') { actual.pop(); }
@@ -252,13 +267,9 @@ fn texto_de_word(xml: &str) -> Vec<String> {
             _ => {}
         }
     }
-    paginas
-}
-
-fn nueva_pagina(paginas: &mut Vec<String>) {
-    if paginas.last().is_some_and(|p| !p.trim().is_empty()) {
-        paginas.push(String::new());
-    }
+    // Lo que queda tras el último salto no es una página con contenido.
+    while paginas.len() > 1 && paginas.last().is_some_and(|p| !p.1) { paginas.pop(); }
+    paginas.into_iter().map(|(t, _)| t).collect()
 }
 
 /// Solo las cinco entidades predefinidas de XML y las referencias numéricas; cualquier otra queda tal cual.

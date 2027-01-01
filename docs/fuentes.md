@@ -41,7 +41,7 @@
 | Archivos del contrato | 210 025 | El contrato, a menudo escaneado |
 | Archivos del adicional, de la ampliación, del complementario | ~44 000 | Lo que explica un monto que crece |
 
-- También hay RAR y DOCX (unas 63 000 bases). Desde DT-006 los DOCX se leen como un PDF, sueltos o dentro de un ZIP. Los RAR y los `.doc` antiguos se guardan, pero no se leen.
+- También hay RAR y DOCX (unas 63 000 bases). Desde DT-006 los DOCX se leen por la misma vía que un PDF, sueltos o dentro de un ZIP, con dos diferencias: sus imágenes no pasan por OCR (una página que solo tiene una imagen sale sin texto y la lectura, `parcial`) y no se leen encabezados, pies de página ni notas al pie. Los RAR y los `.doc` antiguos se guardan, pero no se leen.
 
 ## Lo que ninguna fuente publica como dato
 Precio de las ofertas perdedoras, adendas, firmantes, fecha de creación de la empresa y sanciones ya cumplidas.

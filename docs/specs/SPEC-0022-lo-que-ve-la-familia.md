@@ -22,7 +22,12 @@ Sobre las **40 celdas de control de la fase 2**, ya revisadas y selladas (semill
 
 Por cada celda cubierta se anota también cuántas de sus órdenes entran en alguna alerta. Es diagnóstico.
 
-Estas celdas son de la **mitad de prueba** de `corrup-particion`. Ninguna de las cuatro reglas se ajustó con ellas: las cuatro se diseñaron y midieron en la mitad de ajuste de su partición, y sobre sus propias muestras. Se comprueba además que ninguna de las 40 claves está en las llaves de esas muestras.
+Estas celdas son de la **mitad de prueba** de `corrup-particion`. Así queda el cruce con lo ya revisado:
+- Las muestras de `fraccionamiento-corte-de-mes` salieron de la mitad de ajuste de esa misma partición, en sus dos meses. No pueden ser estas celdas.
+- `fraccionamiento-persona` no puede cubrirlas: el filtro `candidato` de `fraccionamiento` deja fuera los servicios de personas naturales.
+- Las dos repartidas usan otra partición (`corrup-vinculos`), así que una de sus muestras pudo incluir una de estas celdas. Por eso `familia.py` dice, por celda cubierta, si la alerta que la cubre ya se revisó en una muestra de esa regla.
+
+*(Corregido antes de calcular: la primera versión de este párrafo prometía comparar las 40 claves con las llaves de esas muestras. Esas claves se calculan con fórmulas distintas, así que la comparación no probaría nada.)*
 
 ## Medidas, fijadas antes de calcular
 - **c**: de las 14 celdas con pregunta en pie (caja 4), cuántas quedan cubiertas. Se da con su IC95 exacto.
@@ -35,7 +40,7 @@ Estas celdas son de la **mitad de prueba** de `corrup-particion`. Ninguna de las
 Esta spec no decide nada ni cambia ninguna regla. Si c sale bajo, se dice que las reglas nuevas no cierran el hueco de `fraccionamiento`. Si sale alto, `estado.md` da la sensibilidad de la familia junto a la de `fraccionamiento`.
 
 ## Criterios de aceptación
-- [ ] CA-1. El protocolo se sube a main antes de calcular.
+- [x] CA-1. El protocolo se sube a main antes de calcular (commit `ce04ffb`).
 - [ ] CA-2. `scripts/familia.py` calcula la cobertura de las 40 celdas por regla, sin nombres en su salida. Su prueba `scripts/pruebas/probar_familia.py` corre sin red y en CI.
 - [ ] CA-3. c con su IC95 y la sensibilidad de la familia, aquí, en `validacion.md` y en `estado.md`.
 

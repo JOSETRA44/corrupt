@@ -3,3 +3,4 @@
 *.duckdb
 *.part
 .env
+__pycache__/

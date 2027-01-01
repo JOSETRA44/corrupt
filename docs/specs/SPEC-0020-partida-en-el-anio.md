@@ -53,3 +53,8 @@ La lógica pasó a `reglas/` sin cambios. El peso es 3 y no 4: repetir una compr
 **Lo que esta medida no dice.** Revisó las dos muestras el mismo agente que diseñó la regla, y ve los nombres de las entidades. Falta que una persona repita 20 casos (SPEC-0007). No mide si hubo fraccionamiento.
 
 **Lo que costó el filtro de mes.** Quita 212 alertas (7 632 sin él, 7 420 con él) y una es Monsefú, un caso que la Contraloría señaló y que dio origen a esta spec. Se vio después de medir, al repetir el banco de casos. No se corrige aquí: cambiar la regla exige otra muestra sellada. Hipótesis para una v3: aplicar el filtro solo a servicios, porque un alquiler del mes pasado es un pago, pero un bien como el combustible se compra igual aunque la orden nombre el periodo.
+
+## v3: el filtro de mes, solo en servicios
+Da 7 504 alertas: 126 que la v2 no daba (84 de ellas, compras que la v2 no veía) y 42 de la v2 que salen porque ahora suman más órdenes. Vuelve a ver Monsefú.
+
+**Protocolo, fijado antes de sellar.** Se miden solo las alertas que la v2 no daba, que es lo que cambia, sin la entidad de Monsefú: 50 al azar, con el mismo criterio que la v2. La v3 reemplaza a la v2 si hay 40 de 50 o más en pie y el IC95 inferior es de 60 % o más, contando en contra los dudosos.

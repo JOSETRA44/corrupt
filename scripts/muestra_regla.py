@@ -52,6 +52,9 @@ else:
     for n, f in enumerate(filas, 1):
         if f["ocid"]:
             d = sql(f"SELECT descripcion AS x FROM proceso WHERE ocid = '{f['ocid']}' LIMIT 1")
+        elif ". Procesos: " in f["detalle"]:
+            lista = ", ".join(f"'{o}'" for o in f["detalle"].split(". Procesos: ")[-1].rstrip(".").split(", ") if "'" not in o)
+            d = sql(f"SELECT concat(publicado, ' ', descripcion) AS x FROM proceso WHERE ocid IN ({lista}) ORDER BY publicado, ocid")
         else:
             # Una alerta anual («entre el… y el…») cita órdenes de todo el año; las demás, del mes y sus vecinos.
             mes, anual = f["fecha"][:7], "» entre el " in f["detalle"]

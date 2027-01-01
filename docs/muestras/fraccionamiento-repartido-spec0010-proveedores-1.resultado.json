@@ -1,0 +1,468 @@
+{
+ "sello": {
+  "spec": "SPEC-0006 y siguientes",
+  "regla": "fraccionamiento-repartido",
+  "version": 4,
+  "semilla": "spec0010-proveedores-1",
+  "n": 50,
+  "n_control": 0,
+  "solo_objeto": null,
+  "solo_tema": null,
+  "excluidas": 0,
+  "min_proveedores": "4",
+  "casos": 50,
+  "mitad": "ajuste: substr(md5('corrup-vinculos|' || entidad_ruc || '|' || objeto || '|' || tema || '|' || strftime(periodo, '%m/%Y')), 1, 1) < '8'",
+  "meses": "2024-01 a 2026-11 (35)",
+  "alertas_totales": 5135,
+  "poblacion_mitad_de_ajuste": {
+   "candidata": 2564,
+   "control": 990
+  },
+  "regla_sha256": "fee0ecbdff98d45f8d4cc5920580afac2c99d20b7a689ebe30efca182e1c9d68",
+  "repartida_py_sha256": "337e737f0db45134cfcfbb72b3a6f24265215f029ea067f713946c8c0f4c47f3",
+  "sha256_hoja": "98182c4cfdf484aac3885729ce4f665c847ad845a67e77d963dfcc67c0d6d75c",
+  "sha256_llave": "716bf188a96a749a714954b3f39f267a5f54a08298b859ed6d9fe71fdf1d19e8",
+  "sellado": "2027-01-01T07:28:12+00:00"
+ },
+ "ramas": {
+  "candidata": {
+   "n": 50,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 14,
+    "explicación inocente": 0,
+    "pregunta en pie": 36
+   },
+   "pregunta_en_pie": [
+    36,
+    50,
+    0.575,
+    0.838
+   ]
+  },
+  "control": {
+   "n": 0,
+   "cajas": {
+    "dato incorrecto": 0,
+    "sin pregunta": 0,
+    "explicación inocente": 0,
+    "pregunta en pie": 0
+   },
+   "pregunta_en_pie": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "casos": [
+  {
+   "caso": "R001",
+   "clave": "c4d7319d24",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "«productos químicos» sin decir cuáles (6)"
+  },
+  {
+   "caso": "R002",
+   "clave": "43c622e53e",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R003",
+   "clave": "c5ecb63e3c",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes de la misma meta de limpieza pública (4)"
+  },
+  {
+   "caso": "R004",
+   "clave": "6b2541d9ce",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R005",
+   "clave": "6aee2bbeb2",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R006",
+   "clave": "bfb5b125eb",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 2,
+   "nota": "«insumos» sin detalle (6)"
+  },
+  {
+   "caso": "R007",
+   "clave": "0f0fd70f26",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "mantenimiento de vehículos y maquinaria (2)"
+  },
+  {
+   "caso": "R008",
+   "clave": "1f21035c86",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R009",
+   "clave": "b0da0c21ba",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R010",
+   "clave": "415147337c",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R011",
+   "clave": "0a9fc6735f",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R012",
+   "clave": "861f0b72ad",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "mismo proyecto citado (4)"
+  },
+  {
+   "caso": "R013",
+   "clave": "eaceaa6af5",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "alquiler de camionetas (2)"
+  },
+  {
+   "caso": "R014",
+   "clave": "214f4f507e",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R015",
+   "clave": "b3bb3b4b34",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "transporte fluvial (2)"
+  },
+  {
+   "caso": "R016",
+   "clave": "e46e1788e9",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 2,
+   "nota": "«medicamentos, drogas e insumos» sin detalle (6)"
+  },
+  {
+   "caso": "R017",
+   "clave": "edff9c7b7a",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "alimentos para pacientes hospitalizados (1)"
+  },
+  {
+   "caso": "R018",
+   "clave": "c1afb4ad29",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 2,
+   "nota": "bienes distintos de una oficina (banderas, gigantografías, cámaras); lo repetido no llega al tope (8)"
+  },
+  {
+   "caso": "R019",
+   "clave": "aa0d56f2d2",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "mismo proyecto citado (4)"
+  },
+  {
+   "caso": "R020",
+   "clave": "8f66cf8ecc",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "mismo proyecto citado (4)"
+  },
+  {
+   "caso": "R021",
+   "clave": "72309477be",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "mismo proyecto citado (4)"
+  },
+  {
+   "caso": "R022",
+   "clave": "971df64df5",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R023",
+   "clave": "5a4014cabd",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R024",
+   "clave": "79aa7d4752",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R025",
+   "clave": "b0d3efcf46",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R026",
+   "clave": "da1dbc6052",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 2,
+   "nota": "«material médico» de urología de productos distintos (6)"
+  },
+  {
+   "caso": "R027",
+   "clave": "0763bcea70",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "«incentivos» sin decir qué (6)"
+  },
+  {
+   "caso": "R028",
+   "clave": "ce5f8eeaf5",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "mismo proyecto citado (4)"
+  },
+  {
+   "caso": "R029",
+   "clave": "25a607881b",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R030",
+   "clave": "ebc7ccb06e",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R031",
+   "clave": "bd9f165858",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 4,
+   "nota": "mismo proyecto citado (4)"
+  },
+  {
+   "caso": "R032",
+   "clave": "c3fe5dbded",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "alquiler de maquinaria (2)"
+  },
+  {
+   "caso": "R033",
+   "clave": "a753e375e5",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R034",
+   "clave": "462998fe34",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "«reactivos» sin detalle (6)"
+  },
+  {
+   "caso": "R035",
+   "clave": "8898898e87",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R036",
+   "clave": "86e009d49e",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "alquiler de camiones (2)"
+  },
+  {
+   "caso": "R037",
+   "clave": "e6c1221fa5",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "medicamentos distintos nombrados (1)"
+  },
+  {
+   "caso": "R038",
+   "clave": "15386858fa",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "«materiales varios» para obras distintas (3 y 6)"
+  },
+  {
+   "caso": "R039",
+   "clave": "b04dc4a561",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "reactivos para análisis distintos (6)"
+  },
+  {
+   "caso": "R040",
+   "clave": "c720fb2cb9",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R041",
+   "clave": "009c77546d",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "insumos odontológicos; misma familia, como «material dental» en SPEC-0005 (1)"
+  },
+  {
+   "caso": "R042",
+   "clave": "a6db7e4388",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 2,
+   "nota": "alquiler de «equipos diversos» para eventos distintos (6)"
+  },
+  {
+   "caso": "R043",
+   "clave": "ff3048b44a",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 2,
+   "nota": "«reactivos e insumos de laboratorio» sin detalle (6)"
+  },
+  {
+   "caso": "R044",
+   "clave": "be38262a6c",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "alquiler de camiones (2)"
+  },
+  {
+   "caso": "R045",
+   "clave": "c271afe17b",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 2,
+   "nota": "«dispositivos médicos» sin detalle (6)"
+  },
+  {
+   "caso": "R046",
+   "clave": "c11dd3c3b8",
+   "rama": "candidata",
+   "proveedores": 6,
+   "caja": 2,
+   "nota": "la descripción solo nombra centros de salud (6)"
+  },
+  {
+   "caso": "R047",
+   "clave": "ccaf80dfcb",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "misma actividad citada (4)"
+  },
+  {
+   "caso": "R048",
+   "clave": "2062fd0142",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R049",
+   "clave": "f82ec2d612",
+   "rama": "candidata",
+   "proveedores": 4,
+   "caja": 4,
+   "nota": "bienes del mismo tipo (1)"
+  },
+  {
+   "caso": "R050",
+   "clave": "c23518da1b",
+   "rama": "candidata",
+   "proveedores": 5,
+   "caja": 4,
+   "nota": "alquiler de camionetas (2)"
+  }
+ ],
+ "veredicto": "no nace: la pregunta no se sostiene lo bastante",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": false,
+  "ic95_bajo": 0.575,
+  "fisher_candidata_sobre_control": null
+ }
+}

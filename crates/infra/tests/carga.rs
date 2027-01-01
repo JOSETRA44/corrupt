@@ -59,3 +59,54 @@ fn una_fuente_cerrada_no_se_vuelve_a_bajar() {
     assert!(vigente("now()::TIMESTAMP", None));
     assert!(!a.fuente_vigente("otra", mes).unwrap());
 }
+
+/// DT-010 (Constitución I.3): recargar un mes con cambios conserva la versión anterior, con su fecha y sus huellas.
+#[test]
+fn recargar_un_mes_conserva_la_version_anterior() {
+    let dir = tempfile::tempdir().unwrap();
+    let mes = "2026-11".parse().unwrap();
+    let mut a = AlmacenDuck::en_memoria().unwrap();
+    let (p, h) = zip(&dir, JSON);
+    a.cargar_mes(mes, &p, &h).unwrap();
+    // La entidad corrige el título después de publicar.
+    let corregido = JSON.replace(r#""title":"LP""#, r#""title":"LP corregida""#);
+    let (p, h2) = zip(&dir, &corregido);
+    a.cargar_mes(mes, &p, &h2).unwrap();
+    assert_eq!(a.filas("SELECT titulo FROM proceso", &[]).unwrap()[0]["titulo"], "LP corregida", "las reglas leen la versión vigente");
+
+    let cambios = |a: &AlmacenDuck| a.filas("SELECT tabla, cambio, json_extract_string(fila, '$.titulo') AS titulo, huella_anterior, huella,
+        cuando IS NOT NULL AS fechado FROM version_oece ORDER BY cambio", &[]).unwrap();
+    let v = cambios(&a);
+    assert_eq!(v.len(), 2, "solo cambió el proceso: una baja y una alta, nada de lo que siguió igual: {v:?}");
+    assert_eq!((v[1]["tabla"].as_str(), v[1]["cambio"].as_str(), v[1]["titulo"].as_str()), (Some("proceso"), Some("baja"), Some("LP")));
+    assert_eq!((v[0]["cambio"].as_str(), v[0]["titulo"].as_str()), (Some("alta"), Some("LP corregida")));
+    assert_eq!((v[1]["huella_anterior"].as_str(), v[1]["huella"].as_str(), v[1]["fechado"].as_bool()), (Some(h.as_str()), Some(h2.as_str()), Some(true)));
+
+    // La versión anterior se reconstruye: la vigente, sin lo que entró, más lo que salió.
+    let anterior = a.filas("SELECT titulo FROM proceso WHERE ocid NOT IN (SELECT json_extract_string(fila, '$.ocid') FROM version_oece
+        WHERE tabla = 'proceso' AND cambio = 'alta') UNION ALL SELECT json_extract_string(fila, '$.titulo') FROM version_oece
+        WHERE tabla = 'proceso' AND cambio = 'baja'", &[]).unwrap();
+    assert_eq!(anterior.len(), 1);
+    assert_eq!(anterior[0]["titulo"], "LP");
+
+    // Recargar lo mismo no añade nada.
+    a.cargar_mes(mes, &p, &h2).unwrap();
+    assert_eq!(cambios(&a).len(), 2);
+}
+
+/// Una base creada antes de DT-010 se sigue abriendo y gana la tabla de versiones; su primera recarga no inventa cambios.
+#[test]
+fn una_base_anterior_gana_la_tabla_de_versiones() {
+    let dir = tempfile::tempdir().unwrap();
+    let rutas = corrup_infra::Rutas { base: dir.path().to_path_buf() };
+    let mes = "2026-11".parse().unwrap();
+    let (p, h) = zip(&dir, JSON);
+    {
+        let mut a = AlmacenDuck::abrir(&rutas).unwrap();
+        a.cargar_mes(mes, &p, &h).unwrap();
+        a.ejecutar("DROP TABLE IF EXISTS version_oece").unwrap();
+    }
+    let mut a = AlmacenDuck::abrir(&rutas).unwrap();
+    a.cargar_mes(mes, &p, &h).unwrap();
+    assert_eq!(a.filas("SELECT count(*) AS n FROM version_oece", &[]).unwrap()[0]["n"], 0);
+}

@@ -44,41 +44,19 @@ impl Conosce<'_> {
         Ok((url, destino))
     }
 
-    fn csv(&self, a: &AlmacenDuck, nombre: &str, ruta: &str, columnas: &str, filtro: &str) -> Resultado<Option<u64>> {
-        if !self.refrescar && a.fuente_vigente(nombre, None)? { return Ok(None); }
-        let (url, archivo) = self.bajar(ruta)?;
-        let utf8 = archivo.with_extension("utf8.tmp");
-        let huella = a_utf8(&archivo, &utf8)?;
-        let r = a.atomico(|| {
-            let e = |e: duckdb::Error| Falla::new(Codigo::Api, format!("{nombre}: no pude leer el CSV: {e}"),
-                "El OECE pudo cambiar las columnas; revisa el diccionario de datos.");
-            a.con.execute(&format!("DELETE FROM {nombre}"), []).map_err(e)?;
-            let n = a.con.execute(&format!(
-                "INSERT INTO {nombre} SELECT {columnas} FROM read_csv('{}', delim='|', header=true,
-                 all_varchar=true, quote='', escape='', strict_mode=false, null_padding=true) WHERE {filtro}",
-                utf8.display().to_string().replace('\'', "''")), []).map_err(e)?;
-            if n == 0 {
-                return Err(Falla::new(Codigo::Api, format!("{nombre}: el archivo llegó vacío"), "Repite más tarde con --refresh."));
-            }
-            a.anotar_fuente(nombre, &url, &huella, n as u64)?;
-            Ok(n as u64)
-        });
-        let _ = fs::remove_file(&utf8);
+    fn csv(&self, a: &AlmacenDuck, lista: &Lista) -> Resultado<Option<u64>> {
+        if !self.refrescar && a.fuente_vigente(lista.nombre, None)? { return Ok(None); }
+        let (url, archivo) = self.bajar(lista.ruta).map_err(|e| al_bajar(a, lista, e))?;
+        let r = cargar_csv(a, lista, &url, &archivo);
         self.liberar(&archivo, r)
     }
 
     fn sanciones(&self, a: &AlmacenDuck) -> Resultado<Option<u64>> {
-        self.csv(a, "sancion", "sancionados/sancionados.csv",
-            "trim(RUC), trim(NOMBRE_RAZONODENOMINACIONSOCIAL), try_strptime(FECHA_INICIO, '%Y%m%d')::DATE,
-             try_strptime(FECHA_FIN, '%Y%m%d')::DATE, NUMERO_RESOLUCION, DE_MOTIVO_INFRACCION",
-            "length(trim(RUC)) = 11")
+        self.csv(a, &SANCIONES)
     }
 
     fn lista_socios(&self, a: &AlmacenDuck) -> Resultado<Option<u64>> {
-        self.csv(a, "socio", "conformacion/conformacion_juridica.csv",
-            "trim(RUC), left(md5('corrup|' || TIPO_DOCUMENTO || '|' || trim(NUMERO_DOCUMENTO, E' \\t')), 16),
-             trim(NOMBRE_RAZONODENOMINACIONSOCIAL), TIPO_CONF_JURIDICA, try_strptime(FECHA_INICIO_VIGENCIA, '%Y%m%d')::DATE",
-            "length(trim(RUC)) = 11 AND length(trim(NUMERO_DOCUMENTO, E' \\t')) >= 6")
+        self.csv(a, &SOCIOS)
     }
 
     fn ordenes(&self, a: &AlmacenDuck, mes: Mes) -> Resultado<Option<u64>> {
@@ -124,6 +102,136 @@ impl Conosce<'_> {
         if r.is_ok() { let _ = fs::remove_file(archivo); }
         r.map(Some)
     }
+}
+
+/// Una lista viva de CONOSCE: tabla, ruta en el portal, columnas que se guardan y filas válidas.
+pub(crate) struct Lista {
+    pub nombre: &'static str,
+    /// Columnas de la tabla, para comparar fotos en `<nombre>_historia` (DT-009).
+    pub campos: &'static [&'static str],
+    /// DT-008: columnas del CSV que corrup usa (si falta una, la fuente cambió) y las demás que trae hoy.
+    pub requeridas: &'static [&'static str],
+    pub conocidas: &'static [&'static str],
+    /// Columna de la tabla con una fecha que casi siempre viene, y su nombre en el CSV.
+    pub fecha: (&'static str, &'static str),
+    pub ruta: &'static str,
+    pub columnas: &'static str,
+    pub filtro: &'static str,
+}
+
+pub(crate) const SANCIONES: Lista = Lista {
+    nombre: "sancion",
+    campos: &["ruc", "proveedor", "inicio", "fin", "resolucion", "motivo"],
+    requeridas: &["RUC", "NOMBRE_RAZONODENOMINACIONSOCIAL", "FECHA_INICIO", "FECHA_FIN", "NUMERO_RESOLUCION", "DE_MOTIVO_INFRACCION"],
+    conocidas: &["FECHA_CORTE", "ID_MOTIVO_INFRACCION"],
+    fecha: ("inicio", "FECHA_INICIO"),
+    ruta: "sancionados/sancionados.csv",
+    columnas: "trim(RUC), trim(NOMBRE_RAZONODENOMINACIONSOCIAL), try_strptime(FECHA_INICIO, '%Y%m%d')::DATE,
+             try_strptime(FECHA_FIN, '%Y%m%d')::DATE, NUMERO_RESOLUCION, DE_MOTIVO_INFRACCION",
+    filtro: "length(trim(RUC)) = 11",
+};
+
+pub(crate) const SOCIOS: Lista = Lista {
+    nombre: "socio",
+    campos: &["ruc", "persona_id", "nombre", "rol", "desde"],
+    requeridas: &["RUC", "TIPO_DOCUMENTO", "NUMERO_DOCUMENTO", "NOMBRE_RAZONODENOMINACIONSOCIAL", "TIPO_CONF_JURIDICA", "FECHA_INICIO_VIGENCIA"],
+    conocidas: &["FECHA_CORTE", "ID_FORMA_SOCIETARIA", "DE_FORMA_SOCIETARIA"],
+    fecha: ("desde", "FECHA_INICIO_VIGENCIA"),
+    ruta: "conformacion/conformacion_juridica.csv",
+    columnas: "trim(RUC), left(md5('corrup|' || TIPO_DOCUMENTO || '|' || trim(NUMERO_DOCUMENTO, E' \\t')), 16),
+             trim(NOMBRE_RAZONODENOMINACIONSOCIAL), TIPO_CONF_JURIDICA, try_strptime(FECHA_INICIO_VIGENCIA, '%Y%m%d')::DATE",
+    filtro: "length(trim(RUC)) = 11 AND length(trim(NUMERO_DOCUMENTO, E' \\t')) >= 6",
+};
+
+/// Marca de los errores en que la fuente cambió (formato, columnas, tamaño o dirección), distintos de «no respondió».
+const CAMBIO: &str = ": la fuente cambió: ";
+
+/// DT-008: el error dice que la fuente cambió y hay que revisarla; la foto anterior se conservó.
+pub fn es_cambio_de_fuente(f: &Falla) -> bool {
+    f.message.contains(CAMBIO)
+}
+
+/// DT-008: un fallo al bajar una lista que antes cargaba se clasifica.
+/// Si la lista ya había cargado, un 404 no es «aún no publicado»: la dirección cambió.
+pub(crate) fn al_bajar(a: &AlmacenDuck, lista: &Lista, e: Falla) -> Falla {
+    match (e.code, carga_anterior(a, lista.nombre)) {
+        (Codigo::NotFound, Some((_, cuando))) => Falla::new(Codigo::Api,
+            format!("{}{CAMBIO}{} (antes cargaba, el {cuando}). Se conserva la foto anterior.", lista.nombre, e.message),
+            "La dirección pudo cambiar: búscala en el portal de CONOSCE y úsala con CORRUP_CONOSCE (docs/fuentes.md)."),
+        _ => e,
+    }
+}
+
+/// Filas y fecha de la última carga buena de una fuente.
+fn carga_anterior(a: &AlmacenDuck, nombre: &str) -> Option<(u64, String)> {
+    a.con.query_row("SELECT filas, strftime(obtenido, '%Y-%m-%d') FROM archivo_fuente WHERE nombre = ?", [nombre],
+        |r| Ok((u64::try_from(r.get::<_, i64>(0)?).unwrap_or(0), r.get::<_, String>(1)?))).ok()
+}
+
+/// Nombres de columna de la primera línea del CSV, sin la marca de orden de bytes.
+fn cabecera(archivo: &Path) -> Resultado<Vec<String>> {
+    let mut linea = String::new();
+    std::io::BufRead::read_line(&mut std::io::BufReader::new(fs::File::open(archivo).map_err(Falla::interna)?), &mut linea)
+        .map_err(Falla::interna)?;
+    Ok(linea.trim_start_matches('\u{feff}').trim_end().split('|').map(|c| c.trim().to_owned()).collect())
+}
+
+/// Carga un CSV ya descargado de una lista viva, en una sola operación: o queda todo, o no cambia nada.
+pub(crate) fn cargar_csv(a: &AlmacenDuck, lista: &Lista, url: &str, archivo: &Path) -> Resultado<u64> {
+    let Lista { nombre, columnas, filtro, campos, requeridas, conocidas, fecha: (fecha, fecha_csv), .. } = *lista;
+    let utf8 = archivo.with_extension("utf8.tmp");
+    let huella = a_utf8(archivo, &utf8)?;
+    // DT-008: si la fuente cambió, se dice y no se toca la foto anterior.
+    let anterior = carga_anterior(a, nombre);
+    let cambio = |detalle: String| Falla::new(Codigo::Api,
+        format!("{nombre}{CAMBIO}{detalle}. Se conserva la foto anterior{}.", anterior.as_ref().map_or(String::new(), |(_, c)| format!(", cargada el {c}"))),
+        "Revisa el archivo en el portal de CONOSCE y su diccionario de datos; si el cambio es legítimo, hay que adaptar corrup (docs/fuentes.md).");
+    let columnas_csv = cabecera(&utf8)?;
+    let faltan: Vec<&str> = requeridas.iter().copied().filter(|c| !columnas_csv.iter().any(|x| x.as_str() == *c)).collect();
+    if !faltan.is_empty() {
+        let _ = fs::remove_file(&utf8);
+        return Err(cambio(format!("faltan las columnas {}", faltan.join(", "))));
+    }
+    let nuevas: Vec<&str> = columnas_csv.iter().map(String::as_str)
+        .filter(|c| !c.is_empty() && !requeridas.contains(c) && !conocidas.contains(c)).collect();
+    let r = a.atomico(|| {
+        let e = |e: duckdb::Error| Falla::new(Codigo::Api, format!("{nombre}: no pude leer el CSV: {e}"),
+            "El OECE pudo cambiar las columnas; revisa el diccionario de datos.");
+        // DT-009: una base de antes de la historia la empieza con su foto, fechada cuando se cargó.
+        a.con.execute(&format!("INSERT INTO {nombre}_historia SELECT DISTINCT *,
+            coalesce((SELECT max(obtenido) FROM archivo_fuente WHERE nombre = '{nombre}'), now()::TIMESTAMP), NULL::TIMESTAMP
+            FROM {nombre} WHERE NOT EXISTS (SELECT 1 FROM {nombre}_historia)"), []).map_err(e)?;
+        a.con.execute(&format!("DELETE FROM {nombre}"), []).map_err(e)?;
+        let n = a.con.execute(&format!(
+            "INSERT INTO {nombre} SELECT {columnas} FROM read_csv('{}', delim='|', header=true,
+             all_varchar=true, quote='', escape='', strict_mode=false, null_padding=true) WHERE {filtro}",
+            utf8.display().to_string().replace('\'', "''")), []).map_err(e)?;
+        if n == 0 {
+            return Err(cambio("el archivo llegó vacío".into()));
+        }
+        if let Some((filas, _)) = anterior.as_ref().filter(|(f, _)| (n as u64) * 2 < *f) {
+            return Err(cambio(format!("llegó con {n} filas frente a {filas} de la carga anterior (¿truncado?)")));
+        }
+        let ilegibles: i64 = a.con.query_row(&format!("SELECT count(*) FROM {nombre} WHERE {fecha} IS NULL"), [], |r| r.get(0)).map_err(e)?;
+        if ilegibles * 5 > n as i64 {
+            return Err(cambio(format!("{ilegibles} de {n} filas traen {fecha_csv} que ya no se lee como fecha")));
+        }
+        // Se cierra lo que ya no está y se abre lo nuevo; lo que sigue igual no ocupa nada más.
+        let igual = campos.iter().map(|c| format!("h.{c} IS NOT DISTINCT FROM s.{c}")).collect::<Vec<_>>().join(" AND ");
+        a.con.execute(&format!("UPDATE {nombre}_historia h SET visto_hasta = now()::TIMESTAMP
+            WHERE visto_hasta IS NULL AND NOT EXISTS (SELECT 1 FROM {nombre} s WHERE {igual})"), []).map_err(e)?;
+        a.con.execute(&format!("INSERT INTO {nombre}_historia SELECT DISTINCT s.*, now()::TIMESTAMP, NULL::TIMESTAMP
+            FROM {nombre} s WHERE NOT EXISTS (SELECT 1 FROM {nombre}_historia h WHERE h.visto_hasta IS NULL AND {igual})"), [])
+            .map_err(e)?;
+        a.anotar_fuente(nombre, url, &huella, n as u64)?;
+        if !nuevas.is_empty() {
+            a.con.execute("INSERT INTO aviso_fuente VALUES (?, now()::TIMESTAMP, ?)",
+                params![nombre, format!("columnas nuevas en el CSV: {}. Se cargó igual; revisa si cambió el formato.", nuevas.join(", "))]).map_err(e)?;
+        }
+        Ok(n as u64)
+    });
+    let _ = fs::remove_file(&utf8);
+    r
 }
 
 fn texto(c: &Data) -> Option<String> {
@@ -181,5 +289,160 @@ mod tests {
         fs::write(&a, b"\xd1A\xd1A \x93X\x94 \x96").unwrap();
         assert_eq!(a_utf8(&a, &b).unwrap(), huella(&a).unwrap());
         assert_eq!(fs::read_to_string(&b).unwrap(), "ÑAÑA “X” –");
+    }
+
+    use corrup_aplicacion::Almacen;
+
+    const CABECERA_SANCIONES: &str = "FECHA_CORTE|RUC|NOMBRE_RAZONODENOMINACIONSOCIAL|FECHA_INICIO|FECHA_FIN|NUMERO_RESOLUCION|ID_MOTIVO_INFRACCION|DE_MOTIVO_INFRACCION";
+    const CABECERA_SOCIOS: &str = "FECHA_CORTE|TIPO_DOCUMENTO|NUMERO_DOCUMENTO|NOMBRE_RAZONODENOMINACIONSOCIAL|RUC|TIPO_CONF_JURIDICA|FECHA_INICIO_VIGENCIA|ID_FORMA_SOCIETARIA|DE_FORMA_SOCIETARIA";
+
+    /// Carga una foto inventada de la lista por la misma vía que `sync`, ya descargada.
+    fn cargar(a: &AlmacenDuck, lista: &Lista, cabecera: &str, filas: &[&str]) {
+        let d = tempfile::tempdir().unwrap();
+        let archivo = d.path().join("lista.csv");
+        fs::write(&archivo, format!("{cabecera}\r\n{}\r\n", filas.join("\r\n"))).unwrap();
+        cargar_csv(a, lista, "https://ejemplo/lista.csv", &archivo).unwrap();
+    }
+
+    fn valores(a: &AlmacenDuck, consulta: &str) -> Vec<String> {
+        a.filas(consulta, &[]).unwrap().iter().map(|f| f.values().map(ToString::to_string).collect::<Vec<_>>().join(" ")).collect()
+    }
+
+    /// DT-009: lo que una carga deja de publicar sigue consultable, con la fecha en que dejó de estar.
+    #[test]
+    fn una_carga_conserva_lo_que_la_anterior_publicaba() {
+        let a = AlmacenDuck::en_memoria().unwrap();
+        let s = |ruc: &str, r: &str| format!("20261226|{ruc}|P|20250101|20271231|{r}|1|M");
+        cargar(&a, &SANCIONES, CABECERA_SANCIONES, &[&s("20000000001", "R-1"), &s("20000000002", "R-2")]);
+        cargar(&a, &SANCIONES, CABECERA_SANCIONES, &[&s("20000000002", "R-2"), &s("20000000003", "R-3")]);
+        assert_eq!(valores(&a, "SELECT resolucion FROM sancion ORDER BY 1"), ["\"R-2\"", "\"R-3\""], "las reglas ven la foto vigente");
+        // Qué estaba publicado en la primera carga, y qué cambió en la segunda.
+        let primera = "(SELECT min(visto_desde) FROM sancion_historia)";
+        assert_eq!(valores(&a, &format!("SELECT resolucion FROM sancion_historia WHERE visto_desde <= {primera}
+            AND (visto_hasta IS NULL OR visto_hasta > {primera}) ORDER BY 1")), ["\"R-1\"", "\"R-2\""]);
+        assert_eq!(valores(&a, "SELECT resolucion FROM sancion_historia WHERE visto_hasta IS NOT NULL"), ["\"R-1\""], "la baja");
+        assert_eq!(valores(&a, &format!("SELECT resolucion FROM sancion_historia WHERE visto_desde > {primera}")), ["\"R-3\""], "el alta");
+        // Volver a cargar lo mismo no hace crecer la historia.
+        cargar(&a, &SANCIONES, CABECERA_SANCIONES, &[&s("20000000002", "R-2"), &s("20000000003", "R-3")]);
+        assert_eq!(valores(&a, "SELECT count(*) FROM sancion_historia"), ["3"]);
+    }
+
+    /// DT-009: un socio que sale de la lista sigue en la historia de la empresa, con su seudónimo y sus fechas.
+    #[test]
+    fn un_socio_que_sale_sigue_en_la_historia() {
+        let a = AlmacenDuck::en_memoria().unwrap();
+        let s = |doc: &str, desde: &str| format!("20261226|1|{doc}|N|20000000009|SOCIO|{desde}|1|SAC");
+        cargar(&a, &SOCIOS, CABECERA_SOCIOS, &[&s("11111111", "20100101"), &s("22222222", "20250601")]);
+        cargar(&a, &SOCIOS, CABECERA_SOCIOS, &[&s("22222222", "20250601")]);
+        assert_eq!(valores(&a, "SELECT min(desde) FROM socio WHERE ruc = '20000000009'"), ["\"2025-06-01\""], "la foto vigente");
+        assert_eq!(valores(&a, "SELECT min(desde) FROM socio_historia WHERE ruc = '20000000009'"), ["\"2010-01-01\""],
+            "el registro más antiguo, aunque ya no figure");
+        assert_eq!(valores(&a, "SELECT count(*) FROM socio_historia WHERE visto_hasta IS NOT NULL"), ["1"]);
+    }
+
+    /// Una base creada antes de DT-009 se sigue abriendo, y lo que ya tenía cargado entra en la historia con su fecha.
+    #[test]
+    fn una_base_anterior_se_abre_y_conserva_su_foto() {
+        let d = tempfile::tempdir().unwrap();
+        let rutas = Rutas { base: d.path().to_path_buf() };
+        {
+            let a = AlmacenDuck::abrir(&rutas).unwrap();
+            a.ejecutar("DROP TABLE IF EXISTS sancion_historia; DROP TABLE IF EXISTS socio_historia;
+                INSERT INTO sancion VALUES ('20000000001','P','2025-01-01','2027-12-31','R-1','M');
+                INSERT INTO archivo_fuente VALUES ('sancion','u','h',TIMESTAMP '2026-12-20 10:00:00',1);").unwrap();
+        }
+        let a = AlmacenDuck::abrir(&rutas).unwrap();
+        let s = |ruc: &str, r: &str| format!("20261226|{ruc}|P|20250101|20271231|{r}|1|M");
+        cargar(&a, &SANCIONES, CABECERA_SANCIONES, &[&s("20000000002", "R-2")]);
+        assert_eq!(valores(&a, "SELECT resolucion, visto_desde = TIMESTAMP '2026-12-20 10:00:00', visto_hasta IS NOT NULL
+            FROM sancion_historia ORDER BY 1"), ["\"R-1\" true true", "\"R-2\" false false"],
+            "la foto anterior entra con la fecha en que se cargó y se cierra al no estar en la nueva");
+    }
+
+    fn intentar(a: &AlmacenDuck, lista: &Lista, cabecera: &str, filas: &[&str]) -> Resultado<u64> {
+        let d = tempfile::tempdir().unwrap();
+        let archivo = d.path().join("lista.csv");
+        fs::write(&archivo, format!("{cabecera}\r\n{}\r\n", filas.join("\r\n"))).unwrap();
+        cargar_csv(a, lista, "https://ejemplo/lista.csv", &archivo)
+    }
+
+    fn sancion(ruc: &str, inicio: &str) -> String {
+        format!("20261226|{ruc}|P|{inicio}|20271231|R-{ruc}|1|M")
+    }
+
+    /// Una foto buena de sanciones con `n` filas, para comparar contra ella.
+    fn base_con_sanciones(n: usize) -> AlmacenDuck {
+        let a = AlmacenDuck::en_memoria().unwrap();
+        let filas: Vec<String> = (0..n).map(|i| sancion(&format!("2000000{i:04}"), "20250101")).collect();
+        intentar(&a, &SANCIONES, CABECERA_SANCIONES, &filas.iter().map(String::as_str).collect::<Vec<_>>()).unwrap();
+        a
+    }
+
+    fn foto(a: &AlmacenDuck) -> Vec<String> {
+        valores(a, "SELECT ruc FROM sancion ORDER BY 1")
+    }
+
+    /// DT-008: una columna renombrada es un cambio de la fuente: se avisa y la foto anterior queda intacta.
+    #[test]
+    fn una_columna_renombrada_avisa_y_conserva_la_foto() {
+        let a = base_con_sanciones(3);
+        let antes = foto(&a);
+        let e = intentar(&a, &SANCIONES, &CABECERA_SANCIONES.replace("|RUC|", "|NRO_RUC|"), &[&sancion("20000000099", "20250101")])
+            .expect_err("una columna renombrada no debe cargarse");
+        assert!(es_cambio_de_fuente(&e) && e.message.contains("RUC"), "{}", e.message);
+        assert_eq!(foto(&a), antes);
+        assert_eq!(valores(&a, "SELECT count(*) FROM sancion_historia WHERE visto_hasta IS NULL"), ["3"], "la historia tampoco cambia");
+    }
+
+    /// Una fecha que ya no se lee (otro formato) no se carga como vacía en silencio.
+    #[test]
+    fn una_fecha_que_ya_no_se_lee_avisa() {
+        let a = base_con_sanciones(3);
+        let filas: Vec<String> = (0..3).map(|i| sancion(&format!("2000000{i:04}"), "01/01/2025")).collect();
+        let e = intentar(&a, &SANCIONES, CABECERA_SANCIONES, &filas.iter().map(String::as_str).collect::<Vec<_>>())
+            .expect_err("fechas ilegibles no deben reemplazar la foto");
+        assert!(es_cambio_de_fuente(&e) && e.message.contains("FECHA_INICIO"), "{}", e.message);
+        assert_eq!(valores(&a, "SELECT count(*) FROM sancion WHERE inicio IS NULL"), ["0"]);
+    }
+
+    /// Una lista que llega con menos de la mitad de filas que la anterior se trata como truncada.
+    #[test]
+    fn una_lista_truncada_avisa_y_conserva_la_foto() {
+        let a = base_con_sanciones(10);
+        let e = intentar(&a, &SANCIONES, CABECERA_SANCIONES, &[&sancion("20000000001", "20250101"), &sancion("20000000002", "20250101")])
+            .expect_err("2 filas frente a 10 no deben reemplazar la foto");
+        assert!(es_cambio_de_fuente(&e) && e.message.contains("10"), "{}", e.message);
+        assert_eq!(foto(&a).len(), 10);
+    }
+
+    /// Una columna nueva no bloquea la carga, pero queda anotada para revisarla.
+    #[test]
+    fn una_columna_nueva_se_anota_sin_bloquear() {
+        let a = base_con_sanciones(3);
+        let filas: Vec<String> = (0..3).map(|i| format!("{}|X", sancion(&format!("2000000{i:04}"), "20250101"))).collect();
+        intentar(&a, &SANCIONES, &format!("{CABECERA_SANCIONES}|COLUMNA_NUEVA"), &filas.iter().map(String::as_str).collect::<Vec<_>>()).unwrap();
+        let avisos = valores(&a, "SELECT aviso FROM aviso_fuente WHERE nombre = 'sancion'");
+        assert!(avisos.len() == 1 && avisos[0].contains("COLUMNA_NUEVA"), "{avisos:?}");
+    }
+
+    /// Control: una carga normal, con filas nuevas, no dispara ningún aviso.
+    #[test]
+    fn una_carga_normal_con_filas_nuevas_no_avisa() {
+        let a = base_con_sanciones(3);
+        let filas: Vec<String> = (0..4).map(|i| sancion(&format!("2000000{i:04}"), "20250101")).collect();
+        assert_eq!(intentar(&a, &SANCIONES, CABECERA_SANCIONES, &filas.iter().map(String::as_str).collect::<Vec<_>>()).unwrap(), 4);
+        assert_eq!(foto(&a).len(), 4);
+        assert_eq!(valores(&a, "SELECT count(*) FROM aviso_fuente"), ["0"]);
+    }
+
+    /// Una lista que antes cargaba y ahora responde 404 cambió de dirección: no es «aún no publicado».
+    #[test]
+    fn una_lista_que_desaparece_es_un_cambio_de_direccion() {
+        let a = base_con_sanciones(3);
+        let e = al_bajar(&a, &SANCIONES, Falla::new(Codigo::NotFound, "https://ejemplo/lista.csv: no existe", "Comprueba."));
+        assert!(es_cambio_de_fuente(&e) && e.code != Codigo::NotFound, "{}", e.message);
+        let nueva = AlmacenDuck::en_memoria().unwrap();
+        let e = al_bajar(&nueva, &SANCIONES, Falla::new(Codigo::NotFound, "https://ejemplo/lista.csv: no existe", "Comprueba."));
+        assert!(!es_cambio_de_fuente(&e), "sin carga anterior no se sabe si cambió");
     }
 }

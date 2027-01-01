@@ -15,7 +15,7 @@ pub struct Lectura {
     /// `descarga` o `navegador` (archivo aportado por el usuario).
     pub via: String,
     pub archivo: PathBuf,
-    /// `texto`, `parcial` (hay páginas sin texto), `escaneado` (requiere OCR) o `no_pdf`.
+    /// `texto`, `parcial` (hay páginas sin texto), `escaneado` (requiere OCR) o `no_pdf` (ni PDF ni DOCX legibles).
     pub estado: String,
     pub paginas: Vec<Pagina>,
     /// Archivos del ZIP que no se pudieron leer: deben declararse, no ignorarse.
@@ -36,7 +36,8 @@ pub struct Pagina {
     pub ocr: bool,
 }
 
-const LECTOR: u32 = 2;
+/// 3: lee DOCX (DT-006). Las copias guardadas con un lector anterior se releen sin descargarlas.
+const LECTOR: u32 = 3;
 /// Tope por documento: a unas pocas páginas por segundo, más haría esperar demasiado.
 const MAX_OCR: usize = 300;
 /// 200 puntos por pulgada bastan para letra de expediente.
@@ -45,6 +46,8 @@ const MAX_LADO: f32 = 4000.0;
 
 const MAX_ARCHIVOS: usize = 60;
 const MAX_BYTES: u64 = 150 << 20;
+/// Tope del texto XML de un DOCX ya descomprimido: protege de una bomba de compresión.
+const MAX_XML: u64 = 20 << 20;
 /// Con menos letras, la página es una imagen o solo tiene un sello.
 const MINIMO_LETRAS: usize = 40;
 
@@ -72,7 +75,8 @@ impl Documentos<'_> {
             }
         };
         let sha256 = hex(&Sha256::digest(&bytes));
-        let extension = if bytes.starts_with(b"%PDF") { "pdf" } else if bytes.starts_with(b"PK\x03\x04") { "zip" } else { "bin" };
+        let extension = if bytes.starts_with(b"%PDF") { "pdf" } else if es_docx(&bytes) { "docx" }
+            else if bytes.starts_with(b"PK\x03\x04") { "zip" } else { "bin" };
         // El nombre es la huella: una versión nueva nunca pisa a la anterior.
         let archivo = self.rutas.documentos().join(format!("{sha256}.{extension}"));
         if !archivo.exists() {
@@ -103,6 +107,12 @@ fn interpretar(bytes: &[u8]) -> Resultado<(&'static str, Vec<Pagina>, Vec<String
     let mut cupo = MAX_OCR;
     let (paginas, omitidos) = if bytes.starts_with(b"%PDF") {
         (texto(bytes, "", &mut cupo)?, vec![])
+    } else if es_docx(bytes) {
+        // Un DOCX dañado es un problema de ese documento: se declara, no se trata como fallo de la corrida.
+        match del_docx(bytes, "") {
+            Ok(p) => (p, vec![]),
+            Err(e) => (vec![], vec![format!("documento: {e}")]),
+        }
     } else if bytes.starts_with(b"PK\x03\x04") {
         del_zip(bytes, &mut cupo)?
     } else {
@@ -138,10 +148,12 @@ impl Pagina {
 
 /// Lee los PDF de un ZIP en memoria, con topes para no caer en una bomba de compresión.
 fn del_zip(bytes: &[u8], cupo: &mut usize) -> Resultado<(Vec<Pagina>, Vec<String>)> {
-    // Sin motor, cada PDF parecería dañado: es un fallo del programa y debe decirse.
-    motor()?;
     let malo = |e: zip::result::ZipError| Falla::new(Codigo::Api, format!("ZIP ilegible: {e}"), "Ábrelo en tu equipo para comprobar si está dañado.");
     let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(malo)?;
+    // Sin motor, cada PDF parecería dañado: es un fallo del programa y debe decirse.
+    if z.file_names().any(|n| n.as_ref().is_ok_and(|n| n.to_lowercase().ends_with(".pdf"))) {
+        motor()?;
+    }
     let (mut paginas, mut omitidos, mut quedan) = (vec![], vec![], MAX_BYTES);
     for i in 0..z.len() {
         let Ok(f) = z.by_index(i) else {
@@ -150,8 +162,10 @@ fn del_zip(bytes: &[u8], cupo: &mut usize) -> Resultado<(Vec<Pagina>, Vec<String
         };
         if f.is_dir() { continue; }
         let nombre = f.name().map_or_else(|_| format!("archivo {}", i + 1), |n| n.into_owned());
-        if !nombre.to_lowercase().ends_with(".pdf") {
-            omitidos.push(format!("{nombre}: no es PDF"));
+        let minusculas = nombre.to_lowercase();
+        let es_word = minusculas.ends_with(".docx");
+        if !minusculas.ends_with(".pdf") && !es_word {
+            omitidos.push(format!("{nombre}: no es PDF ni DOCX"));
             continue;
         }
         if i >= MAX_ARCHIVOS || f.size() > quedan {
@@ -165,12 +179,121 @@ fn del_zip(bytes: &[u8], cupo: &mut usize) -> Resultado<(Vec<Pagina>, Vec<String
             continue;
         }
         quedan -= b.len() as u64;
+        if es_word {
+            match del_docx(&b, &nombre) {
+                Ok(p) => paginas.extend(p),
+                Err(e) => omitidos.push(format!("{nombre}: {e}")),
+            }
+            continue;
+        }
         match texto(&b, &nombre, cupo) {
             Ok(p) => paginas.extend(p),
             Err(e) => omitidos.push(format!("{nombre}: {}", e.message)),
         }
     }
     Ok((paginas, omitidos))
+}
+
+/// Un DOCX es un ZIP con `word/document.xml`.
+fn es_docx(bytes: &[u8]) -> bool {
+    bytes.starts_with(b"PK\x03\x04") && zip::ZipArchive::new(std::io::Cursor::new(bytes))
+        .is_ok_and(|mut z| z.by_name("word/document.xml").is_ok())
+}
+
+/// DT-006: texto de un DOCX, por páginas donde Word marcó un salto. Solo se lee `word/document.xml`: ni macros, ni
+/// plantillas, ni enlaces externos, y del XML solo las entidades predefinidas y las numéricas (nunca un DTD).
+fn del_docx(bytes: &[u8], archivo: &str) -> Result<Vec<Pagina>, String> {
+    let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|e| format!("DOCX ilegible: {e}"))?;
+    let f = z.by_name("word/document.xml").map_err(|_| "DOCX sin word/document.xml".to_owned())?;
+    if f.size() > MAX_XML {
+        return Err("supera el límite de tamaño".into());
+    }
+    let mut xml = String::new();
+    // `take` protege aunque el ZIP mienta sobre el tamaño.
+    f.take(MAX_XML + 1).read_to_string(&mut xml).map_err(|e| format!("DOCX ilegible: {e}"))?;
+    if xml.len() as u64 > MAX_XML {
+        return Err("supera el límite de tamaño".into());
+    }
+    let paginas = texto_de_word(&xml);
+    Ok(paginas.into_iter().enumerate().map(|(i, texto)| Pagina { archivo: archivo.to_owned(), pagina: i + 1, texto, ocr: false }).collect())
+}
+
+/// Recorre el XML de Word y devuelve el texto de cada página, al menos una. Párrafos y filas terminan en salto de
+/// línea; las celdas, en tabulación. El texto borrado en control de cambios (`w:delText`) no se toma.
+///
+/// Una página sin texto (por ejemplo, solo una imagen) se conserva vacía, para que las siguientes no cambien de
+/// número y la lectura la declare. Un salto explícito siempre abre página; el `lastRenderedPageBreak` que Word escribe
+/// al empezar cada página la abre solo si la actual ya tiene algo, porque tras un salto explícito es su eco.
+/// Lo que Word repite para programas antiguos (`mc:Fallback`, como el texto de un cuadro de texto) no se lee.
+fn texto_de_word(xml: &str) -> Vec<String> {
+    // El texto de cada página y si tiene algo: texto visible o una imagen.
+    let mut paginas = vec![(String::new(), false)];
+    let mut resto = xml;
+    let mut repetido = 0usize;
+    while let Some(i) = resto.find('<') {
+        let Some(j) = resto[i..].find('>') else { break };
+        let etiqueta = &resto[i + 1..i + j];
+        resto = &resto[i + j + 1..];
+        let (cierre, cuerpo) = etiqueta.strip_prefix('/').map_or((false, etiqueta), |t| (true, t));
+        let nombre = cuerpo.split(|c: char| c.is_whitespace() || c == '/').next().unwrap_or_default();
+        if nombre == "mc:Fallback" && !etiqueta.ends_with('/') {
+            repetido = if cierre { repetido.saturating_sub(1) } else { repetido + 1 };
+            continue;
+        }
+        if repetido > 0 { continue; }
+        let tiene_algo = paginas.last().is_some_and(|p| p.1);
+        let (actual, algo) = paginas.last_mut().expect("siempre hay una página");
+        match (cierre, nombre) {
+            (false, "w:t") if !etiqueta.ends_with('/') => {
+                let fin = resto.find("</w:t>").unwrap_or(resto.len());
+                let t = decodificar(&resto[..fin]);
+                *algo |= !t.trim().is_empty();
+                actual.push_str(&t);
+                resto = &resto[fin..];
+            }
+            (false, "w:drawing" | "w:pict") => *algo = true,
+            (false, "w:tab") => actual.push('\t'),
+            (false, "w:br") if cuerpo.contains(r#"w:type="page""#) => paginas.push((String::new(), false)),
+            (false, "w:lastRenderedPageBreak") => if tiene_algo { paginas.push((String::new(), false)) },
+            (false, "w:br" | "w:cr") | (true, "w:p") => actual.push('\n'),
+            (true, "w:tc") => {
+                if actual.ends_with('\n') { actual.pop(); }
+                actual.push('\t');
+            }
+            (true, "w:tr") => {
+                if actual.ends_with('\t') { actual.pop(); }
+                actual.push('\n');
+            }
+            _ => {}
+        }
+    }
+    // Lo que queda tras el último salto no es una página con contenido.
+    while paginas.len() > 1 && paginas.last().is_some_and(|p| !p.1) { paginas.pop(); }
+    paginas.into_iter().map(|(t, _)| t).collect()
+}
+
+/// Solo las cinco entidades predefinidas de XML y las referencias numéricas; cualquier otra queda tal cual.
+fn decodificar(s: &str) -> String {
+    let (mut out, mut r) = (String::with_capacity(s.len()), s);
+    while let Some(i) = r.find('&') {
+        out.push_str(&r[..i]);
+        r = &r[i..];
+        let c = r.find(';').filter(|&f| f <= 10).and_then(|f| {
+            let e = &r[1..f];
+            let c = match e {
+                "amp" => Some('&'), "lt" => Some('<'), "gt" => Some('>'), "quot" => Some('"'), "apos" => Some('\''),
+                _ => e.strip_prefix("#x").or_else(|| e.strip_prefix("#X")).and_then(|h| u32::from_str_radix(h, 16).ok())
+                    .or_else(|| e.strip_prefix('#').and_then(|d| d.parse().ok())).and_then(char::from_u32),
+            };
+            c.map(|c| (c, f))
+        });
+        match c {
+            Some((c, f)) => { out.push(c); r = &r[f + 1..]; }
+            None => { out.push('&'); r = &r[1..]; }
+        }
+    }
+    out.push_str(r);
+    out
 }
 
 fn texto(bytes: &[u8], archivo: &str, cupo: &mut usize) -> Resultado<Vec<Pagina>> {
@@ -279,5 +402,121 @@ mod tests {
         assert!(l.paginas[0].texto.contains(largo));
         assert_eq!(l.omitidos.len(), 2, "{:?}", l.omitidos);
         assert!(l.archivo.exists());
+    }
+
+    /// DOCX mínimo: cada elemento es un párrafo; «\u{c}» marca un salto de página como el que escribe Word.
+    fn docx(parrafos: &[&str]) -> Vec<u8> {
+        let cuerpo: String = parrafos.iter().map(|p| if *p == "\u{c}" { SALTO.to_owned() } else { parrafo(p) }).collect();
+        docx_con(&format!(r#"{cuerpo}<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Postor A</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>S/ 1 000</w:t></w:r></w:p></w:tc></w:tr></w:tbl>"#))
+    }
+
+    const SALTO: &str = r#"<w:p><w:r><w:br w:type="page"/></w:r></w:p>"#;
+
+    fn parrafo(t: &str) -> String {
+        format!(r#"<w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">{t}</w:t></w:r></w:p>"#)
+    }
+
+    /// DOCX con el cuerpo XML dado, tal cual.
+    fn docx_con(cuerpo: &str) -> Vec<u8> {
+        let xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{cuerpo}</w:body></w:document>"#);
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
+        let o = zip::write::SimpleFileOptions::default();
+        z.start_file("[Content_Types].xml", o).unwrap();
+        z.write_all(br#"<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>"#).unwrap();
+        z.start_file("word/document.xml", o).unwrap();
+        z.write_all(xml.as_bytes()).unwrap();
+        z.finish().unwrap().into_inner()
+    }
+
+    fn leer_aportado(dir: &tempfile::TempDir, nombre: &str, bytes: &[u8]) -> Resultado<Lectura> {
+        let rutas = Rutas { base: dir.path().into() };
+        fs::create_dir_all(rutas.documentos()).unwrap();
+        let ruta = dir.path().join(nombre);
+        fs::write(&ruta, bytes).unwrap();
+        let http = Cliente::new().unwrap();
+        Documentos { http: &http, rutas: &rutas }.leer(&format!("https://x.pe/{nombre}"), Some(&ruta), false)
+    }
+
+    const ACTA: &str = "Acta de otorgamiento de la buena pro a Constructora &amp; Asociados &#8212; postor &lt;unico&gt;";
+
+    /// DT-006: un DOCX suelto se lee por páginas, con las entidades del XML decodificadas y sin perder las tablas.
+    #[test]
+    fn lee_un_docx_suelto_por_paginas() {
+        let dir = tempfile::tempdir().unwrap();
+        let l = leer_aportado(&dir, "bases.docx", &docx(&[ACTA, "\u{c}", "Segunda pagina: requisitos de calificacion del postor"])).unwrap();
+        assert_eq!(l.estado, "texto", "{l:?}");
+        assert_eq!(l.paginas.len(), 2, "{:?}", l.paginas);
+        assert!(l.paginas[0].texto.contains("Constructora & Asociados \u{2014} postor <unico>"), "{:?}", l.paginas[0].texto);
+        assert!(l.paginas[1].texto.contains("requisitos de calificacion") && l.paginas[1].texto.contains("Postor A\tS/ 1 000"), "{:?}", l.paginas[1].texto);
+        assert_eq!(l.paginas[1].pagina, 2);
+        assert!(l.omitidos.is_empty(), "{:?}", l.omitidos);
+    }
+
+    /// Dentro de un ZIP, el DOCX se lee como un PDF; uno dañado y un .doc antiguo se declaran, no tumban la lectura.
+    #[test]
+    fn lee_docx_dentro_de_zip_y_declara_los_ilegibles() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
+        for (n, b) in [("acta.docx", docx(&[ACTA])), ("roto.docx", b"PK\x03\x04esto no es un zip".to_vec()), ("viejo.doc", vec![0xD0, 0xCF, 0x11])] {
+            z.start_file(n, zip::write::SimpleFileOptions::default()).unwrap();
+            z.write_all(&b).unwrap();
+        }
+        let l = leer_aportado(&dir, "expediente.zip", &z.finish().unwrap().into_inner()).unwrap();
+        assert_eq!((l.estado.as_str(), l.paginas.len()), ("texto", 1), "{l:?}");
+        assert_eq!(l.paginas[0].archivo, "acta.docx");
+        assert!(l.paginas[0].texto.contains("Constructora & Asociados"));
+        assert_eq!(l.omitidos.len(), 2, "{:?}", l.omitidos);
+        assert!(l.omitidos.iter().any(|o| o.starts_with("roto.docx")) && l.omitidos.iter().any(|o| o.starts_with("viejo.doc")), "{:?}", l.omitidos);
+    }
+
+    /// Una página que solo tiene una imagen (un acta escaneada pegada en Word) sigue contando: las siguientes conservan
+    /// su número, y la lectura declara que hay una página sin texto, como con un PDF.
+    #[test]
+    fn una_pagina_sin_texto_no_corre_la_numeracion_del_docx() {
+        let imagen = r#"<w:p><w:r><w:drawing><wp:inline><a:graphic><a:graphicData><pic:pic><pic:blipFill><a:blip r:embed="rId5"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>"#;
+        let tercera = "Tercera pagina: cuadro comparativo de las ofertas recibidas";
+        let dir = tempfile::tempdir().unwrap();
+        let l = leer_aportado(&dir, "acta.docx", &docx_con(&[parrafo(ACTA), SALTO.into(), imagen.into(), SALTO.into(), parrafo(tercera)].concat())).unwrap();
+        let donde = l.paginas.iter().find(|p| p.texto.contains(tercera)).map(|p| p.pagina);
+        assert_eq!(donde, Some(3), "la tercera página de Word debe citarse como la 3: {:?}", l.paginas);
+        assert_eq!(l.estado, "parcial", "la página de la imagen no tiene texto y debe declararse: {l:?}");
+        // Control: Word repite el salto explícito con un lastRenderedPageBreak al empezar la página siguiente.
+        let eco = r#"<w:p><w:r><w:lastRenderedPageBreak/><w:t>Segunda pagina: requisitos de calificacion del postor</w:t></w:r></w:p>"#;
+        let l = leer_aportado(&dir, "eco.docx", &docx_con(&[parrafo(ACTA), SALTO.into(), eco.into()].concat())).unwrap();
+        assert_eq!((l.estado.as_str(), l.paginas.len()), ("texto", 2), "el eco no es otra página: {:?}", l.paginas);
+    }
+
+    /// Word guarda cada cuadro de texto dos veces (mc:Choice y mc:Fallback, para programas antiguos): se lee una.
+    #[test]
+    fn un_cuadro_de_texto_de_word_se_lee_una_vez() {
+        let texto = "<w:txbxContent><w:p><w:r><w:t>Monto ofertado por el postor: S/ 2 000</w:t></w:r></w:p></w:txbxContent>";
+        let cuadro = format!(r#"<w:p><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:anchor><a:graphic><a:graphicData><wps:wsp><wps:txbx>{texto}</wps:txbx></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice><mc:Fallback><w:pict><v:shape><v:textbox>{texto}</v:textbox></v:shape></w:pict></mc:Fallback></mc:AlternateContent></w:r></w:p>"#);
+        let dir = tempfile::tempdir().unwrap();
+        let l = leer_aportado(&dir, "cuadro.docx", &docx_con(&[parrafo(ACTA), cuadro].concat())).unwrap();
+        let todo: String = l.paginas.iter().map(|p| p.texto.as_str()).collect();
+        assert_eq!(todo.matches("Monto ofertado").count(), 1, "{todo:?}");
+        assert!(todo.contains("Constructora & Asociados"), "{todo:?}");
+    }
+
+    /// Un archivo disfrazado de ZIP falla como error de ese documento, y el siguiente se lee igual.
+    #[test]
+    fn un_docx_disfrazado_falla_solo_ese_documento() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(leer_aportado(&dir, "falso.docx", b"PK\x03\x04no es un zip").is_err());
+        assert_eq!(leer_aportado(&dir, "bueno.docx", &docx(&[ACTA])).unwrap().estado, "texto");
+    }
+
+    /// Una bomba de descompresión no se infla en memoria: se declara que supera el límite.
+    #[test]
+    fn un_docx_enorme_se_declara_sin_leerlo_entero() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
+        z.start_file("word/document.xml", zip::write::SimpleFileOptions::default()).unwrap();
+        let bloque = vec![b' '; 1 << 20];
+        for _ in 0..40 { z.write_all(&bloque).unwrap(); }
+        let bytes = z.finish().unwrap().into_inner();
+        assert!(bytes.len() < 1 << 20, "la prueba necesita un ZIP pequeño que se infle mucho");
+        let l = leer_aportado(&dir, "bomba.docx", &bytes).unwrap();
+        assert!(l.paginas.is_empty() && l.omitidos.iter().any(|o| o.contains("límite")), "{l:?}");
     }
 }

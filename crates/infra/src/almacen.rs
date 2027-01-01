@@ -4,6 +4,9 @@ use corrup_dominio::{Mes, Regla};
 use duckdb::{params, params_from_iter, AccessMode, Config, Connection};
 use std::{fs::File, io::BufReader, path::Path};
 
+/// Tablas que cada mes del OECE reemplaza completas (y cuya versión anterior guarda `version_oece`, DT-010).
+const TABLAS_DEL_MES: [&str; 6] = ["proceso", "item", "postor", "adjudicacion", "contrato", "documento"];
+
 pub struct AlmacenDuck {
     pub(crate) con: Connection,
 }
@@ -56,7 +59,11 @@ impl AlmacenDuck {
 
     fn cargar(&self, mes: Mes, archivo: &Path, huella: &str) -> Resultado<u64> {
         let m = mes.to_string();
-        for tabla in ["proceso", "item", "postor", "adjudicacion", "contrato", "documento"] {
+        // DT-010: la versión que se va a reemplazar, para guardar después solo lo que cambió.
+        let anterior = self.huella_cargada(mes)?;
+        for tabla in TABLAS_DEL_MES {
+            self.con.execute(&format!("CREATE OR REPLACE TEMP TABLE antes_{tabla} AS SELECT * FROM {tabla} WHERE mes = ?"), [&m])
+                .map_err(sql)?;
             self.con.execute(&format!("DELETE FROM {tabla} WHERE mes = ?"), [&m]).map_err(sql)?;
         }
         let ap = |t: &str| self.con.appender(t).map_err(sql);
@@ -123,6 +130,19 @@ impl AlmacenDuck {
         }
         for a in [&mut procesos, &mut items, &mut postores, &mut adj, &mut contratos, &mut docs] {
             a.flush().map_err(sql)?;
+        }
+        let habia: i64 = TABLAS_DEL_MES.iter().map(|t| self.con.query_row(&format!("SELECT count(*) FROM antes_{t}"), [], |r| r.get::<_, i64>(0)))
+            .sum::<duckdb::Result<i64>>().map_err(sql)?;
+        for tabla in TABLAS_DEL_MES {
+            // La primera carga de un mes no tiene versión anterior: no se anota como «alta» todo lo cargado.
+            if habia > 0 {
+                for (cambio, de, menos) in [("baja", format!("antes_{tabla}"), tabla.to_owned()), ("alta", tabla.to_owned(), format!("antes_{tabla}"))] {
+                    self.con.execute(&format!("INSERT INTO version_oece SELECT ?, '{tabla}', '{cambio}', to_json(f)::VARCHAR,
+                        now()::TIMESTAMP, ?, ? FROM (SELECT * FROM {de} WHERE mes = ? EXCEPT ALL SELECT * FROM {menos} WHERE mes = ?) f"),
+                        params![m, anterior, huella, m, m]).map_err(sql)?;
+                }
+            }
+            self.con.execute(&format!("DROP TABLE antes_{tabla}"), []).map_err(sql)?;
         }
         self.anotar_fuente(&format!("oece-{mes}"), &Oece::url(mes), huella, n)?;
         Ok(n)

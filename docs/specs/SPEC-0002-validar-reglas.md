@@ -95,7 +95,7 @@ Adapta el de muestra sellada y revisión a ciegas en cuatro casillas al método 
 - **CA-3 completo**, es decir, casos al azar que no alertaron con ninguna versión. Aquí solo se mide lo que una versión pierde frente a la otra.
 - Pasar a `validada`: falta la decisión del dueño sobre el umbral.
 - Corregir la colisión de `id` en el núcleo: cambia los `id` de todas las reglas y las muestras ya publicadas. Se pagó después, como DT-012; el alcance de lo que invalida está en [validación](../validacion.md) y en el CHANGELOG.
-- DT-007 (topes anteriores a la Ley 32069) y DT-011 (UIT de 2027).
+- DT-007 (topes anteriores a la Ley 32069) y DT-011 (UIT de 2027). Ambas cerradas el 2026-12-31. DT-007 sin cambio: los topes de 8 UIT, 25 % y 15 % son los mismos en el TUO de la Ley 30225 y en la Ley 32069, así que la medida de la fase 1 vale igual para 2024 y 2025.
 - Las otras siete reglas.
 
 ### Límites de esta medición

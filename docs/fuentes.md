@@ -17,13 +17,17 @@
 - Los meses cerrados también cambian: se compara la huella, no la fecha.
 - En la carga de 2024 a 2026 ningún OCID se repite entre meses.
 
+- Cada mes se recarga entero mientras puede cambiar (hasta 45 días después del cierre). Desde DT-010, `version_oece` guarda lo que cambió en cada recarga: las filas que salieron («baja») y las que entraron («alta»), como JSON, con la fecha y las huellas de las dos versiones. La versión anterior es la vigente sin las altas y con las bajas. Los archivos crudos se siguen borrando tras cargarlos.
+
 ## CONOSCE
 - Base: `https://conosce.osce.gob.pe/buscador/assets/67ae6c4a/reportes`. El tramo `67ae6c4a` parece generado por el sitio y puede cambiar. Si todo CONOSCE falla a la vez, búscalo en el portal y usa `CORRUP_CONOSCE`.
 - Los CSV separan con `|`, no usan comillas y vienen en **Windows-1252**, no en UTF-8 ni latin-1.
-- Sanciones y socios son una foto de **hoy**. La de sanciones trae también las cumplidas en los últimos años: la del 2026-12-26 tenía 6 886 de 9 802 filas ya vencidas, la más antigua terminada el 2022-12-26. Lo anterior desaparece. Un `FECHA_FIN` vacío (1 104 filas) no dice si la sanción es definitiva. Si no se guarda la foto, la historia se pierde.
+- Sanciones y socios son una foto de **hoy**. La de sanciones trae también las cumplidas en los últimos años: la del 2026-12-26 tenía 6 886 de 9 802 filas ya vencidas, la más antigua terminada el 2022-12-26. Lo anterior desaparece. Un `FECHA_FIN` vacío (1 104 filas) no dice si la sanción es definitiva. Desde DT-009, `corrup` guarda la historia de cada lista en `sancion_historia` y `socio_historia`: cada fila con `visto_desde` (primera carga en que apareció) y `visto_hasta` (primera carga en que ya no estaba, o NULL si sigue). Lo publicado antes de la primera carga con `corrup` no se puede recuperar.
 - Las órdenes de un mes siguen cambiando semanas después; por eso se vuelven a bajar hasta 45 días tras el cierre.
 - Hay archivos aún sin conectar en la misma base: postores, miembros de comité, consorcios, inhabilitaciones, penalidades, multas, entidades y `Diccionario.xlsx` con las columnas ([SPEC-0004](specs/SPEC-0004-mas-fuentes.md)).
 - `Diccionario.xlsx` está en la raíz de `reportes/`, pero no da rutas. La página `/buscador/` no lista archivos. No adivines rutas: pide el enlace a quien use el portal.
+
+- Desde DT-008, si una lista cambia (falta una columna que se usa, fechas que ya no se leen, menos de la mitad de filas, o un 404 donde antes cargaba), `sync` la marca `fuente_cambio` y conserva la foto anterior. Las columnas nuevas se cargan y quedan en `aviso_fuente`. Si el cambio es legítimo, hay que adaptar `Lista` en `crates/infra/src/conosce.rs`.
 
 ## SEACE
 - Los enlaces salen de la tabla `documento`: 1,23 millones en `prod1.seace.gob.pe` y 0,33 millones en `prod4.seace.gob.pe:9000` (contratos y anexos).
@@ -37,7 +41,7 @@
 | Archivos del contrato | 210 025 | El contrato, a menudo escaneado |
 | Archivos del adicional, de la ampliación, del complementario | ~44 000 | Lo que explica un monto que crece |
 
-- También hay RAR y DOCX (unas 63 000 bases): se guardan, pero no se leen.
+- También hay RAR y DOCX (unas 63 000 bases). Desde DT-006 los DOCX se leen por la misma vía que un PDF, sueltos o dentro de un ZIP, con dos diferencias: sus imágenes no pasan por OCR (una página que solo tiene una imagen sale sin texto y la lectura, `parcial`) y no se leen encabezados, pies de página ni notas al pie. Los RAR y los `.doc` antiguos se guardan, pero no se leen.
 
 ## Lo que ninguna fuente publica como dato
 Precio de las ofertas perdedoras, adendas, firmantes, fecha de creación de la empresa y sanciones ya cumplidas.

@@ -41,7 +41,7 @@ Usa siempre `--release`: mezclar perfiles duplica el espacio ocupado.
 - **Una regla con muchas alertas no es una regla buena.** Las ocho son experimentales.
 - **Cambiar un `.sql` o `.toml` no cambia nada** hasta recompilar (van dentro del binario) y ejecutar `corrup analizar`.
 - **Cero alertas no significa que todo esté bien**: puede faltar la fuente. Mira `corrup estado`.
-- **Mejor un `corrup documento` a la vez**: desde DT-001 la pausa por sitio se comparte entre procesos, pero el cortacircuito no (DT-017). Si uno ve un rechazo, los demás siguen pidiendo ([incidente](docs/incidentes/2026-12-30-seace-rechaza-descargas.md)).
+- **Varios `corrup` a la vez ya se coordinan**: comparten la pausa por sitio (DT-001), el cortacircuito (DT-017) y la pausa tras un rechazo (DT-018). Si uno recibe un 403 o un captcha, todos dejan ese sitio durante 6 horas. Aun así, prueba primero **un** documento antes de lanzar muchos ([incidente](docs/incidentes/2026-12-30-seace-rechaza-descargas.md)).
 - **La nube no puede cargar datos del OECE**: rechaza a GitHub Actions. Allí solo corren las pruebas.
 
 ## Prohibido

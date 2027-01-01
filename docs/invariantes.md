@@ -4,8 +4,8 @@ Reglas que se cumplen siempre. Las que tienen prueba se vigilan solas con `cargo
 
 | Id | Regla | Vigilada por |
 |---|---|---|
-| INV-01 | Un bloqueo o captcha detiene el acceso; no se reintenta | `no_insiste_ante_un_bloqueo`, `distingue_un_captcha_de_un_pdf` |
-| INV-02 | Tras varios fallos seguidos se deja descansar al sitio | `el_cortacircuito_abre_y_se_repone`, `respeta_retry_after_razonable` |
+| INV-01 | Un bloqueo o captcha detiene el acceso a ese sitio, en todos los procesos del equipo; no se reintenta ni se prueba otra URL | `no_insiste_ante_un_bloqueo`, `distingue_un_captcha_de_un_pdf`, `un_rechazo_pausa_el_sitio_y_un_404_no`, `tras_un_rechazo_no_se_pide_otra_url_del_sitio`, `un_rechazo_pausa_el_sitio_para_todo_el_equipo` |
+| INV-02 | Tras varios fallos seguidos se deja descansar al sitio, y varios procesos respetan juntos la pausa y el cortacircuito | `el_cortacircuito_abre_y_se_repone`, `respeta_retry_after_razonable`, `dos_procesos_comparten_el_ritmo`, `dos_procesos_comparten_el_cortacircuito` |
 | INV-03 | Toda regla trae explicaciones inocentes y formula una pregunta | `la_constitucion_exige_explicaciones_y_pregunta` |
 | INV-04 | Toda regla corre sin datos; una sin su fuente dice «no disponible», y cada regla declara todas las fuentes que lee y solo esas exige | `todas_las_reglas_corren_sobre_datos_vacios`, `sin_su_fuente_una_regla_no_esta_disponible`, `fraccionamiento_corre_sin_oece`, `toda_regla_declara_las_fuentes_que_lee`, `toda_regla_declara_al_menos_una_fuente` |
 | INV-05 | Volver a analizar no duplica alertas | `reevaluar_no_duplica` |

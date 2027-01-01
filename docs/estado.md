@@ -1,6 +1,6 @@
 # Estado y rumbo
 
-Actualizado el 2026-12-31. Si cambias algo de aquí, cambia también la fecha.
+Actualizado el 2027-01-01. Si cambias algo de aquí, cambia también la fecha.
 
 ## Qué funciona
 
@@ -33,7 +33,17 @@ Desde DT-012 cada alerta tiene su propio `id` (incluye el detalle). `corrup aler
 
 `corrup_sql` solo admite un SELECT (INV-20): antes, una consulta que cerrara el envoltorio colaba otras sentencias, y solo la configuración de solo lectura frenaba lo peligroso. Tres pruebas lo vigilan en CI. Desde DT-016, una columna llamada `t` ya no rompe la consulta.
 
-Desde DT-001, varios `corrup` a la vez respetan juntos la pausa por sitio. El cortacircuito todavía no se comparte (DT-017).
+Desde DT-001 y DT-017, varios `corrup` a la vez respetan juntos la pausa por sitio y el cortacircuito: tres fallas seguidas de cualquiera de ellos pausan el sitio para todos durante 15 minutos. Desde DT-018, un rechazo (401, 403 o captcha) pausa el sitio 6 horas para todo el equipo, y un 429 persistente lo que pida el sitio (15 min a 24 h). Un 404 no pausa nada.
+
+Desde DT-009, cada carga de sanciones y socios conserva lo que la lista deja de publicar, con su fecha (`sancion_historia`, `socio_historia`). Las reglas todavía no lo usan.
+
+Desde DT-010, recargar un mes del OECE conserva lo que cambió respecto de la versión anterior (`version_oece`), como pide la Constitución (I.3).
+
+Los umbrales de las reglas (8 UIT, 25 % y 15 %) se comprobaron en el TUO de la Ley 30225 y en la Ley 32069: son los mismos en todo el periodo cargado, 2024–2026 (DT-007). Queda una diferencia de la ley nueva, que el 15 % de obras solo rige para las de solo construcción (DT-019).
+
+`corrup documento` lee DOCX además de PDF, sueltos o dentro de un ZIP (DT-006, en parte). Los RAR y los `.doc` antiguos siguen sin leerse. De un DOCX no se leen las imágenes (una página que solo tiene una imagen sale sin texto, y la lectura, `parcial`), ni encabezados, pies de página o notas al pie.
+
+Desde DT-008, `sync` distingue `fuente_cambio` (revisa: cambió una columna, una fecha, el tamaño o la dirección; se conservó la foto anterior) de `sin_respuesta` y de `cargado`. Las columnas nuevas se ven en `corrup estado`.
 
 ## Qué sigue, en orden
 SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-12-31): necesita el equipo de la dueña o su navegador. Lo mismo vale para medir cualquier regla salvo `fraccionamiento`: todas leen tablas del OECE. `fraccionamiento` sí corre con solo las órdenes de CONOSCE (DT-003 pagada): `corrup analizar` ya no la marca «no disponible» por falta del OECE. La medida de `monto-crece` v2 está lista para ejecutarse en ese equipo.

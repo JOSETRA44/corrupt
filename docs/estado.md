@@ -74,13 +74,8 @@ SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-1
 16. [SPEC-0016](specs/SPEC-0016-repartida-v7.md): la v7 devuelve los temas de nombre de proyecto u obra (MEJORAMIENTO, AMPLIACION, EJECUCION, OBRA) que la v6 quitaba: 81 alertas, de las que 22 de 27 tenían la pregunta en pie (IC95 62–94 %), por un caso sobre el umbral. Reemplaza a la v6: 12 624 alertas.
 17. [SPEC-0018](specs/SPEC-0018-casos-conocidos.md): banco de 16 casos documentados ([`casos/`](../casos/casos.json)). De los ciegos visibles en los datos, las reglas detectaban 1 de 5. Nació `fraccionamiento-persona`; `directa-inusual` y `sin-proceso-habitual` no pasaron. Siguiente: la misma compra partida a lo largo de **todo el año**, que dos casos muestran y ninguna regla mira (necesita su spec y casos ciegos nuevos), y más casos.
 18. [SPEC-0017](specs/SPEC-0017-repartida-corte-de-mes.md): nació `fraccionamiento-repartido-corte-de-mes` (experimental). Es la misma compra repartida entre varios proveedores y partida por el cambio de mes, el cruce que SPEC-0013 dejó fuera: 5 265 alertas, pregunta en pie en 43 de 50 (IC95 73–94 %). Falta que una persona repita 20 casos.
-<<<<<<< HEAD
-
-19. [SPEC-0020](specs/SPEC-0020-partida-en-el-anio.md): la misma compra partida a lo largo del año. Candidata y muestra de 50 selladas; falta revisarla y decidir.
-=======
 19. [SPEC-0021](specs/SPEC-0021-sin-objeto-unificada.md): una sola lista de temas sin objeto (59 palabras) para `fraccionamiento-repartido`, `fraccionamiento-corte-de-mes` y `fraccionamiento-repartido-corte-de-mes`, que se habían separado al medir cada una. No añade alertas y quita 218 (107, 70 y 41). De 25 quitadas al azar, 2 tenían la pregunta en pie (IC95 1–26 %); la regla fijada pedía a lo sumo 10. Reemplaza a las tres listas: v8, v3 y v2. El binario real de Linux da las mismas alertas que `medir.py` en las tres.
-20. [SPEC-0020](specs/SPEC-0020-partida-en-el-anio.md): la misma compra partida a lo largo del año. Borrador; falta fijar la medida y sellar la muestra.
->>>>>>> consola
+20. [SPEC-0020](specs/SPEC-0020-partida-en-el-anio.md): la misma compra partida a lo largo del año. La v1 dio 40 de 50 y no nació; la v2 está sellada.
 
 ## Rumbo abierto
 Ideas sin spec. No son compromisos ni un límite; cuando una se retome, se escribe su spec.

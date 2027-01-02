@@ -1,4 +1,4 @@
-"""SPEC-0033: mide `ganadores-se-turnan` con los archivos de CONOSCE, sin el OECE ni el binario.
+"""SPEC-0033 a SPEC-0035: mide `ganadores-se-turnan` u `oferta-de-resguardo` (según la carpeta) con CONOSCE, sin el OECE.
 
 Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos; antes, `referencial.py cargar <carpeta>`):
 
@@ -23,8 +23,16 @@ CANDIDATA = medir.RAIZ / "docs" / "candidatas" / IDENT
 CAJAS = repartida.CAJAS
 
 
+CRITERIO = {"ganadores-se-turnan": "SPEC-0034-ganadores-se-turnan-v2.md", "oferta-de-resguardo": "SPEC-0035-oferta-de-resguardo.md"}
+
+
+def regla_de(carpeta):
+    """El id de la regla que hay en la carpeta (su único .toml)."""
+    return next(Path(carpeta).glob("*.toml")).stem
+
+
 def tabla_alertas(c, carpeta):
-    ficha, sql = medir.leer_regla(IDENT, carpeta)
+    ficha, sql = medir.leer_regla(regla_de(carpeta), carpeta)
     c.execute(f"CREATE OR REPLACE TEMP TABLE alerta AS SELECT *, left(md5(entidad_id || '|' || sujeto_id), 10) AS clave FROM ({sql})")
     return ficha
 
@@ -52,7 +60,8 @@ def concursos(c, entidad_id, a, b):
 
 
 def sellar(semilla, n, carpeta=CANDIDATA, excluir=()):
-    destino = DATOS / "muestras" / f"{IDENT}-{semilla}"
+    ident = regla_de(carpeta)
+    destino = DATOS / "muestras" / f"{ident}-{semilla}"
     if destino.exists():
         sys.exit(f"{destino} ya existe: una muestra sellada no se rehace.")
     c = referencial.conectar()
@@ -66,11 +75,12 @@ def sellar(semilla, n, carpeta=CANDIDATA, excluir=()):
     elegidas = c.execute("""SELECT clave, entidad_id, entidad, sujeto_id, detalle FROM alerta WHERE clave NOT IN (SELECT clave FROM vista)
                             ORDER BY md5(? || '|' || clave) LIMIT ?""", [semilla, n]).fetchall()
     orden = sorted(elegidas, key=lambda f: hashlib.md5(f"{semilla}|hoja|{f[0]}".encode()).hexdigest())
-    hoja = [f"# Hoja ciega: SPEC-0033, semilla «{semilla}»", "",
+    spec = CRITERIO.get(ident, "SPEC-0033-ganadores-que-se-turnan.md")[:9] if excluir or ident != IDENT else "SPEC-0033"
+    hoja = [f"# Hoja ciega: {spec}, semilla «{semilla}»", "",
             "Cada caso son dos empresas (A y B) y los concursos de una entidad en que ofertaron las dos.",
             "Anota en `revision.csv` (caso,caja,nota) una caja por caso:", ""]
     hoja += [f"{k}. **{v}**" for k, v in CAJAS.items()]
-    criterio = "SPEC-0034-ganadores-se-turnan-v2.md" if excluir else "SPEC-0033-ganadores-que-se-turnan.md"
+    criterio = CRITERIO[ident] if excluir or ident != IDENT else "SPEC-0033-ganadores-que-se-turnan.md"
     hoja += ["", f"Criterio en docs/specs/{criterio}. Sin nombres en la nota.", ""]
     llave = {}
     for i, (clave, entidad_id, entidad, sujeto_id, detalle) in enumerate(orden):
@@ -94,8 +104,8 @@ def sellar(semilla, n, carpeta=CANDIDATA, excluir=()):
         w.writerow(["caso", "caja", "nota"])
         w.writerows([k, "", ""] for k in llave)
     huellas = DATOS / "referencial" / "huellas.json"
-    sello = {"spec": "SPEC-0033", "regla": IDENT, "version": ficha["version"], "semilla": semilla, "n": n, "casos": len(llave),
-             "alertas_totales": total, "excluidas": len(vistas), "poblacion_sin_vistas": poblacion, "regla_sha256": medir.huella_regla(IDENT, carpeta),
+    sello = {"spec": spec, "regla": ident, "version": ficha["version"], "semilla": semilla, "n": n, "casos": len(llave),
+             "alertas_totales": total, "excluidas": len(vistas), "poblacion_sin_vistas": poblacion, "regla_sha256": medir.huella_regla(ident, carpeta),
              "turnos_py_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
              "archivos_sha256": json.loads(huellas.read_text(encoding="utf-8")) if huellas.exists() else {},
              "sha256_hoja": hashlib.sha256((destino / "hoja.md").read_bytes()).hexdigest(),

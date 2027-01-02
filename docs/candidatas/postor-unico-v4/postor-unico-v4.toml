@@ -1,0 +1,30 @@
+id = "postor-unico"
+version = 4
+titulo = "Una sola oferta donde casi siempre hay competencia"
+pregunta = "¿Por qué solo una empresa presentó oferta?"
+madurez = "experimental"
+requiere = ["oece", "ofertas"]
+peso = 3
+norma = "Ley 32069, principios de libre concurrencia y competencia"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículo 2, principios de libertad de concurrencia y competencia"
+referencia = "Open Contracting Partnership, Red flags in public procurement (2024); FUNES (Ojo Público)"
+explicaciones_inocentes = [
+  "El mercado tiene pocos proveedores, por ejemplo equipos especializados o zonas alejadas.",
+  "El plazo o el precio no eran atractivos para otras empresas.",
+]
+como_verificar = [
+  "Leer en las bases los requisitos de calificación y buscar exigencias poco usuales.",
+  "Revisar el pliego de consultas: ¿alguien objetó los requisitos?",
+  "Comparar con compras similares de otras entidades.",
+]
+limites = [
+  "Quién ofertó sale del «Listado de ofertantes» de CONOSCE, al que le falta cerca del 8 % de los procesos, y más en los recientes.",
+  "Compara por las dos primeras palabras con contenido de la descripción: no ve compras escritas de forma poco común, y dos objetos distintos pueden compartir palabras.",
+  "No ve los procesos desiertos: solo los adjudicados.",
+]
+[parametros]
+minimo_comparables = 30
+tasa_maxima = 0.15
+metodos = "^(Licitación|Concurso|Subasta|Adjudicación Simplificada)"
+destino = "\\s(PARA|DESTINAD[OA]S?|CON DESTINO|SEGUN|CORRESPONDIENTE|EN EL MARCO)\\b.*$"
+palabras_genericas = "^(ADQUISI.*|CONTRATACION(ES)?|CONTRATAR|COMPRA|SERVICIOS?|PRESTACION|SUMINISTROS?|BIENES|BIEN|PARA|POR|CON|DEL|LOS|LAS|MATERIAL|MATERIALES|VARIOS|DIVERSOS|OTROS|EJECUCION|OBRAS?|IOARR|PROYECTO|DENOMINAD[OA]|MEJORAMIENTO|AMPLIACION|CREACION|CONSTRUCCION|INSUMOS?|PRODUCTOS?|EQUIPOS?|EQUIPAMIENTO|TODO|COSTO|INCLUYE|INSTALACION|SALDO|ITEM|PROCESO|SELECCION|CONVOCATORIA|PRIMERA|SEGUNDA|TERCERA|PERIODO|META|CUI|PERSONA|NATURAL|JURIDICA|BRINDAR|FABRICACION|CONFECCION|MONTAJE|INTEGRAL|PREVENTIVO|CORRECTIVO|INFRAESTRUCTURA|ACONDICIONAMIENTO|FICHAS?|TECNICAS?|CANTIDAD|UNIDADES|GALONES|MARCO|SALA|SEDE|AREA)$"

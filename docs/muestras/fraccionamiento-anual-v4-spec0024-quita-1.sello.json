@@ -1,0 +1,11 @@
+{
+ "regla": "fraccionamiento-anual",
+ "huella_regla": "800d05e81f53c945898cc40e7982bb51038a32a237fb67f33c478b05f39b355e",
+ "semilla": "spec0024-quita-1",
+ "filtro": "true",
+ "marco": 184,
+ "excluidas": 7236,
+ "casos": 50,
+ "huella_lista": "5ec4f903b9af10690c4d3078cb4b40ded96861e539fb355bf1f5671b3ce7128a",
+ "ocid": []
+}

@@ -31,7 +31,7 @@ La de SPEC-0006: **nace como experimental** solo si hay (a) al menos **100 alert
 - [x] CA-1. Conteo de la candidata, antes de sellar.
 - [x] CA-2. El sello se sube a main antes de revisar.
 - [x] CA-3. La muestra se revisa a ciegas, con su IC95.
-- [ ] CA-4. Veredicto, y si nace, regla en el producto confirmada con el binario real.
+- [x] CA-4. Veredicto, y si nace, regla en el producto confirmada con el binario real.
 
 ## Evidencia
 **Protocolo antes de contar.** El commit `77e3d0a` subió esta spec y la candidata. El `292bd6d` subió el [sello](../muestras/oferta-de-resguardo-spec0035-resguardo-1.sello.json) antes de revisar. Resultado sin nombres: [`…spec0035-resguardo-1.resultado.json`](../muestras/oferta-de-resguardo-spec0035-resguardo-1.resultado.json).
@@ -49,5 +49,9 @@ Cajas: 1 dato incorrecto, 0 sin pregunta, 0 explicación inocente, 49 en pie.
 - **Los 49 en pie** son casi todos subastas de combustible. También hay limpieza y vigilancia en ítems idénticos, alquiler de maquinaria, cemento, material médico y víveres.
 
 **CA-4, veredicto según la regla fijada: nace como experimental.** (a) 132 ≥ 100; (b) 49 de 50, con el extremo inferior del IC95 en 89 % ≥ 60 %.
+
+**Implementación.** La regla pasó a `reglas/` sin cambios de lógica. En `crates/infra/tests/reglas.rs`, la prueba `oferta_de_resguardo` alerta a la que pierde seis veces frente a la misma. No alerta con cinco concursos, ni si pierde frente a ganadoras distintas, ni con seis postores, ni si ganó una vez. También hay datos con empates para DT-012. CI verde a la primera (`94c231f`, ejecución `53267530835`).
+
+**CA-4, confirmación con el binario real.** El binario de Linux de ese CI (SHA-256 `e67fb059…`) usó la base con la buena pro y las ofertas de CONOSCE. `corrup analizar` da **132 alertas**, las mismas que `medir.py`, una por una: mismo `id`, sujeto, detalle y fecha. En la misma ejecución, `ganadores-se-turnan` sigue en 137.
 
 **Lo que esta medida no dice.** Revisó un agente, no una persona. Perder siempre frente a la misma puede ser competencia honesta de quien tiene precios más altos: la regla pregunta, no concluye.

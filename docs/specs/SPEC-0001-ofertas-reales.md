@@ -34,7 +34,7 @@ Ninguno lo contradice. Con datos hay 21, no los 30 que pedía el CA-2: el IC95 d
 
 - [x] Fuente conectada, tabla `oferta`, con URL, fecha y huella. Un archivo malo no borra el bueno.
 - [x] `socios-comunes` v3 exige que las dos hayan ofertado al mismo ítem (CA-4). Sin ofertantes cargados dice «no disponible» (CA-3).
-- [ ] `postor-unico` con ofertas reales. Pasaría de unas 1 600 a unas 37 000 alertas: una señal tan común no sirve sin compararla con sus pares. Necesita diseño y muestra sellada.
+- [ ] `postor-unico` con ofertas reales. La v3, que compara con procesos parecidos, no pasó su muestra ([SPEC-0023](SPEC-0023-unico-ofertante.md)). De la misma fuente sí nació `unico-repetido`.
 - [ ] Muestra sellada de `socios-comunes` v3.
 - [ ] CA-6: nombre de las columnas engañosas.
 

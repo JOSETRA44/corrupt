@@ -73,6 +73,7 @@
 - `fraccionamiento` (v2) toma el tema del objeto de la orden, no del destino («… para el hospital»), de la fórmula de trámite («la presente orden tiene por objeto…») ni de los códigos de documento; ya no cuenta recibos de agua y luz, actualizaciones de órdenes ni reconocimientos de deuda. En una muestra sellada de 40 alertas, lo que afirma se sostiene en 38 (IC95 83–99 %), frente a 33 de la v1 (67–93 %), y conserva las 33 preguntas en pie de la v1. Alertas de 2024-01 a 2026-11: 25 369 → 23 104 (SPEC-0002, fase 1).
 - `postor-unico` y `socios-comunes` (v2) ya no llaman «ofertas» a los postores que cuenta el OECE: en 20 de 21 procesos revisados son más que las ofertas reales. La detección no cambia todavía (OBS-0001).
 ### Añadido
+- Regla `unico-repetido` (v1, experimental, SPEC-0023): la misma empresa gana como única ofertante, tres veces o más, el mismo rubro de la misma entidad. 230 alertas; pregunta en pie en 45 de 50 (IC95 78–97 %).
 - SPEC-0001: `corrup sync` carga quién ofertó a cada ítem (tabla `oferta`), del «Listado de ofertantes» de CONOSCE. Los años se piden con los meses de `sync`.
 - `socios-comunes` v3: solo avisa si las dos empresas ofertaron al mismo ítem. Baja de 5 506 alertas a 1 203. Sin la fuente nueva cargada dice «no disponible»: ejecuta `corrup sync` y `corrup analizar`.
 - Regla `fraccionamiento-anual` (v2, experimental, SPEC-0020): la misma compra de un proveedor repetida durante el año, cuando ningún tramo de 30 días supera el tope por sí solo. 7 420 alertas; pregunta en pie en 45 de 50 (IC95 78–97 %).

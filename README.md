@@ -115,6 +115,7 @@ No usa claves ni contraseñas.
 | `fraccionamiento` | ¿Se dividió una compra para no convocar un concurso? | 4 |
 | `fraccionamiento-repartido` | ¿Se repartió una compra entre varios proveedores para que ninguna orden superara el tope? | 3 |
 | `fraccionamiento-repartido-corte-de-mes` | ¿Se repartió una compra entre varios proveedores y entre dos meses para no convocar un concurso? | 3 |
+| `unico-repetido` | ¿Por qué nadie más se presenta cuando esta entidad compra lo mismo? | 4 |
 | `fraccionamiento-corte-de-mes` | ¿Se dividió una compra entre el final de un mes y el comienzo del siguiente para no convocar un concurso? | 4 |
 | `fraccionamiento-anual` | ¿Por qué una necesidad que se repitió durante el año no se convocó en un solo procedimiento de selección? | 3 |
 | `fraccionamiento-persona` | ¿Se dividió un servicio de una misma persona para no convocar un procedimiento de selección? | 3 |
@@ -149,7 +150,7 @@ corrup expediente no-existe -f json     # sobre de error, código 3
 
 ## Límites que debes conocer
 
-- El OECE suele contar más postores que ofertas hubo: en 20 de 21 procesos revisados. Por eso `postor-unico` pierde casos. `socios-comunes` ya usa quién ofertó de verdad, según CONOSCE ([detalle](docs/observaciones/OBS-0001-ofertas-del-oece-infladas.md)).
+- El OECE suele contar más postores que ofertas hubo: en 20 de 21 procesos revisados. Por eso `postor-unico` pierde casos. `socios-comunes` y `unico-repetido` ya usan quién ofertó de verdad, según CONOSCE ([detalle](docs/observaciones/OBS-0001-ofertas-del-oece-infladas.md)).
 - El OECE no publica las ofertas económicas ni las adendas como datos; solo están en los PDF.
 - Lee PDF, DOCX y Word 97-2003 (`.doc`), sueltos y dentro de ZIP. De un RAR, o de un `.doc` de Word 6 o 95 o cifrado, solo guarda la copia y lo declara.
 - Las páginas escaneadas se leen con el OCR en español de Windows, sin enviar nada a la red. Puede equivocarse en nombres y cifras: compruébalos en la copia. En Linux se leen con Tesseract, si está instalado con español (`tesseract-ocr-spa`); en macOS no se ha probado.

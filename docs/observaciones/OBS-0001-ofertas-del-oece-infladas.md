@@ -39,7 +39,7 @@ En `1125810`, el reporte de evaluación técnica, un documento distinto, tambié
 Las dos reglas pasan a la versión 2: dicen «postores según el OECE», advierten que falta confirmarlo y explican el límite. **La detección sigue igual**: solo cambió lo que se afirma.
 
 ## Actualización, 2027-01-01
-`socios-comunes` v3 ya usa quién ofertó de verdad, con el «Listado de ofertantes» de CONOSCE. `postor-unico` sigue con el número del OECE.
+`socios-comunes` v3 ya usa quién ofertó de verdad, con el «Listado de ofertantes» de CONOSCE. `postor-unico` sigue con el número del OECE: la v3 con ofertas reales no pasó su muestra ([SPEC-0023](../specs/SPEC-0023-unico-ofertante.md)). Parte de lo que se le escapa lo ve `unico-repetido`, que sí usa quién ofertó.
 
 ## Falta
 [SPEC-0001](../specs/SPEC-0001-ofertas-reales.md). Esta observación se cierra cuando ambas reglas usen ofertas comprobadas.

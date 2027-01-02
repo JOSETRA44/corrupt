@@ -1,0 +1,33 @@
+id = "unico-repetido"
+version = 1
+titulo = "La misma empresa gana siempre sin competencia"
+pregunta = "¿Por qué nadie más se presenta cuando esta entidad compra lo mismo?"
+madurez = "experimental"
+requiere = ["oece", "ofertas"]
+peso = 4
+norma = "Ley 32069, principios de libre concurrencia y competencia"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículo 2, principios de libertad de concurrencia y competencia"
+referencia = "Open Contracting Partnership, Red flags in public procurement (2024)"
+explicaciones_inocentes = [
+  "Es el único distribuidor o fabricante del bien, o el único proveedor en la zona.",
+  "El equipo ya instalado solo admite repuestos o mantenimiento de esa marca.",
+  "El precio o el plazo no atraen a otras empresas.",
+]
+como_verificar = [
+  "Comparar las bases de cada proceso: ¿se repiten los mismos requisitos poco usuales?",
+  "Revisar las consultas y observaciones: ¿alguien pidió abrir los requisitos?",
+  "Ver quién se inscribió y no ofertó, y cuántas empresas ofertan lo mismo en entidades vecinas.",
+]
+limites = [
+  "Medida con 50 alertas al azar que revisó un agente: la pregunta queda en pie en 45 (IC95 78–97 %), o en 41 (69–91 %) si los casos dudosos cuentan en contra (SPEC-0023). Falta que una persona la repita.",
+  "No sabe si el producto tiene un solo vendedor autorizado: los fallos de la muestra fueron un medicamento, reactivos atados a un equipo, el mantenimiento de un sistema propio y el pintado de aviones.",
+  "Quién ofertó sale del «Listado de ofertantes» de CONOSCE, al que le falta cerca del 8 % de los procesos, y más en los recientes.",
+  "El rubro es la familia UNSPSC del ítem principal: puede juntar objetos distintos. Uno de cada seis procesos no lo trae y queda fuera.",
+  "No ve los procesos desiertos: solo los adjudicados.",
+  "Agrupa por el ganador: un consorcio que cambia de integrantes cuenta como otro proveedor.",
+]
+[parametros]
+minimo_veces = 3
+parte_minima = 0.5
+dias_minimos = 90
+metodos = "^(Licitación|Concurso|Subasta|Adjudicación Simplificada)"

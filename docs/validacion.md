@@ -103,6 +103,12 @@ Hasta aquí se medía si lo señalado se sostiene. [SPEC-0018](specs/SPEC-0018-c
 - v1, semilla `spec0020-anual-1`: **40 de 50 (IC95 66–90 %)**, tres discutibles. Se retiró.
 - v2, semilla `spec0020-anual-2`, en entidades no vistas: **45 de 50 (IC95 78–97 %)**; 43 con los dudosos en contra. Entra como experimental ([SPEC-0020](specs/SPEC-0020-partida-en-el-anio.md)).
 
+## Muestras selladas, 2027-01-01: un solo ofertante y la anual v3
+Entre paréntesis, con los casos dudosos en contra, que es lo que decide.
+- `unico-repetido` v1: **45 de 50 (41)**, IC95 78–97 %. Entra como experimental ([SPEC-0023](specs/SPEC-0023-unico-ofertante.md)).
+- `postor-unico` v3: **42 de 50 (37)**, IC95 71–93 %. No entra.
+- `fraccionamiento-anual` v3: **28 de 50 (20)**, IC95 41–70 %. No entra; sigue la v2 ([SPEC-0020](specs/SPEC-0020-partida-en-el-anio.md)).
+
 ## Conteo con el binario real de las versiones de SPEC-0021, 2027-01-01
 Con el binario de Linux del CI de la adopción (ejecución `53197017499`, commit `33bfe1d`, SHA-256 `092f3dc4…`), sobre las mismas 10 893 300 órdenes. `corrup analizar` tardó 455 s con `CORRUP_MEMORIA=500MB`, un hilo y `CORRUP_TEMPORAL=8GB`. `scripts/comparar_binario.py` comparó alerta por alerta las tres reglas que cambiaron:
 

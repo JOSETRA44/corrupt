@@ -30,7 +30,7 @@ const LP: &str = "Licitación Pública";
 #[test]
 fn todas_las_reglas_corren_sobre_datos_vacios() {
     let reglas = cargar_reglas(None).unwrap();
-    assert_eq!(reglas.len(), 13);
+    assert_eq!(reglas.len(), 14);
     let mut a = AlmacenDuck::en_memoria().unwrap();
     for r in &reglas {
         assert_eq!(a.evaluar(r).unwrap(), 0, "{}", r.id);
@@ -82,6 +82,41 @@ fn socios_comunes() {
         d += &format!("INSERT INTO socio VALUES ('{r}','{p}','N','SOCIO','{desde}');");
     }
     assert_eq!(evaluar("socios-comunes", &d), son(&["PE-RUC-A+PE-RUC-B", "PE-RUC-A+PE-RUC-F"]));
+}
+
+/// Un ítem del rubro dado, con el mismo monto siempre.
+fn rubro(ocid: &str, unspsc: &str) -> String {
+    format!("INSERT INTO item VALUES ('2026-01','{ocid}','D',NULL,'{unspsc}',1,'U',10,'PEN','active');")
+}
+
+/// SPEC-0023: la misma empresa gana sola, una y otra vez, el mismo rubro de la misma entidad.
+#[test]
+fn unico_repetido() {
+    let (mut d, mut n) = (String::new(), 0);
+    let mut compra = |rub: &str, metodo: &str, fecha: &str, gana: &str, otros: &[&str]| {
+        n += 1;
+        let (o, conv) = (format!("p{n}"), format!("{}", 900 + n));
+        d += &(proceso(&o, metodo, 1, fecha) + &rubro(&o, rub) + &oferta(&conv, 1, gana));
+        d += &format!("INSERT INTO adjudicacion VALUES ('2026-01','{o}','{conv}-x','PE-RUC-{gana}','P{gana}',10,'PEN','{fecha}');");
+        for x in otros { d += &oferta(&conv, 1, x); }
+    };
+    let tres = ["2025-01-10", "2025-06-10", "2026-01-10"];
+    for f in tres {
+        compra("50131701", LP, f, "A", &[]);
+        // Con un competidor en cada proceso no hay pregunta.
+        compra("14111507", LP, f, "B", &["Z"]);
+        // Tres de siete procesos del rubro: no llega a la mitad.
+        compra("25101503", LP, f, "C", &[]);
+        // Una contratación directa no convoca a competir.
+        compra("72141001", "Contratación Directa", f, "D", &[]);
+    }
+    for f in ["2025-02-01", "2025-03-01", "2025-04-01", "2025-05-01"] { compra("25101503", LP, f, "Z", &["Y"]); }
+    // Tres tramos convocados a la vez son una sola decisión.
+    for f in ["2025-01-10", "2025-01-10", "2025-02-10"] { compra("95121500", LP, f, "E", &[]); }
+    // Dos veces no es una costumbre, aunque gane otra cosa en la misma entidad.
+    for f in &tres[..2] { compra("43211500", LP, f, "F", &[]); }
+    compra("80101500", LP, tres[2], "F", &[]);
+    assert_eq!(evaluar("unico-repetido", &d), son(&["PE-RUC-A"]));
 }
 
 #[test]
@@ -504,6 +539,10 @@ fn con_empates(regla: &str) -> Vec<String> {
         "proveedor-sancionado" => vec![proceso("ps", LP, 3, "2026-01-01"), gana("ps", "20J", 100.0, "2026-02-01"),
             "INSERT INTO sancion VALUES ('20J','P','2026-01-01','2026-12-31','R-1','M');".into(),
             "INSERT INTO sancion VALUES ('20J','P','2026-01-01','2026-12-31','R-2','M');".into()],
+        // El ganador escribe su nombre de dos formas, con montos sensibles al orden, y cada proceso tiene dos ítems de igual monto.
+        "unico-repetido" => [("P", 23323.549, "2025-01-10"), ("P SAC", 19463.965, "2025-06-10"), ("P", 23612.411, "2026-01-10")].iter().enumerate()
+            .flat_map(|(i, (nombre, m, f))| [proceso(&format!("u{i}"), LP, 1, f), oferta(&format!("80{i}"), 1, "20R"), rubro(&format!("u{i}"), "50131701"),
+                rubro(&format!("u{i}"), "50221101"), adj(&format!("u{i}"), &format!("80{i}-20R"), "20R", *m, "2026-02-01").replace("'P20R'", &format!("'{nombre}'"))]).collect(),
         // El mismo RUC escrito con dos nombres en la lista de postores.
         "socios-comunes" => vec![proceso("sc", LP, 2, "2026-01-01"), oferta("700", 1, "20K"),
             oferta("700", 1, "20K").replace("'P20K'", "'P20K SAC'"), oferta("700", 1, "20L"),

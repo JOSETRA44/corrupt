@@ -1,0 +1,11 @@
+{
+ "regla": "unico-repetido",
+ "huella_regla": "f0631649e75f12372d00abdb92082df4c176701faebb2616e45665e8e7d367fe",
+ "semilla": "spec0023-repetido-1",
+ "filtro": "left(md5(entidad_id),8) NOT IN ('075d1df0','1d124d0f','281f0061','404b491f','47f50d0c','49088b35','4d554f3a','5acb911e','6139e01a','6428a185','67235d04','87f6b543','8a293f97','96d75a4f','998f8a3e','a522f046','b9fd8664','ba8264c1','ce184a45','f2330de0','f74ac218')",
+ "marco": 207,
+ "excluidas": 0,
+ "casos": 50,
+ "huella_lista": "df1ddb27fdafe87c4b1e87aded7b9b4adc97133a7e6d837180eca756d3a24bba",
+ "ocid": []
+}

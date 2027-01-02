@@ -1,6 +1,6 @@
 # SPEC-0020: la misma compra partida a lo largo del año
 
-Estado: **hecha; la v2 nace como experimental** · 2027-01-01 · Origen: [SPEC-0018](SPEC-0018-casos-conocidos.md), casos de Monsefú y Arequipa
+Estado: **hecha; la v2 nace como experimental; la v3 no pasa** · 2027-01-01 · Origen: [SPEC-0018](SPEC-0018-casos-conocidos.md), casos de Monsefú y Arequipa
 
 ## Problema
 Todas las reglas de fraccionamiento miran un mes o 30 días. Dos casos documentados partieron la compra en 40 días y en nueve meses, y ninguna regla los vio. La ley habla de la necesidad anual.
@@ -53,3 +53,15 @@ La lógica pasó a `reglas/` sin cambios. El peso es 3 y no 4: repetir una compr
 **Lo que esta medida no dice.** Revisó las dos muestras el mismo agente que diseñó la regla, y ve los nombres de las entidades. Falta que una persona repita 20 casos (SPEC-0007). No mide si hubo fraccionamiento.
 
 **Lo que costó el filtro de mes.** Quita 212 alertas (7 632 sin él, 7 420 con él) y una es Monsefú, un caso que la Contraloría señaló y que dio origen a esta spec. Se vio después de medir, al repetir el banco de casos. No se corrige aquí: cambiar la regla exige otra muestra sellada. Hipótesis para una v3: aplicar el filtro solo a servicios, porque un alquiler del mes pasado es un pago, pero un bien como el combustible se compra igual aunque la orden nombre el periodo.
+
+## v3: el filtro de mes, solo en servicios
+Da 7 504 alertas: 126 que la v2 no daba (84 de ellas, compras que la v2 no veía) y 42 de la v2 que salen porque ahora suman más órdenes. Vuelve a ver Monsefú.
+
+**Protocolo, fijado antes de sellar.** Se miden solo las alertas que la v2 no daba, que es lo que cambia, sin la entidad de Monsefú: 50 al azar, con el mismo criterio que la v2. La v3 reemplaza a la v2 si hay 40 de 50 o más en pie y el IC95 inferior es de 60 % o más, contando en contra los dudosos.
+
+## Resultado de la v3: no pasa
+El sello se subió en `2c48f25`, antes de revisar. Pregunta en pie en **28 de 50 (IC95 41–70 %)**, y en 20 con los 8 dudosos en contra. Pedía 40. [Cajas por caso](../muestras/fraccionamiento-anual-v3-spec0020-anual-3.resultado.json). Sigue la v2.
+
+- **Por qué falla.** La regla 7 del criterio, escrita antes que esta spec, cuenta en contra el pago de un periodo ya ejecutado. Eso es justo lo que la v3 deja entrar: carne, víveres y combustible de meses ya consumidos.
+- **La tensión que queda.** Con ese criterio, Monsefú tampoco tendría pregunta, y la Contraloría sí la hizo. Puede que la regla 7 sea demasiado estricta con los bienes: pagar tarde no quita que la compra se haya partido. Cambiar el criterio después de ver la muestra sería hacer trampa. Hace falta una spec que lo decida antes, con una muestra nueva y, mejor, con una persona.
+- **Un error real de la v2, hallado al revisar.** El filtro toma por meses nombres de lugares: «Dos de Mayo», «Alto Mayo», «urbanización 27 de Junio». En 3 de los 50 casos descartó por eso órdenes válidas. Corregirlo es un cambio pequeño, pero también necesita su medida.

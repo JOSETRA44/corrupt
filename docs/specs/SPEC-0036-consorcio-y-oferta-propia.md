@@ -64,3 +64,5 @@ La de SPEC-0006: **nace como experimental** solo si hay (a) al menos **100 alert
 - **Que sean dos ofertas de verdad descansa en SPEC-0001.** Allí el listado de postores de CONOSCE coincidió con los reportes de presentación de propuestas del SEACE en 21 de 21 procesos (IC95 del «no contradice» ≥ 84 %). En esos reportes, la oferta de un consorcio va con el código del consorcio, no con el RUC de una integrante.
 - **No se verificó aquí caso por caso.** El acta de cada proceso lo dirá.
 - **El reglamento podría prohibirlo de forma expresa,** pero su texto no se pudo leer desde este equipo, así que no se cita.
+  - El 2027-01-02 se buscó el Reglamento de la Ley 30225 (DS 344-2018-EF) y el de la Ley 32069 (DS 009-2025-EF) en cinco fuentes oficiales, y ninguna lo dio. `cdn.www.gob.pe` está bloqueado por política, y `www.gob.pe` agotó el tiempo. El Peruano (`busquedas.elperuano.pe`) solo mostró su portada. El SPIJ cortó la conexión, y el MEF respondió vacío.
+  - No se rodeó ningún bloqueo. **No disponible** hasta que alguien con acceso lea el artículo sobre participación en consorcio y compruebe si dice lo que la ficha afirmaría.

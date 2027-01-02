@@ -155,7 +155,7 @@ enum Campo {
     Dia,
 }
 
-fn dia(x: &str) -> Option<String> {
+pub(crate) fn dia(x: &str) -> Option<String> {
     let d = x.get(..10)?;
     let iso = match d.split('/').collect::<Vec<_>>()[..] {
         [dd, mm, aaaa] => format!("{aaaa}-{mm}-{dd}"),
@@ -384,7 +384,7 @@ pub(crate) fn cargar_csv(a: &AlmacenDuck, lista: &Lista, url: &str, archivo: &Pa
     r
 }
 
-fn texto(c: &Data) -> Option<String> {
+pub(crate) fn texto(c: &Data) -> Option<String> {
     let t = match c {
         Data::DateTime(d) => {
             let (a, m, d, ..) = d.to_ymd_hms_milli();
@@ -409,7 +409,7 @@ const CP1252: [char; 32] = ['€', '\u{81}', '‚', 'ƒ', '„', '…', '†', '
     '\u{90}', '‘', '’', '“', '”', '•', '–', '—', '˜', '™', 'š', '›', 'œ', '\u{9d}', 'ž', 'Ÿ'];
 
 /// Convierte en flujo de Windows-1252 a UTF-8 y devuelve la huella del original.
-fn a_utf8(origen: &Path, destino: &Path) -> Resultado<String> {
+pub(crate) fn a_utf8(origen: &Path, destino: &Path) -> Resultado<String> {
     let mut e = LectorHash::new(fs::File::open(origen).map_err(Falla::interna)?);
     let mut s = std::io::BufWriter::new(fs::File::create(destino).map_err(Falla::interna)?);
     let (mut buf, mut texto) = (vec![0u8; 1 << 18], String::new());
@@ -424,7 +424,7 @@ fn a_utf8(origen: &Path, destino: &Path) -> Resultado<String> {
     e.terminar().map_err(Falla::interna)
 }
 
-fn huella(p: &Path) -> Resultado<String> {
+pub(crate) fn huella(p: &Path) -> Resultado<String> {
     LectorHash::new(fs::File::open(p).map_err(Falla::interna)?).terminar().map_err(Falla::interna)
 }
 

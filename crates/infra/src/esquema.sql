@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS consorcio (anio INTEGER, consorcio_id VARCHAR, consor
 -- SPEC-0027: quién evaluó cada convocatoria. Son funcionarios en su cargo, pero sin documento de identidad: dos personas
 -- con el mismo nombre se confunden, y un vínculo nunca se da por cierto por el nombre (Constitución III.2).
 CREATE TABLE IF NOT EXISTS comite (anio INTEGER, convocatoria VARCHAR, integrante VARCHAR);
+-- SPEC-0030: el registro de visitas, de un archivo que bajó la persona. Sin números de documento.
+CREATE TABLE IF NOT EXISTS visita (archivo VARCHAR, fila INTEGER, fecha DATE, hora VARCHAR, visitante VARCHAR, institucion VARCHAR,
+  funcionario VARCHAR, cargo VARCHAR, entidad VARCHAR, motivo VARCHAR);
 -- SPEC-0027: compras sin concurso, con la causa legal que se invocó (el OECE no la trae). Empieza un año antes que el resto.
 CREATE TABLE IF NOT EXISTS directa (anio INTEGER, convocatoria VARCHAR, item VARCHAR, entidad_id VARCHAR, entidad VARCHAR, causa VARCHAR,
   proceso VARCHAR, descripcion VARCHAR, proveedor_id VARCHAR, proveedor VARCHAR, monto_pen DOUBLE, convocada DATE, buena_pro DATE);

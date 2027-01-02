@@ -10,6 +10,7 @@ mod ocr;
 mod oece;
 mod reglas;
 mod rutas;
+mod visitas;
 
 pub use almacen::AlmacenDuck;
 pub use conosce::{es_cambio_de_fuente, Conosce};
@@ -18,6 +19,7 @@ pub use http::Cliente;
 pub use oece::Oece;
 pub use reglas::cargar as cargar_reglas;
 pub use rutas::Rutas;
+pub use visitas::CargaVisitas;
 
 use sha2::{Digest, Sha256};
 use std::io::{Read, Result};

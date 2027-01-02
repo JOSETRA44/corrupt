@@ -2,7 +2,7 @@
 use crate::territorio::ubicadas;
 use corrup_aplicacion::{informe_md, solicitud_md, Almacen, Codigo, DatosSolicitud, Falla, Fila, Resultado};
 use corrup_dominio::{Regla, Ruc};
-use corrup_infra::{cargar_reglas, AlmacenDuck, Cliente, Documentos, Lectura, Rutas};
+use corrup_infra::{cargar_reglas, AlmacenDuck, CargaVisitas, Cliente, Documentos, Lectura, Rutas};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
@@ -212,6 +212,11 @@ impl Servicio {
                 WHERE x.proveedor_id = 'PE-RUC-' || $1 GROUP BY 1 HAVING veces > 1 ORDER BY 3 DESC, 1 LIMIT 15")?,
             "alertas": de("SELECT id, regla, ocid, entidad, detalle, fecha FROM alerta WHERE contains(sujeto_id, $1) ORDER BY peso DESC, monto DESC LIMIT 25")?,
         }))
+    }
+
+    /// SPEC-0030: el registro de visitas que la persona bajó con su navegador. No usa la red.
+    pub fn visitas(&self, archivo: &Path, entidad: Option<&str>) -> Resultado<CargaVisitas> {
+        AlmacenDuck::abrir(&self.rutas)?.cargar_visitas(archivo, entidad)
     }
 
     pub fn documento(&self, url: &str, archivo: Option<&Path>, refrescar: bool) -> Resultado<Lectura> {

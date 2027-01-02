@@ -52,5 +52,8 @@
 
 - También hay RAR y DOCX (unas 63 000 bases). Desde DT-006 los DOCX se leen por la misma vía que un PDF, sueltos o dentro de un ZIP, con dos diferencias. Sus imágenes pasan por OCR solo si son PNG o JPEG: una página que solo tiene otra clase de imagen sale sin texto, y la lectura, `parcial`. Y los encabezados, pies de página y notas se añaden al texto: los dos primeros en la página 1 y cada nota en la página que la llama. Los RAR y los `.doc` antiguos se guardan, pero no se leen.
 
+## Registro de visitas (archivo de la persona)
+El registro de visitas del Ejecutivo pide un captcha por consulta, y `corrup` no lo elude (Constitución IV, DEC-0004). La persona lo baja con su navegador y `corrup visitas <archivo>` lo carga en la tabla `visita` ([SPEC-0030](specs/SPEC-0030-registro-de-visitas.md)). Acepta xlsx, xls, ods y CSV (UTF-8 o Windows-1252), reconoce las columnas por su nombre y no guarda los números de documento. Nunca se vio aquí un archivo real: si uno no carga, el mensaje dice qué columna no encontró, y se añade el sinónimo con su prueba. Una visita es una coincidencia en el tiempo, no una prueba de influencia, y cruzarla con empresas por nombre sería solo una pista.
+
 ## Lo que ninguna fuente publica como dato
 Precio de las ofertas perdedoras, adendas, firmantes, fecha de creación de la empresa y sanciones ya cumplidas.

@@ -141,6 +141,13 @@ enum Comando {
     Expediente { ocid: String },
     /// Perfil y vínculos de un proveedor
     Proveedor { ruc: String },
+    /// Carga el registro de visitas que bajaste con tu navegador (xlsx o CSV); no guarda números de documento
+    Visitas {
+        archivo: PathBuf,
+        /// Entidad visitada, si el archivo no la trae
+        #[arg(long)]
+        entidad: Option<String>,
+    },
     /// Descarga un documento y extrae su texto por página
     Documento {
         url: String,
@@ -202,6 +209,7 @@ impl Comando {
             Self::Describe { .. } => "describe", Self::Mcp => "mcp",
             Self::Consola => "consola", Self::Regiones => "regiones", Self::Entidades { .. } => "entidades", Self::Entidad { .. } => "entidad",
             Self::Proveedores { .. } => "proveedores", Self::Caso { .. } => "caso", Self::Revisar { .. } => "revisar", Self::Revisiones => "revisiones",
+            Self::Visitas { .. } => "visitas",
         }
     }
 }
@@ -296,6 +304,7 @@ fn correr(g: Global, comando: Comando) -> Resultado<(Respuesta, Option<Falla>)> 
         Comando::Buscar { texto, pag } => Respuesta::filas(s.buscar(&texto, pag.max, pag.pagina)?),
         Comando::Expediente { ocid } => datos(s.expediente(&ocid)?),
         Comando::Proveedor { ruc } => datos(s.proveedor(&ruc)?),
+        Comando::Visitas { archivo, entidad } => datos(json!(s.visitas(&archivo, entidad.as_deref())?)),
         Comando::Documento { url, archivo, buscar } => {
             datos(extracto(&s.documento(&url, archivo.as_deref(), g.refresh)?, None, buscar.as_deref(), 200_000))
         }

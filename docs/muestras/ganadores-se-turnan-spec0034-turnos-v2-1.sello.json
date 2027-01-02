@@ -1,0 +1,27 @@
+{
+ "spec": "SPEC-0033",
+ "regla": "ganadores-se-turnan",
+ "version": 2,
+ "semilla": "spec0034-turnos-v2-1",
+ "n": 50,
+ "casos": 50,
+ "alertas_totales": 137,
+ "excluidas": 50,
+ "poblacion_sin_vistas": 112,
+ "regla_sha256": "000f9469b9c6e4bd8580a25567d5ac2823bf20c42f8c0169b04faa3209547a79",
+ "turnos_py_sha256": "75aa6d2718625759d534aa6cfd3832f8b3f1e254b316278b02763d3dbc7faed3",
+ "archivos_sha256": {
+  "ADJ2024.xlsx": "6ceb475986b07f2dbd9ac5b52532ee10bbf2e18dc5f2731c24b068ce82c9c756",
+  "ADJ2025.xlsx": "d8e40c86aeda38894dcce9fdbe5f52689d15089d4b9e15ae75359a4e1bfba7a7",
+  "ADJ2026.xlsx": "887e22ad8c6d6beb64a751a2d12f60b60fd3e91d1d49d9689c1067106c62b789",
+  "CON2024.xlsx": "7798ab499feba0e69467199d78d9a4c54d0b7501f9e738459ba6eb51270050e6",
+  "CON2025.xlsx": "c13008fdfdcc108bdb4aa96868664074b5b22b6cc7651caa3bafa06e976db285",
+  "CON2026.xlsx": "428f909fe8fd10331c199e86bb3104b590438db549800481b1f2e48d83198c08",
+  "POS2024.xlsx": "e28baac908be0b7675e1bebfe372456ecd0a2634a3b644f6f42604e41e42775f",
+  "POS2025.xlsx": "dad556ab5b81c72709e9fb1fca36db084a252f982f90661c03add7f80ee3707f",
+  "POS2026.xlsx": "a755da910e3057710acb873307ef0838840bbf17fc760d6776dce15a5997ab1e"
+ },
+ "sha256_hoja": "570d4c86534085bfe434c5bf5745e2a900396957f78ba48a97f82ce378dfb7da",
+ "sha256_llave": "ba0aca8c6054081cc95831f6305bad89bbac93f77f72a32b52432f3ec00fe898",
+ "sellado": "2027-01-02T07:11:19+00:00"
+}

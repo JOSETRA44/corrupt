@@ -7,7 +7,7 @@ Actualizado el 2027-01-01. Si cambias algo de aquí, cambia también la fecha.
 | Etapa | Estado | Detalle |
 |---|---|---|
 | 1. Bases | hecha | Constitución, capas, pruebas, CI |
-| 2. Datos | hecha | OECE mensual; sanciones, socios y órdenes de CONOSCE |
+| 2. Datos | hecha | OECE mensual; sanciones, socios, ofertas, consorcios y órdenes de CONOSCE |
 | 3. Reglas | **experimentales** | Catorce reglas; solo las seis de fraccionamiento, `unico-repetido`, `postor-unico` y `socios-comunes` tienen 30 o más casos revisados ([fase 1](specs/SPEC-0002-validar-reglas.md#fase-1)) |
 | 4. Documentos | a medias | Lee PDF, ZIP y escaneados. Aún no extrae ofertas, adendas ni firmantes como datos |
 | 5. Agente | hecha | Quince herramientas MCP de solo lectura, y una consola navegable (`corrup` sin comando) con las mismas consultas ([SPEC-0019](specs/SPEC-0019-consola-y-territorio.md)) |
@@ -84,6 +84,7 @@ SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-1
 24. [SPEC-0024](specs/SPEC-0024-comparar-por-texto-y-pagar-tarde.md): `postor-unico` v4 compara por el texto de la compra y **entra** (49 de 50; 42 con los dudosos en contra). `fraccionamiento-anual` v4 **no pasó** (45; 38 con los dudosos en contra, pedía 40): sigue la v2 y Monsefú sigue sin verse. Para la v5 hay tres arreglos anotados, pero medirla exige órdenes de meses aún no cargados.
 25. [SPEC-0018](specs/SPEC-0018-casos-conocidos.md#cinco-casos-nuevos-2027-01-01): cinco casos denunciados nuevos. De los tres visibles, **ninguno se detecta**. Falta que una persona repita 20 casos de `postor-unico`.
 26. [SPEC-0025](specs/SPEC-0025-socios-comunes-y-tandas.md): `socios-comunes` v3, medida al fin: **49 de 50 parejas** en pie, 47 con los dudosos en contra. Se exploró una regla para Té Verde (tandas de personas) y **se descartó**: señala la contratación corriente de personal. Siguiente: los integrantes de consorcios ([OBS-0002](observaciones/OBS-0002-consorcios-invisibles.md)), invisibles para esta regla y presentes en el 91 % de las obras adjudicadas. Falta que una persona repita 20 casos.
+27. [SPEC-0026](specs/SPEC-0026-consorcios.md): conectados los integrantes de consorcios (cerca del 90 % de los ganadores). `proveedor-sancionado` v3 halló 20 victorias de consorcios con un integrante sancionado, pero **no pasó** (10 de 20: en las demás la oferta fue anterior a la sanción). Sigue la v2 y la v4 queda candidata, a la espera de meses nuevos. DT-002 pagada.
 
 ## Rumbo abierto
 Ideas sin spec. No son compromisos ni un límite; cuando una se retome, se escribe su spec.

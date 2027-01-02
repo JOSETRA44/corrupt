@@ -25,7 +25,8 @@ Cada punto costó una medición o un fallo. Los significados de campos del OECE 
 - En las descripciones de las órdenes, las primeras palabras suelen ser de **trámite** («OFICIO N° …», «ANEXO 5 … META 197», «la presente orden tiene por objeto…») o de **destino** («… para el hospital …»), no del objeto. Agrupar por ellas une compras distintas ([SPEC-0002](specs/SPEC-0002-validar-reglas.md#fase-1)).
 - Los recibos de agua y luz llegan como «servicio de energía eléctrica correspondiente al mes…», no solo como «consumo» o «suministro».
 - Razones inocentes habituales de una sola oferta: mantenimiento de una marca concreta, telefonía, seguros y segundas convocatorias.
-- El código de un **consorcio** suele no ser un RUC. No se puede cruzar con socios ni sanciones; sus integrantes están en los documentos ([OBS-0002](observaciones/OBS-0002-consorcios-invisibles.md)).
+- El código de un **consorcio** suele no ser un RUC. Crúzalo con la tabla `consorcio`: trae a los integrantes de cerca del 90 % de los que ganaron y de casi ninguno de los que perdieron ([SPEC-0026](specs/SPEC-0026-consorcios.md)).
+- **Una empresa y su consorcio en el mismo ítem son la misma oferta**, contada dos veces por CONOSCE. No es una empresa compitiendo consigo misma ([OBS-0003](observaciones/OBS-0003-oferta-duplicada-del-consorcio.md)).
 
 - Los XLSX de órdenes de CONOSCE traen saltos de línea y retornos de carro **dentro** de las descripciones (unas 9 000 por mes). Quien los pase a CSV debe fijar el fin de línea; el detector de DuckDB se confunde.
 

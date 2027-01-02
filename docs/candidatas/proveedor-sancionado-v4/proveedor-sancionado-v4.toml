@@ -1,0 +1,24 @@
+id = "proveedor-sancionado"
+version = 4
+titulo = "Adjudicación a un proveedor con sanción vigente"
+pregunta = "¿Cómo pudo ganar una empresa que figuraba inhabilitada en esa fecha?"
+madurez = "experimental"
+requiere = ["oece", "sancion", "consorcios", "ofertas"]
+peso = 5
+norma = "Ley 32069, artículo 30 (impedimentos) y régimen de inhabilitación"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículos 11 (impedimentos) y 50 (infracciones y sanciones)"
+referencia = "Open Contracting Partnership, Red flags in public procurement (2024)"
+explicaciones_inocentes = [
+  "Una medida judicial suspendió la sanción.",
+  "La oferta se presentó antes de que la sanción entrara en vigor.",
+]
+como_verificar = [
+  "Leer la resolución del Tribunal citada y comprobar sus fechas.",
+  "Buscar medidas cautelares en la ficha del proveedor en el RNP.",
+]
+limites = [
+  "Si ganó dentro de un consorcio, el monto es el del consorcio entero, no la parte del sancionado.",
+  "Cerca de uno de cada diez consorcios ganadores no trae sus integrantes en la fuente.",
+  "La lista de CONOSCE trae las sanciones vigentes y las que terminaron hace pocos años (la del 2026-12-26, las terminadas desde el 2022-12-26): las cumplidas antes no aparecen y no pueden detectarse.",
+  "Que una sanción no tenga fecha de fin en la lista no prueba que sea definitiva: confírmalo en la resolución.",
+]

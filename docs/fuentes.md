@@ -30,7 +30,8 @@
   - Un consorcio viene con su código del SEACE (7 cifras), no con el RUC de sus integrantes.
   - Cuando un ítem se convoca de nuevo, la convocatoria nueva trae solo ese ítem; el reporte del SEACE sigue mostrando los del concurso original.
   - Falta cerca del 8 % de los procesos competitivos adjudicados, y más de la mitad en el último mes. Sin filas no hay «cero ofertas»: no se sabe.
-- Hay archivos aún sin conectar en la misma base: miembros de comité, consorcios, inhabilitaciones, penalidades, multas, entidades y `Diccionario.xlsx` con las columnas ([SPEC-0004](specs/SPEC-0004-mas-fuentes.md)).
+- **Consorcios** (`consorcios/AAAA/CONSORCIOAAAA_0.xlsx`, tabla `consorcio`): integrantes de los consorcios que ganaron, por código del SEACE. Hay también un `.csv`, pero el de 2025 era más viejo que el `.xlsx`. Algunos integrantes llevan un código que no es un RUC peruano (`99…`, `L0…`).
+- Hay archivos aún sin conectar en la misma base: miembros de comité, inhabilitaciones, penalidades, multas, entidades y `Diccionario.xlsx` con las columnas ([SPEC-0004](specs/SPEC-0004-mas-fuentes.md)).
 - `Diccionario.xlsx` está en la raíz de `reportes/`, pero no da rutas. La página `/buscador/` no lista archivos. No adivines rutas: pide el enlace a quien use el portal o busca el código público de otros proyectos que ya lo usan (así apareció la de ofertantes).
 
 - Desde DT-008, si una lista cambia (falta una columna que se usa, fechas que ya no se leen, menos de la mitad de filas, o un 404 donde antes cargaba), `sync` la marca `fuente_cambio` y conserva la foto anterior. Las columnas nuevas se cargan y quedan en `aviso_fuente`. Si el cambio es legítimo, hay que adaptar `Lista` en `crates/infra/src/conosce.rs`.

@@ -43,7 +43,7 @@ python -I -X utf8 scripts/comparar_binario.py <corrup>         # alertas del bin
 Usa siempre `--release`: mezclar perfiles duplica el espacio ocupado.
 
 ## Lo que no debes suponer
-- **«Ofertas» del OECE no son ofertas.** La columna `proceso.ofertas` cuenta de más en casi todos los casos revisados ([OBS-0001](docs/observaciones/OBS-0001-ofertas-del-oece-infladas.md)).
+- **«Ofertas» del OECE no son ofertas.** La columna `proceso.postores_oece` cuenta de más en casi todos los casos revisados ([OBS-0001](docs/observaciones/OBS-0001-ofertas-del-oece-infladas.md)).
 - **Una regla con muchas alertas no es una regla buena.** Las catorce son experimentales.
 - **Cambiar un `.sql` o `.toml` no cambia nada** hasta recompilar (van dentro del binario) y ejecutar `corrup analizar`.
 - **Cero alertas no significa que todo esté bien**: puede faltar la fuente. Mira `corrup estado`.

@@ -49,11 +49,17 @@ fn limites_con(memoria: Option<&str>, hilos: Option<&str>, temporal: Option<&str
     Ok(s)
 }
 
-fn le_faltan_tablas(con: &Connection) -> Resultado<bool> {
+/// Si la base es de una versión anterior: le falta una tabla o conserva el nombre antiguo de una columna.
+fn es_antigua(con: &Connection) -> Resultado<bool> {
     for t in ESQUEMA.lines().filter_map(|l| l.strip_prefix("CREATE TABLE IF NOT EXISTS ")).filter_map(|l| l.split([' ', '(']).next()) {
         if con.query_row("SELECT count(*) = 0 FROM duckdb_tables() WHERE table_name = ?", [t], |r| r.get(0)).map_err(sql)? { return Ok(true); }
     }
-    Ok(false)
+    nombre_antiguo(con)
+}
+
+/// DT-002: las bases de antes llamaban `ofertas` a una columna que no las cuenta.
+fn nombre_antiguo(con: &Connection) -> Resultado<bool> {
+    con.query_row("SELECT count(*) > 0 FROM duckdb_columns() WHERE table_name = 'proceso' AND column_name = 'ofertas'", [], |r| r.get(0)).map_err(sql)
 }
 
 fn sql(e: duckdb::Error) -> Falla {
@@ -82,6 +88,9 @@ impl AlmacenDuck {
     fn con(con: Connection) -> Resultado<Self> {
         con.execute_batch(&limites()?).map_err(sql)?;
         con.execute_batch(ESQUEMA).map_err(sql)?;
+        if nombre_antiguo(&con)? {
+            con.execute_batch("ALTER TABLE proceso RENAME COLUMN ofertas TO postores_oece").map_err(sql)?;
+        }
         Ok(Self { con })
     }
 
@@ -96,7 +105,7 @@ impl AlmacenDuck {
         let mut con = abrir()?;
         // Una base de una versión anterior del programa puede no tener una tabla nueva, y de solo lectura no se crea:
         // se abre una vez para añadir las que falten, vacías, y se vuelve a la lectura.
-        if le_faltan_tablas(&con)? {
+        if es_antigua(&con)? {
             drop(con);
             drop(Self::abrir(rutas)?);
             con = abrir()?;
@@ -291,9 +300,10 @@ mod tests {
     fn una_base_de_una_version_anterior_se_puede_leer() {
         let t = tempfile::tempdir().unwrap();
         let rutas = Rutas { base: t.path().to_owned() };
-        AlmacenDuck::abrir(&rutas).unwrap().ejecutar("INSERT INTO sancion VALUES ('1','P',NULL,NULL,'R','M'); DROP TABLE evaluacion; DROP TABLE aviso_fuente;").unwrap();
+        AlmacenDuck::abrir(&rutas).unwrap().ejecutar("INSERT INTO sancion VALUES ('1','P',NULL,NULL,'R','M'); DROP TABLE evaluacion; DROP TABLE aviso_fuente; ALTER TABLE proceso RENAME COLUMN postores_oece TO ofertas;").unwrap();
         let a = AlmacenDuck::abrir_lectura(&rutas).unwrap();
         assert!(a.filas("SELECT * FROM evaluacion", &[]).unwrap().is_empty());
+        assert!(a.filas("SELECT postores_oece FROM proceso", &[]).is_ok(), "DT-002: la columna se renombra al abrir");
         assert_eq!(a.filas("SELECT * FROM sancion", &[]).unwrap().len(), 1, "no se pierde nada");
         assert!(a.ejecutar("DROP TABLE sancion").is_err(), "sigue siendo de solo lectura");
     }

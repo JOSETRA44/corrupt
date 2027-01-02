@@ -12,7 +12,7 @@ Acceso probado con otros archivos del mismo sitio. El diccionario (`reportes/Dic
 |---|---|
 | `Diccionario.xlsx` | Leerlo primero: explica las columnas |
 | Postores | Quizá resuelva SPEC-0001 sin descargar documentos |
-| Consorcios | Integrantes con RUC (OBS-0002) |
+| Consorcios | Conectado: integrantes con RUC ([SPEC-0026](SPEC-0026-consorcios.md)) |
 | Miembros de comité | Quién evalúa, y si se repite con el mismo ganador |
 | Penalidades, multas, inhabilitaciones | Historial de cumplimiento |
 

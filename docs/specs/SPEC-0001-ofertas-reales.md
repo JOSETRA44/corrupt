@@ -1,6 +1,6 @@
 # SPEC-0001: contar las ofertas reales
 
-Estado: **en curso: las dos reglas ya usan ofertas reales; solo falta el CA-6** · 2026-12-30, revisada el 2027-01-01 · Origen: [OBS-0001](../observaciones/OBS-0001-ofertas-del-oece-infladas.md)
+Estado: **hecha** · 2026-12-30, revisada el 2027-01-01 · Origen: [OBS-0001](../observaciones/OBS-0001-ofertas-del-oece-infladas.md)
 
 ## Problema
 El número de postores del OECE no es el de ofertas. `postor-unico` pierde casos y `socios-comunes` no puede afirmar que dos empresas compitieron.
@@ -14,7 +14,7 @@ Para los procesos que interesan, `corrup` sabe quién ofertó, cuándo y a qué 
 - [ ] CA-3. Sin reporte leído, el número de ofertas es «no disponible», nunca el del OECE.
 - [ ] CA-4. `postor-unico` y `socios-comunes` distinguen «confirmado con el reporte» de «según el OECE».
 - [ ] CA-5. Descargar una tanda respeta un ritmo común a todos los procesos del equipo, se detiene ante un rechazo y continúa después sin repetir (paga DT-001).
-- [ ] CA-6. Las columnas engañosas cambian de nombre (paga DT-002).
+- [x] CA-6. Las columnas engañosas cambian de nombre (paga DT-002).
 
 ## Cambio de camino (2027-01-01)
 CONOSCE publica el «Listado de ofertantes» por año. Hace innecesario descargar reportes del SEACE: el CA-1, el CA-2 y el CA-5 se cumplían leyendo documentos uno por uno, y ahora basta un archivo por año.
@@ -36,7 +36,7 @@ Ninguno lo contradice. Con datos hay 21, no los 30 que pedía el CA-2: el IC95 d
 - [x] `socios-comunes` v3 exige que las dos hayan ofertado al mismo ítem (CA-4). Sin ofertantes cargados dice «no disponible» (CA-3).
 - [x] `postor-unico` con ofertas reales: la v4 pasó su muestra ([SPEC-0024](SPEC-0024-comparar-por-texto-y-pagar-tarde.md)); la v3 no ([SPEC-0023](SPEC-0023-unico-ofertante.md)). De la misma fuente nació `unico-repetido`.
 - [x] Muestra sellada de `socios-comunes` v3: 49 de 50 parejas ([SPEC-0025](SPEC-0025-socios-comunes-y-tandas.md)).
-- [ ] CA-6: nombre de las columnas engañosas.
+- [x] CA-6: nombre de las columnas engañosas.
 
 ## Fuera de alcance
 - Descargar los 176 185 reportes. Es demasiado para un sitio que ya nos rechazó: hay que elegir.

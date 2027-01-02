@@ -1,6 +1,12 @@
 # Cambios
 
 ## [Sin publicar]
+### Añadido
+- Integrantes de los consorcios ganadores, de CONOSCE (SPEC-0026): tabla `consorcio`, cargada por `corrup sync`. El expediente y el informe los muestran con sus sanciones y fechas; `corrup proveedor` añade lo ganado en consorcio (`en_consorcio`).
+
+### Incompatible
+- DT-002: `proceso.ofertas` pasa a `postores_oece`, y `procesos_ofertados` a `procesos_en_lista_oece`. Nunca contaron ofertas. La base se adapta sola; las consultas propias hay que cambiarlas.
+
 ### Cambiado
 - `postor-unico` v4 (SPEC-0024): usa quién ofertó de verdad y solo alerta si, en 30 o más compras parecidas de otras entidades, a lo sumo el 15 % tuvo una sola oferta. Lo parecido sale del texto de la compra. Pregunta en pie en 49 de 50, 42 con los dudosos en contra. Pasa de 1 622 a 474 alertas, casi todas distintas, y ahora requiere la fuente `ofertas`. Cierra OBS-0001.
 - `socios-comunes` v3 cita su precisión: 49 de 50 parejas al azar, 47 con los dudosos en contra (SPEC-0025). Las alertas no cambian.

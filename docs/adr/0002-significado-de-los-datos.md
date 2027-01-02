@@ -5,7 +5,7 @@
 - `tenderers` reúne a **inscritos**, no solo a postores. Parte aparece con nombre e identificador al azar; que alguien esté identificado no prueba que ofertara.
 - `numberOfTenderers` **no es el número de ofertas**, aunque este ADR lo afirmó al principio. En 20 de 21 procesos al azar supera a las ofertas del reporte del SEACE. Qué cuenta exactamente sigue sin saberse.
 - El error vino de comparar dos campos de la misma fuente: el número coincide con las empresas identificadas en 39 316 de 39 754 casos (98,9 %), pero eso solo prueba que el OECE es coherente consigo mismo.
-- En el código, `proceso.ofertas` guarda ese campo. El nombre es engañoso y está pendiente de cambio.
+- En el código, `proceso.postores_oece` guarda ese campo. Hasta el 2027-01-01 se llamó `ofertas` (DT-002).
 - El resto parecen procesos con **varias convocatorias**: la lista acumula empresas de todas y el número es de la última (comprobado a mano en un solo caso, `2026-2426-60`). En ellos no se puede afirmar quién compitió con quién.
 - Una regla que contara `tenderers` no detectaría casi ningún postor único.
 - `tenderPeriod` termina el mismo día de la publicación en casi todos los casos: **no sirve** para medir plazos. Se usa publicación → buena pro.

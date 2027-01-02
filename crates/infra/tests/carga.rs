@@ -34,7 +34,7 @@ fn carga_reemplaza_y_verifica() {
     assert_eq!(f.len(), 1, "recargar no duplica");
     assert_eq!(f[0]["entidad"], "Ñuñoa");
     assert_eq!(f[0]["publicado"], "2026-11-04");
-    assert_eq!((f[0]["ofertas"].as_i64(), f[0]["inscritos"].as_i64()), (Some(1), Some(2)));
+    assert_eq!((f[0]["postores_oece"].as_i64(), f[0]["inscritos"].as_i64()), (Some(1), Some(2)));
     assert_eq!(f[0]["entidad_ruc"], "20505208626");
     assert_eq!(a.filas("SELECT * FROM postor", &[]).unwrap().len(), 1, "los anónimos no son postores");
     assert_eq!(a.filas("SELECT monto_final FROM contrato", &[]).unwrap()[0]["monto_final"], 8.0);

@@ -1,0 +1,32 @@
+no visible  048-2026-2-0382          EDUCACION INICIAL|LOGROS DE APREND  control 0/0
+DETECTADO   007-2026-2-9051          VIGILANCIA                          control 19/133
+SE ESCAPA   038-2026-2-0828          RESIDUOS                            control 3/568
+DETECTADO   038-2026-2-0633          OXIGENO|AIRE MEDICINAL              control 12/32
+SE ESCAPA   031-2026-2-0828          CAPACITACION                        control 0/318
+SE ESCAPA   006-2026-2-2160          IMPRESI                             control 19/157
+no visible  013-2026-2-0828          PLANTAS? (GENERADORAS? )?DE OXIGEN  control 0/0
+SE ESCAPA   022-2026-2-5336          COMBUSTIBLE|PETROLEO|DIESEL|GASOLI  control 99/125
+SE ESCAPA   8640-2026-CG/GRCU-AOP    INDAGACION                          control 0/65
+no visible  005-2026-2-1622          RESPIRA|MASCARILLA                  control 0/0
+DETECTADO   011-2026-2-5323          IOARR|EXPEDIENTES? TECNICO          control 2/146
+SE ESCAPA   002-2026-2-0453          IOARR                               control 5/324
+DETECTADO   17629-2025-CG/GRLA-AOP   COMBUSTIBLE|PETROLEO|DIESEL|GASOLI  control 315/416
+SE ESCAPA   011-2025-2-1622          CUPONERA|IMPRESI                    control 17/84
+SE ESCAPA   017-2025-2-4163          LIQUIDACI                           control 3/425
+no visible  15747-2025-CG/GRPA-AOP   ALMANAQUE|CALENDARIO                control 0/0
+SE ESCAPA   009-2025-2-1622          EVENTO                              control 2/28
+no visible  019-2025-2-0354          VASO DE LECHE|LECHE|HOJUELA|AVENA   control 0/0
+SE ESCAPA   025-2025-2-0263          AGUAS RESIDUALES|PTAR               control 0/20
+SE ESCAPA   018-2025-2-0747          MANTENIMIENTO                       control 255/884
+no visible  014-2025-2-0442          VIGA|COLUMNA|ESTRUCTURAS? METALICA  control 0/0
+no visible  004-2025-2-9026          EXPEDIENTES? TECNICO                control 0/0
+DETECTADO   006-2025-2-1627          CAMIONETA                           control 163/353
+SE ESCAPA   004-2025-2-2160          MANTENIMIENTO.*(MOTO|CAMIONETA|VEH  control 4/173
+SE ESCAPA   014-2025-2-0400          COMPLEMENTACION ALIMENTARIA|PCA|AR  control 15/268
+DETECTADO   028-2025-2-0721          ALIMENTO|ALMUERZO|VIVERES|CANASTA   control 215/463
+SE ESCAPA   001-2025-2-2807          SEGURIDAD                           control 20/608
+no visible  003-2025-OCI/6353-SOO    FURGON|CAMION                       control 0/0
+SE ESCAPA   007-2025-2-6054          VIVERO                              control 0/104
+SE ESCAPA   013-2025-2-5297          VIGILANCIA|GUARDIANIA|SEGURIDAD     control 63/239
+
+30 informes, 22 visibles, 6 detectados; en entidades de control, 19 % de media

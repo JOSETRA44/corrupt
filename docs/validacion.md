@@ -106,6 +106,9 @@ Una empresa oferta en 6 o más concursos de una entidad y nunca gana. En el 80 %
 ## Muestra sellada, 2027-01-02: `consorcio-y-oferta-propia` (nace)
 En un ítem gana un consorcio y una de sus integrantes presentó además su propia oferta. Son 298 alertas ([sello](muestras/consorcio-y-oferta-propia-spec0036-consorcio-1.sello.json), [resultado](muestras/consorcio-y-oferta-propia-spec0036-consorcio-1.resultado.json)), y **50 de 50** en pie (IC95 93–100 %). La revisión solo comprueba que el dato se sostiene; que sean dos ofertas reales descansa en el contraste de SPEC-0001 ([SPEC-0036](specs/SPEC-0036-consorcio-y-oferta-propia.md)).
 
+## Contraste con la Contraloría, 2027-01-02 (negativo)
+De 30 informes de control con «fraccionamiento» en el título (2024–2026), 22 se ven en los datos, y la familia de fraccionamiento alerta en 6 (27 %, IC95 11–50 %). En las entidades de control alerta en el 19 %. No pasa el criterio fijado, que pedía la mitad y 1,5 veces el control ([SPEC-0029](specs/SPEC-0029-contraste-con-la-contraloria.md), [resultado](muestras/contraloria-spec0029.resultado.txt)).
+
 ## Casos conocidos, 2027-01-01
 Hasta aquí se medía si lo señalado se sostiene. [SPEC-0018](specs/SPEC-0018-casos-conocidos.md) mide lo contrario: qué ven las reglas de lo que la Contraloría o la prensa ya documentaron. De 11 casos ciegos, 5 eran visibles en los datos, y las diez reglas de entonces detectaban **1 de 5**. Son muy pocos para estimar una sensibilidad. Se repite con `scripts/casos.py`.
 

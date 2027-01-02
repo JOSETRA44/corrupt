@@ -18,7 +18,7 @@ Se mide si **el dato** es cierto, no si hubo una irregularidad. Con ocho casos e
 
 | Regla | Dato confirmado | Qué se aprendió |
 |---|---|---|
-| postor-unico | 8 de 8 | Las actas muestran un solo postor. Mide lo que señala, no lo que se le escapa, que es mucho: [OBS-0001](observaciones/OBS-0001-ofertas-del-oece-infladas.md). Hay explicaciones habituales: mantenimiento de una marca concreta, telefonía móvil, seguros y segundas convocatorias tras quedar desierta la primera. |
+| postor-unico (v2, reemplazada) | 8 de 8 | Las actas muestran un solo postor. Mide lo que señala, no lo que se le escapa, que es mucho: [OBS-0001](observaciones/OBS-0001-ofertas-del-oece-infladas.md). Hay explicaciones habituales: mantenimiento de una marca concreta, telefonía móvil, seguros y segundas convocatorias tras quedar desierta la primera. |
 | monto-crece (v1) | 6 de 8 completos, 2 en parte | En los 2 parciales se halló el adicional, pero no todas las contrataciones complementarias que completan la suma. 5 de 8 llegaban justo al 25 % permitido: por eso la v2 solo avisa si se supera. Falta repetir la muestra con la v2. |
 
 **Desde DT-012 (2026-12-31), el `id` de alerta incluye el detalle.** Por eso `validar.py regla` ya no reproduce el orden `md5('muestra1' || id)` de estas dos muestras. Los OCID de abajo siguen siendo el registro válido de lo que se revisó; lo que se pierde es poder regenerarlas con ese comando. Las muestras de SPEC-0002 no dependen del `id`: las fases 1 a 3 usan su propia clave y sus mitades (entidad × proveedor × mes), y la fase 4 usa OCID y detalle. Siguen valiendo.
@@ -108,6 +108,11 @@ Entre paréntesis, con los casos dudosos en contra, que es lo que decide.
 - `unico-repetido` v1: **45 de 50 (41)**, IC95 78–97 %. Entra como experimental ([SPEC-0023](specs/SPEC-0023-unico-ofertante.md)).
 - `postor-unico` v3: **42 de 50 (37)**, IC95 71–93 %. No entra.
 - `fraccionamiento-anual` v3: **28 de 50 (20)**, IC95 41–70 %. No entra; sigue la v2 ([SPEC-0020](specs/SPEC-0020-partida-en-el-anio.md)).
+
+## Muestras selladas, 2027-01-01: comparar por el texto y pagar tarde
+Entre paréntesis, con los casos dudosos en contra, que es lo que decide ([SPEC-0024](specs/SPEC-0024-comparar-por-texto-y-pagar-tarde.md)).
+- `postor-unico` v4: **49 de 50 (42)**, IC95 89–100 %. Entra y reemplaza a la v2.
+- `fraccionamiento-anual` v4: **45 de 50 (38)**, IC95 78–97 %. No entra; sigue la v2.
 
 ## Conteo con el binario real de las versiones de SPEC-0021, 2027-01-01
 Con el binario de Linux del CI de la adopción (ejecución `53197017499`, commit `33bfe1d`, SHA-256 `092f3dc4…`), sobre las mismas 10 893 300 órdenes. `corrup analizar` tardó 455 s con `CORRUP_MEMORIA=500MB`, un hilo y `CORRUP_TEMPORAL=8GB`. `scripts/comparar_binario.py` comparó alerta por alerta las tres reglas que cambiaron:

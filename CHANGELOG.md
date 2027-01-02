@@ -1,6 +1,10 @@
 # Cambios
 
 ## [Sin publicar]
+### Cambiado
+- `postor-unico` v4 (SPEC-0024): usa quién ofertó de verdad y solo alerta si, en 30 o más compras parecidas de otras entidades, a lo sumo el 15 % tuvo una sola oferta. Lo parecido sale del texto de la compra. Pregunta en pie en 49 de 50, 42 con los dudosos en contra. Pasa de 1 622 a 474 alertas, casi todas distintas, y ahora requiere la fuente `ofertas`. Cierra OBS-0001.
+- Banco de casos conocidos: cinco casos nuevos (21 en total). Ninguno de los tres visibles se detecta todavía.
+
 ### Corregido
 - `socios-comunes` agotaba el disco temporal (1 GB) y no se podía evaluar en un equipo común. Ahora descarta antes de cruzar: 2 s, con las mismas 5 506 alertas, una por una.
 - SPEC-0019: filtrar alertas por departamento escondía todas las de órdenes, porque usaba el departamento del proceso y una orden no tiene proceso. En la base local eran 25 369 de 40 622 (62 %). Ahora se usa el de la entidad, y Callao es uno solo. La suma por departamentos es igual al total: 38 400 casos.

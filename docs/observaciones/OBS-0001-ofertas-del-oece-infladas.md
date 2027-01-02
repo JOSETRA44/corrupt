@@ -1,7 +1,7 @@
 ---
 id: OBS-0001
 severidad: alta
-estado: aceptada
+estado: cerrada
 afecta: postor-unico, socios-comunes, ADR 0002
 abierta: 2026-12-30
 ---
@@ -41,5 +41,5 @@ Las dos reglas pasan a la versión 2: dicen «postores según el OECE», adviert
 ## Actualización, 2027-01-01
 `socios-comunes` v3 ya usa quién ofertó de verdad, con el «Listado de ofertantes» de CONOSCE. `postor-unico` sigue con el número del OECE: la v3 con ofertas reales no pasó su muestra ([SPEC-0023](../specs/SPEC-0023-unico-ofertante.md)). Parte de lo que se le escapa lo ve `unico-repetido`, que sí usa quién ofertó.
 
-## Falta
-[SPEC-0001](../specs/SPEC-0001-ofertas-reales.md). Esta observación se cierra cuando ambas reglas usen ofertas comprobadas.
+## Cierre, 2027-01-01
+`postor-unico` v4 también usa quién ofertó de verdad ([SPEC-0024](../specs/SPEC-0024-comparar-por-texto-y-pagar-tarde.md)). Ninguna regla depende ya del número de postores del OECE. La columna `proceso.ofertas` sigue existiendo y sigue engañando: su nombre se cambia en [SPEC-0001](../specs/SPEC-0001-ofertas-reales.md), CA-6.

@@ -1,9 +1,9 @@
 id = "postor-unico"
-version = 2
-titulo = "Una sola oferta en un proceso competitivo"
+version = 4
+titulo = "Una sola oferta donde casi siempre hay competencia"
 pregunta = "¿Por qué solo una empresa presentó oferta?"
 madurez = "experimental"
-requiere = ["oece"]
+requiere = ["oece", "ofertas"]
 peso = 3
 norma = "Ley 32069, principios de libre concurrencia y competencia"
 norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículo 2, principios de libertad de concurrencia y competencia"
@@ -18,8 +18,14 @@ como_verificar = [
   "Comparar con compras similares de otras entidades.",
 ]
 limites = [
-  "Se le escapan muchos casos: el OECE suele contar más postores que ofertas hay en el reporte del SEACE (20 de 21 procesos revisados; en 12 hubo una sola oferta y la regla no avisó).",
-  "En procesos con varios ítems el número es el total del proceso, y si hubo varias convocatorias, el de la última.",
+  "Revisión de 50 alertas al azar: la pregunta se sostiene en 49, y en 42 si las dudosas cuentan en contra (SPEC-0024).",
+  "Quién ofertó sale del «Listado de ofertantes» de CONOSCE, al que le falta cerca del 8 % de los procesos, y más en los recientes.",
+  "Compara por las dos primeras palabras con contenido de la descripción: no ve compras escritas de forma poco común, dos objetos distintos pueden compartir palabras, y «puente» y «puentes» cuentan como temas distintos.",
+  "No ve los procesos desiertos: solo los adjudicados.",
 ]
 [parametros]
+minimo_comparables = 30
+tasa_maxima = 0.15
 metodos = "^(Licitación|Concurso|Subasta|Adjudicación Simplificada)"
+destino = "\\s(PARA|DESTINAD[OA]S?|CON DESTINO|SEGUN|CORRESPONDIENTE|EN EL MARCO)\\b.*$"
+palabras_genericas = "^(ADQUISI.*|CONTRATACION(ES)?|CONTRATAR|COMPRA|SERVICIOS?|PRESTACION|SUMINISTROS?|BIENES|BIEN|PARA|POR|CON|DEL|LOS|LAS|MATERIAL|MATERIALES|VARIOS|DIVERSOS|OTROS|EJECUCION|OBRAS?|IOARR|PROYECTO|DENOMINAD[OA]|MEJORAMIENTO|AMPLIACION|CREACION|CONSTRUCCION|INSUMOS?|PRODUCTOS?|EQUIPOS?|EQUIPAMIENTO|TODO|COSTO|INCLUYE|INSTALACION|SALDO|ITEM|PROCESO|SELECCION|CONVOCATORIA|PRIMERA|SEGUNDA|TERCERA|PERIODO|META|CUI|PERSONA|NATURAL|JURIDICA|BRINDAR|FABRICACION|CONFECCION|MONTAJE|INTEGRAL|PREVENTIVO|CORRECTIVO|INFRAESTRUCTURA|ACONDICIONAMIENTO|FICHAS?|TECNICAS?|CANTIDAD|UNIDADES|GALONES|MARCO|SALA|SEDE|AREA)$"

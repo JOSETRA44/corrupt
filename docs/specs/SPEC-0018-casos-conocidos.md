@@ -82,5 +82,18 @@ Siguen siendo 1 de 5 a ciegas. `fraccionamiento-anual` **no ve Monsefú**, aunqu
 
 La fecha del caso se amplió hasta abril, porque una alerta anual lleva la fecha de su última orden; con eso, la v1 cuenta como detección. Para medir de verdad hacen falta casos nuevos.
 
+## Cinco casos nuevos (2027-01-01)
+Salen de informes de control citados por la prensa. Dónde debía aparecer cada uno se escribió antes de mirar las alertas. Con ellos, los casos ciegos son 16, 8 de ellos visibles, y se detecta **1 de 8**. De los tres visibles nuevos, ninguno:
+
+| Caso | Por qué se escapa |
+|---|---|
+| Chiclayo 2025: impresiones, señalización, videos | Las compras están: 29 órdenes de impresión por S/ 315 252 a 20 proveedores, de febrero a diciembre. Las reglas de reparto miran un mes o 30 días, y la anual, un solo proveedor. La entidad tiene 8 alertas en 2025 por otros temas (asfalto, repuestos, mobiliario); la noticia no permite saber si alguna es de las 17 |
+| Té Verde 2024, Huánuco: profesionales contratados por separado | Los técnicos de campo se contratan por tandas: 9 personas a S/ 7 110 el 13 de marzo, 10 a S/ 10 800 el 30 y 31 de julio, 10 a S/ 2 700 el 29 de noviembre. La noticia no dice el año; en la base el proyecto solo aparece en 2024. Las reglas descartan los servicios de personas para no confundir honorarios mensuales con una compra partida |
+| Miraflores: postores vinculados | Ninguna pareja de ofertantes de las siete obras de 2024 comparte socio en la lista vigente, y más de un tercio de los ofertantes no figura en ella. El parentesco no está en los datos |
+
+Los otros dos no son visibles: las bases de El Paraíso no son datos abiertos, y la obra de Pillco Marca no está entre los procesos descargados.
+
+**Lo que enseña:** Té Verde tiene una forma precisa que hoy nadie mira, varias personas contratadas el mismo día y por el mismo monto para el mismo trabajo. Pasa a ser caso de diseño de esa regla. Repartir entre muchos proveedores durante el año es más difícil: 20 imprentas pueden ser 20 necesidades.
+
 ## Fuera de alcance
 El recorte del presupuesto contra la anemia. No es una compra, sino una decisión de gasto: necesita una fuente de presupuesto (SPEC-0004) y preguntas de otro tipo.

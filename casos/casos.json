@@ -171,5 +171,57 @@
   "fuente": "https://diariocorreo.pe/edicion/la-libertad/la-libertad-contraloria-observa-compra-de-contenedores-en-victor-larco-noticia/",
   "fuente_leida": true,
   "nota": "Las cotizaciones perdedoras no se publican."
+ },
+ {
+  "id": "chiclayo-fraccionamiento-2025",
+  "uso": "ciego",
+  "visible": "si",
+  "hecho": "17 de 24 contrataciones de 2025 con señales de compra partida, S/ 1 529 705: impresiones, señalización, videos",
+  "quien_lo_afirma": "Contraloría (068-2026)",
+  "fuente": "https://diariocorreo.pe/edicion/lambayeque/detectan-fraccionamiento-en-compras-por-s15-millones-de-la-municipalidad-de-chiclayo-noticia/",
+  "fuente_leida": true,
+  "donde": "entidad_id = 'PE-RUC-20141784901' AND year(fecha) = 2025 AND regexp_matches(upper(strip_accents(detalle)), '«[^»]*(IMPRESION|SENALIZA|REALIDAD AUMENTADA|PAPA LEON|MATERIAL GRAFICO)')"
+ },
+ {
+  "id": "huanuco-te-verde",
+  "uso": "ciego",
+  "visible": "si",
+  "hecho": "12 profesionales contratados por separado, a S/ 28 800 cada uno, para un mismo objeto",
+  "quien_lo_afirma": "Contraloría",
+  "fuente": "https://diariocorreo.pe/edicion/huanuco/huanuco-contraloria-detecta-perjuicio-de-s-478-800-en-proyecto-te-verde-noticia/",
+  "fuente_leida": true,
+  "donde": "entidad_id = 'PE-RUC-20321327231' AND year(fecha) = 2024 AND contains(upper(strip_accents(detalle)), 'TE VERDE')"
+ },
+ {
+  "id": "miraflores-obras-vinculadas",
+  "uso": "ciego",
+  "visible": "parcial",
+  "hecho": "Postores vinculados por familia o socios empataron en tres de cinco obras, S/ 11,8 millones",
+  "quien_lo_afirma": "Contraloría (016-2025-2-2161-AC)",
+  "fuente": "https://www.infobae.com/peru/2026/01/06/obras-por-mas-de-s-11-millones-en-miraflores-evidenciaron-irregularidades-segun-contraloria/",
+  "fuente_leida": true,
+  "donde": "ocid IN ('ocds-dgv273-seacev3-1006662', 'ocds-dgv273-seacev3-2024-1328-27', 'ocds-dgv273-seacev3-2024-1328-28', 'ocds-dgv273-seacev3-2024-1328-30', 'ocds-dgv273-seacev3-2024-1328-45', 'ocds-dgv273-seacev3-2024-1328-47', 'ocds-dgv273-seacev3-2024-1328-77') AND contains(detalle, 'ofertas. ')",
+  "nota": "La noticia no identifica las cinco obras: se buscan las siete de 2024 en la base. Solo cuenta una alerta de vínculo entre postores. El vínculo familiar no está en los datos; el de socios, sí."
+ },
+ {
+  "id": "lambayeque-el-paraiso",
+  "uso": "ciego",
+  "visible": "no",
+  "hecho": "Licitación de S/ 3 millones anulada por bases restrictivas",
+  "quien_lo_afirma": "Tribunal del OECE (resolución 3806-2026)",
+  "fuente": "https://diariocorreo.pe/edicion/lambayeque/anulan-licitacion-de-s-3-millones-del-gore-lambayeque-por-irregularidades-en-bases-noticia/",
+  "fuente_leida": true,
+  "donde": "ocid IN ('ocds-dgv273-seacev3-1186862', 'ocds-dgv273-seacev3-1209545', 'ocds-dgv273-seacev3-1228092')",
+  "nota": "El defecto está en las bases, que no son datos abiertos."
+ },
+ {
+  "id": "pillco-marca-palacio",
+  "uso": "ciego",
+  "visible": "no",
+  "hecho": "Requisitos restrictivos que dejaron un solo postor en la obra del palacio municipal, S/ 4,67 millones",
+  "quien_lo_afirma": "Contraloría",
+  "fuente": "https://diariocorreo.pe/edicion/huanuco/detectan-perjuicio-de-1-millon-de-soles-en-obra-del-palacio-municipal-de-pillco-marca-noticia/",
+  "fuente_leida": true,
+  "nota": "La obra no está entre los procesos descargados."
  }
 ]

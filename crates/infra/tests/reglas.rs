@@ -37,13 +37,40 @@ fn todas_las_reglas_corren_sobre_datos_vacios() {
     }
 }
 
+/// Un proceso de `entidad` con esa descripción: gana la primera empresa y ofertan todas.
+fn compra(conv: u32, metodo: &str, entidad: &str, descripcion: &str, empresas: &[&str]) -> String {
+    let (o, g) = (format!("o{conv}"), empresas[0]);
+    let mut d = proceso(&o, metodo, 9, "2026-01-01").replace("'T','D'", &format!("'T','{descripcion}'")).replace("'E1'", &format!("'{entidad}'"));
+    d += &format!("INSERT INTO adjudicacion VALUES ('2026-01','{o}','{conv}-x','PE-RUC-{g}','P{g}',10,'PEN','2026-02-01');");
+    for e in empresas { d += &oferta(&conv.to_string(), 1, e); }
+    d
+}
+
+/// `n` procesos de otras entidades para comparar; en los `solos` primeros ofertó una sola empresa.
+fn comparables(desde: u32, n: u32, solos: u32, metodo: &str, descripcion: &str) -> String {
+    (0..n).map(|i| compra(desde + i, metodo, &format!("X{i}"), descripcion, if i < solos { &["Y"] } else { &["Y", "Z"] })).collect()
+}
+
+/// SPEC-0024: una sola oferta alerta solo donde, en compras parecidas de otras entidades, eso casi no pasa.
 #[test]
 fn postor_unico() {
-    let d = [proceso("si", LP, 1, "2026-01-01"), gana("si", "A", 10.0, "2026-02-01"),
-        proceso("dos", LP, 2, "2026-01-01"), gana("dos", "B", 10.0, "2026-02-01"),
-        proceso("directa", "Contratación Directa", 1, "2026-01-01"), gana("directa", "C", 10.0, "2026-02-01"),
-        proceso("desierto", LP, 1, "2026-01-01")].concat();
-    assert_eq!(evaluar("postor-unico", &d), son(&["PE-RUC-A"]));
+    let d = [
+        // El tema sale del texto: otra redacción, el plural y el destino no lo cambian. El OECE dice 9 postores y no importa.
+        comparables(1000, 30, 4, LP, "CONSTRUCCIÓN DE LOSAS DEPORTIVAS PARA EL CASERÍO"),
+        compra(1, LP, "E1", "MEJORAMIENTO DE LA LOSA DEPORTIVA EN LIMA", &["A"]),
+        compra(2, LP, "E1", "LOSA DEPORTIVA", &["B", "Z"]),
+        // Ofertó sola en un ítem, pero en el otro hubo competencia.
+        compra(3, LP, "E1", "LOSA DEPORTIVA", &["C"]), oferta("3", 2, "C"), oferta("3", 2, "Z"),
+        // Donde la mitad de los procesos tiene una sola oferta, no llama la atención.
+        comparables(2000, 30, 15, LP, "TOMÓGRAFO AXIAL"), compra(4, LP, "E1", "TOMÓGRAFO AXIAL", &["D"]),
+        // 29 no bastan, y los de la misma entidad no cuentan.
+        comparables(3000, 29, 0, LP, "UNIFORME ESCOLAR"), compra(5, LP, "E1", "UNIFORME ESCOLAR", &["E"]), compra(6, LP, "E1", "UNIFORME ESCOLAR", &["Y", "Z"]),
+        // Otro método no se mezcla, y una contratación directa no convoca a competir.
+        compra(7, "Concurso Público", "E1", "LOSA DEPORTIVA", &["F"]),
+        comparables(4000, 30, 0, "Contratación Directa", "LOSA DEPORTIVA"), compra(8, "Contratación Directa", "E1", "LOSA DEPORTIVA", &["G"]),
+    ].concat();
+    // Y es la que ofertó sola en 4 de los comparables de losas: allí tampoco es lo habitual.
+    assert_eq!(evaluar("postor-unico", &d), son(&["PE-RUC-A", "PE-RUC-Y"]));
 }
 
 /// SPEC-0001: una oferta a un ítem de una convocatoria.
@@ -523,7 +550,8 @@ fn con_empates(regla: &str) -> Vec<String> {
     let menor = "Contrataciones hasta 8 UIT (No incluye las derivadas)";
     match regla {
         // Dos ganadores con el mismo monto: ¿a cuál señala?
-        "postor-unico" => vec![proceso("pu", LP, 1, "2026-01-01"), adj("pu", "a1", "20A", 10.0, "2026-02-01"), adj("pu", "a2", "20B", 10.0, "2026-02-01")],
+        "postor-unico" => vec![comparables(1000, 30, 0, LP, "LOSA DEPORTIVA"), compra(1, LP, "E1", "LOSA DEPORTIVA", &["20A"]),
+            adj("o1", "1-b", "20B", 10.0, "2026-02-01")],
         "plazo-corto" => (0..60).flat_map(|i| [proceso(&format!("n{i}"), LP, 3, "2026-01-01"), adj(&format!("n{i}"), "a", &format!("20N{i}"), 1.0, "2026-02-10")])
             .chain([proceso("pc", LP, 3, "2026-01-01"), adj("pc", "a1", "20C", 5.0, "2026-01-08"), adj("pc", "a2", "20D", 5.0, "2026-01-08")]).collect(),
         // Una adjudicación con dos proveedores (consorcio).
@@ -616,7 +644,7 @@ fn toda_regla_cita_la_ley_anterior() {
 #[test]
 fn reevaluar_no_duplica() {
     let mut a = AlmacenDuck::en_memoria().unwrap();
-    a.ejecutar(&(proceso("si", LP, 1, "2026-01-01") + &gana("si", "A", 10.0, "2026-02-01"))).unwrap();
+    a.ejecutar(&(comparables(1000, 30, 0, LP, "LOSA DEPORTIVA") + &compra(1, LP, "E1", "LOSA DEPORTIVA", &["A"]))).unwrap();
     let r = cargar_reglas(None).unwrap().into_iter().find(|r| r.id == "postor-unico").unwrap();
     assert_eq!((a.evaluar(&r).unwrap(), a.evaluar(&r).unwrap()), (1, 1));
     assert_eq!(a.filas("SELECT * FROM alerta", &[]).unwrap().len(), 1);

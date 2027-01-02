@@ -1,0 +1,27 @@
+id = "ganadores-se-turnan"
+version = 1
+titulo = "Dos empresas que ofertan juntas y se turnan la buena pro"
+pregunta = "¿Compiten de verdad estas dos empresas, o se reparten los concursos de esta entidad?"
+madurez = "experimental"
+requiere = ["buenapro", "ofertas"]
+peso = 3
+norma = "Ley 32069, principio de competencia; Decreto Legislativo 1034, art. 11.2.d (reparto concertado de licitaciones)"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículo 2, principio de competencia"
+referencia = "OCDE, Lineamientos para combatir la colusión entre oferentes en las licitaciones públicas (2009): «rotación de ofertas»"
+explicaciones_inocentes = [
+  "Son los dos únicos proveedores del rubro en la zona y compiten de verdad: gana el que ofrece menos cada vez.",
+  "Cada una gana un tipo de ítem distinto (se especializan) aunque oferten en los dos.",
+]
+como_verificar = [
+  "Comparar los precios ofertados en cada concurso: ¿la perdedora ofrece siempre apenas más?",
+  "Ver si las dos comparten socios, domicilio o representante, y si una subcontrata a la otra.",
+]
+limites = [
+  "No se ha medido con una muestra.",
+  "CONOSCE no publica el precio de las ofertas perdedoras: no se ve si la perdedora ofreció para perder.",
+]
+[parametros]
+procedimientos = "^(Licitación Pública|Concurso Público|Adjudicación Simplificada|Subasta Inversa|Comparación de Precios)"
+juntas = 5
+turnos = 2
+parte = 0.9

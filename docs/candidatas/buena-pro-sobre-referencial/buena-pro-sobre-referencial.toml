@@ -1,0 +1,25 @@
+id = "buena-pro-sobre-referencial"
+version = 1
+titulo = "Obra adjudicada por encima del valor referencial en más del 10 %"
+pregunta = "¿Por qué se dio la buena pro a una oferta que la ley manda rechazar por exceder el valor referencial?"
+madurez = "experimental"
+requiere = ["buenapro"]
+peso = 4
+norma = "TUO de la Ley 30225 (DS 082-2019-EF), artículo 28.2: en obras y consultoría de obras se rechazan las ofertas que excedan el valor referencial en más del 10 %"
+referencia = "CONOSCE, archivo de adjudicaciones: valor referencial y monto adjudicado por ítem"
+explicaciones_inocentes = [
+  "El valor referencial o el monto se registró mal (por unidad frente a total, o en otra moneda).",
+  "El valor referencial se actualizó antes de la buena pro y el registro guarda el anterior.",
+]
+como_verificar = [
+  "Leer el acta de buena pro y el valor referencial de las bases integradas.",
+  "Comparar con el monto del contrato firmado.",
+]
+limites = [
+  "No se ha medido con una muestra.",
+  "Solo lo convocado hasta el 21-04-2025: la Ley 32069 deja este límite a su reglamento, que aquí no está citado.",
+]
+[parametros]
+procedimientos = "^(Licitación Pública|Concurso Público|Adjudicación Simplificada)"
+ultima_convocatoria = "2025-04-21"
+exceso = 1.10

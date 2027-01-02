@@ -1,0 +1,25 @@
+{
+ "spec": "SPEC-0031",
+ "regla": "buena-pro-sobre-referencial",
+ "version": 1,
+ "semilla": "spec0031-referencial-1",
+ "n": 50,
+ "casos": 2,
+ "alertas_totales": 2,
+ "regla_sha256": "1fa0fcdb13ebe1d8137fa2f71c15e939ff3fb97eab71f45f84b27da9024daf10",
+ "referencial_py_sha256": "9988173262d780a7baffd866c08dd1da5ca24a8a6e51d86133111c139c0f6ce1",
+ "archivos_sha256": {
+  "ADJ2024.xlsx": "6ceb475986b07f2dbd9ac5b52532ee10bbf2e18dc5f2731c24b068ce82c9c756",
+  "ADJ2025.xlsx": "d8e40c86aeda38894dcce9fdbe5f52689d15089d4b9e15ae75359a4e1bfba7a7",
+  "ADJ2026.xlsx": "887e22ad8c6d6beb64a751a2d12f60b60fd3e91d1d49d9689c1067106c62b789",
+  "CON2024.xlsx": "7798ab499feba0e69467199d78d9a4c54d0b7501f9e738459ba6eb51270050e6",
+  "CON2025.xlsx": "c13008fdfdcc108bdb4aa96868664074b5b22b6cc7651caa3bafa06e976db285",
+  "CON2026.xlsx": "428f909fe8fd10331c199e86bb3104b590438db549800481b1f2e48d83198c08",
+  "POS2024.xlsx": "e28baac908be0b7675e1bebfe372456ecd0a2634a3b644f6f42604e41e42775f",
+  "POS2025.xlsx": "dad556ab5b81c72709e9fb1fca36db084a252f982f90661c03add7f80ee3707f",
+  "POS2026.xlsx": "a755da910e3057710acb873307ef0838840bbf17fc760d6776dce15a5997ab1e"
+ },
+ "sha256_hoja": "858e6b7ac95343b1c0b37f7ca32a49bb892d6f279c9d782baccb25f48b58b7c1",
+ "sha256_llave": "661200f33b58b06eca25609370fa6e24c81be929f66a10786ff19a90b5e317a4",
+ "sellado": "2027-01-02T06:25:49+00:00"
+}

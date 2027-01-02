@@ -94,6 +94,9 @@ Sobre las 40 celdas de control ya revisadas de la fase 2 de SPEC-0002, sin revis
 ## Muestra sellada, 2027-01-02: `buena-pro-sobre-referencial` (negativo, por volumen)
 Obras adjudicadas sobre el 110 % del valor referencial, que el TUO de la Ley 30225 (art. 28.2) manda rechazar. Los datos son de CONOSCE `ADJUDICACIONES`, convocadas hasta el 21-04-2025 ([sello](muestras/buena-pro-sobre-referencial-spec0031-referencial-1.sello.json), [resultado](muestras/buena-pro-sobre-referencial-spec0031-referencial-1.resultado.json)). De 14 421 ítems de obra, solo 2 cruzan el tope. Los 2, revisados a ciegas, tienen la pregunta en pie (IC95 16–100 %), pero 2 < 100 alertas: no nace ([SPEC-0031](specs/SPEC-0031-buena-pro-sobre-el-valor-referencial.md)).
 
+## Muestra sellada, 2027-01-02: `ganadores-se-turnan` v1 (negativo)
+Dos empresas que ofertan juntas en 5 o más concursos de una entidad, se turnan la buena pro y casi nunca gana otra. Datos de CONOSCE `POSTOR` y `ADJUDICACIONES`, 2024 a 2026 ([sello](muestras/ganadores-se-turnan-spec0033-turnos-1.sello.json), [resultado](muestras/ganadores-se-turnan-spec0033-turnos-1.resultado.json)). Son 252 alertas. Pregunta en pie en **33 de 50 (IC95 51–79 %)**: no nace. Se cuelan la especialización y la competencia amplia ([SPEC-0033](specs/SPEC-0033-ganadores-que-se-turnan.md)).
+
 ## Casos conocidos, 2027-01-01
 Hasta aquí se medía si lo señalado se sostiene. [SPEC-0018](specs/SPEC-0018-casos-conocidos.md) mide lo contrario: qué ven las reglas de lo que la Contraloría o la prensa ya documentaron. De 11 casos ciegos, 5 eran visibles en los datos, y las diez reglas de entonces detectaban **1 de 5**. Son muy pocos para estimar una sensibilidad. Se repite con `scripts/casos.py`.
 

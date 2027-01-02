@@ -17,7 +17,7 @@ como_verificar = [
   "Ver si las dos comparten socios, domicilio o representante, y si una subcontrata a la otra.",
 ]
 limites = [
-  "No se ha medido con una muestra.",
+  "No nace (SPEC-0033): 33 de 50 en pie (IC95 51–79 %); se cuela la especialización y la competencia amplia.",
   "CONOSCE no publica el precio de las ofertas perdedoras: no se ve si la perdedora ofreció para perder.",
 ]
 [parametros]

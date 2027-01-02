@@ -1,0 +1,398 @@
+{
+ "sello": {
+  "spec": "SPEC-0033",
+  "regla": "ganadores-se-turnan",
+  "version": 1,
+  "semilla": "spec0033-turnos-1",
+  "n": 50,
+  "casos": 50,
+  "alertas_totales": 252,
+  "regla_sha256": "60b9f4aafdd7b3f5a43a502aac24594baef23eb5a84518a97b0cf8cab613c2e1",
+  "turnos_py_sha256": "55d1e107b22c246df3828866009bc08915edcae40be92439205a08218f0ba248",
+  "archivos_sha256": {
+   "ADJ2024.xlsx": "6ceb475986b07f2dbd9ac5b52532ee10bbf2e18dc5f2731c24b068ce82c9c756",
+   "ADJ2025.xlsx": "d8e40c86aeda38894dcce9fdbe5f52689d15089d4b9e15ae75359a4e1bfba7a7",
+   "ADJ2026.xlsx": "887e22ad8c6d6beb64a751a2d12f60b60fd3e91d1d49d9689c1067106c62b789",
+   "CON2024.xlsx": "7798ab499feba0e69467199d78d9a4c54d0b7501f9e738459ba6eb51270050e6",
+   "CON2025.xlsx": "c13008fdfdcc108bdb4aa96868664074b5b22b6cc7651caa3bafa06e976db285",
+   "CON2026.xlsx": "428f909fe8fd10331c199e86bb3104b590438db549800481b1f2e48d83198c08",
+   "POS2024.xlsx": "e28baac908be0b7675e1bebfe372456ecd0a2634a3b644f6f42604e41e42775f",
+   "POS2025.xlsx": "dad556ab5b81c72709e9fb1fca36db084a252f982f90661c03add7f80ee3707f",
+   "POS2026.xlsx": "a755da910e3057710acb873307ef0838840bbf17fc760d6776dce15a5997ab1e"
+  },
+  "sha256_hoja": "1e07b0803959175ce52a5bba32f7a4505c0a7e53dd3d5d13c8e61cd140c431c2",
+  "sha256_llave": "f7ba50a278d7db2b4bb276ec3fb9ce9ca475536ae3da2945883b6b2cee94484d",
+  "sellado": "2027-01-02T07:06:57+00:00"
+ },
+ "n": 50,
+ "cajas": {
+  "dato incorrecto": 0,
+  "sin pregunta": 8,
+  "explicación inocente": 9,
+  "pregunta en pie": 33
+ },
+ "pregunta_en_pie": [
+  33,
+  50,
+  0.512,
+  0.788
+ ],
+ "veredicto": "no nace: la pregunta no se sostiene lo bastante",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": false,
+  "ic95_bajo": 0.512
+ },
+ "casos": [
+  {
+   "caso": "T001",
+   "clave": "2581bad2a0",
+   "concursos": 5,
+   "caja": 2,
+   "nota": "Ítems distintos de víveres en un mismo procedimiento; cada una gana productos diferentes, sin repetir ninguno."
+  },
+  {
+   "caso": "T002",
+   "clave": "d0f7baee28",
+   "concursos": 5,
+   "caja": 3,
+   "nota": "Subastas de semillas con seis postores en casi todas; hubo competencia amplia y se adjudicó por subasta."
+  },
+  {
+   "caso": "T003",
+   "clave": "21013903c0",
+   "concursos": 10,
+   "caja": 3,
+   "nota": "Subastas de cemento con cuatro a siete postores; competencia amplia aunque se alternan."
+  },
+  {
+   "caso": "T004",
+   "clave": "6014647e97",
+   "concursos": 8,
+   "caja": 4,
+   "nota": "Combustible, casi siempre dos postores y se alternan; en 2026 se adjudicó muy por encima del valor referencial."
+  },
+  {
+   "caso": "T005",
+   "clave": "031cd1c30e",
+   "concursos": 12,
+   "caja": 4,
+   "nota": "Gasolina, dos o tres postores en los doce concursos y se alternan sin que gane otra."
+  },
+  {
+   "caso": "T006",
+   "clave": "ad5f7ce98e",
+   "concursos": 6,
+   "caja": 3,
+   "nota": "Cemento y acero con cinco a doce postores; competencia amplia."
+  },
+  {
+   "caso": "T007",
+   "clave": "a9af89b682",
+   "concursos": 10,
+   "caja": 4,
+   "nota": "Maíz y torta de soya con tres a seis postores; ambas ganan los dos productos y solo una vez gana otra."
+  },
+  {
+   "caso": "T008",
+   "clave": "e7fa61bce0",
+   "concursos": 5,
+   "caja": 2,
+   "nota": "Servicios y bienes hospitalarios sin relación entre sí (obras, contra incendios, bolsas, lavandería)."
+  },
+  {
+   "caso": "T009",
+   "clave": "25aa6ec7c4",
+   "concursos": 5,
+   "caja": 2,
+   "nota": "Especialización: A gana despulpadoras de café y B motocultores."
+  },
+  {
+   "caso": "T010",
+   "clave": "468af5e8b1",
+   "concursos": 10,
+   "caja": 3,
+   "nota": "Alquiler de maquinaria vial con tres a seis postores, mediana cinco; hubo competencia y otra ganó una vez."
+  },
+  {
+   "caso": "T011",
+   "clave": "317fe3b61f",
+   "concursos": 9,
+   "caja": 4,
+   "nota": "Materiales para obras educativas, siempre tres postores, se alternan e incluso el mismo aditivo lo ganan ambas."
+  },
+  {
+   "caso": "T012",
+   "clave": "a3a6cae965",
+   "concursos": 5,
+   "caja": 3,
+   "nota": "Mantenimiento vial con tres a nueve postores, mediana cinco; competencia amplia."
+  },
+  {
+   "caso": "T013",
+   "clave": "b9e68c16e7",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Diésel, dos a cinco postores, se alternan el mismo combustible."
+  },
+  {
+   "caso": "T014",
+   "clave": "9b96bb74e8",
+   "concursos": 5,
+   "caja": 3,
+   "nota": "Mano de obra de mantenimiento con nueve a doce postores; competencia amplia."
+  },
+  {
+   "caso": "T015",
+   "clave": "06a322f2be",
+   "concursos": 10,
+   "caja": 4,
+   "nota": "Ayuda humanitaria, siempre tres postores, adjudicado igual o casi igual al valor referencial; las carpas las ganan ambas."
+  },
+  {
+   "caso": "T016",
+   "clave": "b614c3fd3d",
+   "concursos": 11,
+   "caja": 2,
+   "nota": "Medicamentos distintos; cada principio activo lo gana siempre la misma."
+  },
+  {
+   "caso": "T017",
+   "clave": "044f2c5064",
+   "concursos": 12,
+   "caja": 4,
+   "nota": "Combustible por región en un mismo día, tres a cinco postores; se reparten las regiones, aunque la presencia geográfica podría explicarlo."
+  },
+  {
+   "caso": "T018",
+   "clave": "691eb837a0",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Combustible, tres a cinco postores, se alternan el mismo bien."
+  },
+  {
+   "caso": "T019",
+   "clave": "a57e65296b",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Combustible, tres a cinco postores, se alternan sin que gane otra."
+  },
+  {
+   "caso": "T020",
+   "clave": "99ff821b2f",
+   "concursos": 12,
+   "caja": 2,
+   "nota": "Especialización: B gana siempre gasolina y A siempre diésel."
+  },
+  {
+   "caso": "T021",
+   "clave": "6d4fb6ec78",
+   "concursos": 5,
+   "caja": 3,
+   "nota": "Alimentación estudiantil con cinco a ocho postores; competencia amplia."
+  },
+  {
+   "caso": "T022",
+   "clave": "f46ad9e880",
+   "concursos": 7,
+   "caja": 4,
+   "nota": "Diésel y gasohol con solo dos postores, se alternan el mismo combustible."
+  },
+  {
+   "caso": "T023",
+   "clave": "5a2e1d4c6e",
+   "concursos": 7,
+   "caja": 3,
+   "nota": "Víveres; en 2026 ofertaron nueve a doce empresas en subasta, competencia amplia."
+  },
+  {
+   "caso": "T024",
+   "clave": "82aa238621",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Consultorías de la misma clase con tres a siete postores; se alternan sin que gane otra."
+  },
+  {
+   "caso": "T025",
+   "clave": "b94b5f6026",
+   "concursos": 8,
+   "caja": 4,
+   "nota": "Agregados (arena, piedra, material granular), dos a cinco postores, ambas ganan los mismos materiales."
+  },
+  {
+   "caso": "T026",
+   "clave": "4d4253dd68",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Materiales eléctricos con dos o tres postores, adjudicado casi igual al valor referencial; se alternan."
+  },
+  {
+   "caso": "T027",
+   "clave": "ba9a57405c",
+   "concursos": 12,
+   "caja": 4,
+   "nota": "Bienes diversos siempre con tres postores y cerca del valor referencial; se alternan incluso en palas."
+  },
+  {
+   "caso": "T028",
+   "clave": "12dab59ef8",
+   "concursos": 11,
+   "caja": 3,
+   "nota": "Cemento con tres a ocho postores, mediana seis; competencia amplia."
+  },
+  {
+   "caso": "T029",
+   "clave": "7c0aa71b4a",
+   "concursos": 23,
+   "caja": 4,
+   "nota": "Cemento con mediana de cuatro postores, se alternan en 21 de 23 y a veces por encima del valor referencial."
+  },
+  {
+   "caso": "T030",
+   "clave": "e7d53199aa",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Repuestos y mantenimiento de maquinaria de la misma marca, siempre tres postores, se alternan."
+  },
+  {
+   "caso": "T031",
+   "clave": "f2edb989ff",
+   "concursos": 9,
+   "caja": 4,
+   "nota": "Combustible con dos postores casi siempre; A gana al inicio y luego B todo, sin que gane otra."
+  },
+  {
+   "caso": "T032",
+   "clave": "684290873c",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Equipos para planes de negocio, solo dos postores y adjudicado igual al valor referencial; se alternan en la misma línea metalmecánica."
+  },
+  {
+   "caso": "T033",
+   "clave": "58d7fe2500",
+   "concursos": 12,
+   "caja": 4,
+   "nota": "Combustible, tres a cinco postores, se alternan y otra gana solo una vez."
+  },
+  {
+   "caso": "T034",
+   "clave": "add14139dd",
+   "concursos": 21,
+   "caja": 4,
+   "nota": "Traslado de valores con solo dos postores; las rutas y sucursales se reparten entre ambas."
+  },
+  {
+   "caso": "T035",
+   "clave": "86ed23c058",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Preparación de alimentos, tres a cinco postores, se alternan y en 2025 se adjudicó por encima del valor referencial."
+  },
+  {
+   "caso": "T036",
+   "clave": "18455943fa",
+   "concursos": 11,
+   "caja": 2,
+   "nota": "Materiales diversos donde cada una gana su tipo (una acabados, otra fibra óptica y seguridad)."
+  },
+  {
+   "caso": "T037",
+   "clave": "d4b890e913",
+   "concursos": 13,
+   "caja": 4,
+   "nota": "Carnes e hidrobiológicos, dos o tres postores, se alternan el mismo tipo de bien."
+  },
+  {
+   "caso": "T038",
+   "clave": "3ee7089a86",
+   "concursos": 17,
+   "caja": 4,
+   "nota": "Cemento y concreto, mediana cuatro postores, se alternan y varias veces por encima del valor referencial."
+  },
+  {
+   "caso": "T039",
+   "clave": "7b73ac637f",
+   "concursos": 9,
+   "caja": 2,
+   "nota": "Bienes sin relación entre sí (tablero deportivo, tejedora, transformadores, masilla) sin que ambas ganen el mismo."
+  },
+  {
+   "caso": "T040",
+   "clave": "3aace12c83",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Transporte de materiales educativos por tramos el mismo día, solo dos postores; se reparten los tramos."
+  },
+  {
+   "caso": "T041",
+   "clave": "1111286d28",
+   "concursos": 8,
+   "caja": 4,
+   "nota": "Concreto premezclado, casi siempre dos o tres postores, se alternan incluso en el mismo tipo."
+  },
+  {
+   "caso": "T042",
+   "clave": "372e52f4ec",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Semillas forrajeras y motoguadañas, tres o cuatro postores; las semillas las ganan ambas."
+  },
+  {
+   "caso": "T043",
+   "clave": "e9931f2baa",
+   "concursos": 9,
+   "caja": 4,
+   "nota": "Combustible, siempre dos postores y adjudicado igual al valor referencial; se alternan."
+  },
+  {
+   "caso": "T044",
+   "clave": "fb0381462b",
+   "concursos": 7,
+   "caja": 4,
+   "nota": "Servicios de laboratorio de la misma clase, dos a seis postores, se alternan sin que gane otra."
+  },
+  {
+   "caso": "T045",
+   "clave": "2cfc64c523",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Postes de madera, dos o tres postores, adjudicado igual al valor referencial; se alternan."
+  },
+  {
+   "caso": "T046",
+   "clave": "f381811768",
+   "concursos": 5,
+   "caja": 2,
+   "nota": "Bienes sin relación entre sí; B gana siempre lo de buceo."
+  },
+  {
+   "caso": "T047",
+   "clave": "5cbc10ba6e",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Combustible, tres a cinco postores, se alternan sin que gane otra."
+  },
+  {
+   "caso": "T048",
+   "clave": "6cd42f5b12",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Uniformes con dos o tres postores, se alternan incluso en uniformes de caballeros."
+  },
+  {
+   "caso": "T049",
+   "clave": "4238c83ac8",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Diésel y gasohol, dos o tres postores y adjudicado casi igual al valor referencial; se turnan por año."
+  },
+  {
+   "caso": "T050",
+   "clave": "0735123414",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Diésel, dos a cuatro postores, se alternan el mismo combustible."
+  }
+ ]
+}

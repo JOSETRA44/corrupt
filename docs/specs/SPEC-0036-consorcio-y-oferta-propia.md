@@ -42,7 +42,7 @@ La de SPEC-0006: **nace como experimental** solo si hay (a) al menos **100 alert
 - [x] CA-1. Conteo de la candidata, antes de sellar.
 - [x] CA-2. El sello se sube a main antes de revisar.
 - [x] CA-3. La muestra se revisa a ciegas, con su IC95.
-- [ ] CA-4. Veredicto, y si nace, regla en el producto confirmada con el binario real.
+- [x] CA-4. Veredicto, y si nace, regla en el producto confirmada con el binario real.
 
 ## Evidencia
 **Protocolo antes de contar.** El commit `9d554f6` subió esta spec, la candidata y el instrumento (`scripts/consorcio_doble.py`). El `6917209` subió el [sello](../muestras/consorcio-y-oferta-propia-spec0036-consorcio-1.sello.json) antes de revisar. Resultado sin nombres: [`…spec0036-consorcio-1.resultado.json`](../muestras/consorcio-y-oferta-propia-spec0036-consorcio-1.resultado.json).
@@ -52,6 +52,12 @@ La de SPEC-0006: **nace como experimental** solo si hay (a) al menos **100 alert
 **CA-3, revisión ciega.** Revisó un agente las 50: **50 en pie (IC95 93–100 %)**. En todas, el consorcio C y su integrante M figuran los dos como postores del ítem, y ganó C. No hubo un solo caso del artefacto temido, en que solo figurara M.
 
 **CA-4, veredicto según la regla fijada: nace como experimental.** (a) 298 ≥ 100; (b) 50 de 50, con el extremo inferior del IC95 en 93 % ≥ 60 %.
+
+**Implementación y binario real.**
+- La regla pasó a `reglas/` sin cambios de lógica.
+- En `crates/infra/tests/reglas.rs`, la prueba `consorcio_y_oferta_propia` alerta a la integrante que ofertó sola en el ítem que ganó su consorcio. No alerta a la otra integrante, ni cuando gana una empresa sola. También hay datos con empates para DT-012.
+- CI verde a la primera (`d02571c`, ejecución `53271145455`).
+- El binario de Linux de ese CI (SHA-256 `e7a6cab0…`) usó la base con la buena pro, las ofertas y los 79 142 integrantes de consorcios de CONOSCE. Da **298 alertas**, las mismas que `medir.py`, una por una. En la misma ejecución, `ganadores-se-turnan` da 137 y `oferta-de-resguardo`, 132.
 
 **Lo que esta medida no dice. Es lo más importante de esta spec.**
 - **La revisión solo comprueba la coherencia del dato.** Con el criterio fijado, si C y M figuran los dos como postores, el caso es caja 4. El propio revisor lo advirtió.

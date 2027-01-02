@@ -138,7 +138,7 @@ corrup entidades --departamento PUNO --orden tasa --max 20
 corrup entidad 20131378620
 corrup alertas --regla socios-comunes -f jsonl | jq -r .ocid
 corrup informe 1266169 -o informe.md
-corrup sql "SELECT metodo, count(*) n, avg(ofertas) FROM proceso GROUP BY 1 ORDER BY 2 DESC" -f md
+corrup sql "SELECT metodo, count(*) n, avg(postores_oece) FROM proceso GROUP BY 1 ORDER BY 2 DESC" -f md
 corrup expediente no-existe -f json     # sobre de error, código 3
 ```
 

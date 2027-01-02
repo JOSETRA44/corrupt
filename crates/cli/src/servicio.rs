@@ -151,7 +151,9 @@ impl Servicio {
             "alertas": alertas,
             "adjudicaciones": de("SELECT * EXCLUDE (mes, ocid) FROM adjudicacion WHERE ocid = $1 ORDER BY monto DESC LIMIT 50")?,
             // Vacío no dice que no haya consorcio: el archivo no trae a todos (SPEC-0026).
-            "integrantes_de_consorcios": de("SELECT DISTINCT c.consorcio_id, c.integrante_id, c.integrante FROM consorcio c
+            "integrantes_de_consorcios": de("SELECT DISTINCT c.consorcio_id, c.integrante_id, c.integrante,
+                (SELECT string_agg(concat(coalesce(s.resolucion, 'sin número'), ', desde ', s.inicio, coalesce(' hasta ' || s.fin, ', sin fecha de fin')), '; ' ORDER BY s.inicio, s.resolucion)
+                 FROM sancion s WHERE s.ruc = substr(c.integrante_id, 8)) AS sanciones_en_la_lista FROM consorcio c
                 WHERE c.consorcio_id IN (SELECT proveedor_id FROM adjudicacion WHERE ocid = $1) ORDER BY 1, 2 LIMIT 100")?,
             "postores": de("SELECT DISTINCT proveedor_id, proveedor FROM postor WHERE ocid = $1 ORDER BY 2 LIMIT 100")?,
             "contratos": de("SELECT * EXCLUDE (mes, ocid) FROM contrato WHERE ocid = $1 ORDER BY firmado LIMIT 50")?,

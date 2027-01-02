@@ -74,6 +74,9 @@ pub fn informe_md(x: &Value) -> String {
         // SPEC-0026: quién está detrás de un consorcio ganador.
         for i in lista(x, "integrantes_de_consorcios").iter().filter(|i| i["consorcio_id"] == a["proveedor_id"]) {
             let _ = writeln!(s, "  - Integrante: {} (`{}`)", t(i, "integrante"), t(i, "integrante_id"));
+            if let Some(x) = i["sanciones_en_la_lista"].as_str() {
+                let _ = writeln!(s, "    - Sanciones en la lista del OECE (compara sus fechas con las del proceso): {x}");
+            }
         }
     }
     for c in lista(x, "contratos") {
@@ -148,6 +151,20 @@ mod tests {
         for palabra in ["corrupt", "delito", "culpable"] {
             assert!(!m.to_lowercase().contains(palabra), "{palabra}");
         }
+    }
+
+    /// SPEC-0026: cada integrante sale bajo su consorcio, con sus sanciones si las tiene.
+    #[test]
+    fn el_informe_nombra_a_los_integrantes_del_consorcio() {
+        let mut c = caso();
+        c["adjudicaciones"] = json!([{"proveedor": "CONSORCIO", "proveedor_id": "PE-RUC-180"}]);
+        c["integrantes_de_consorcios"] = json!([
+            {"consorcio_id": "PE-RUC-180", "integrante": "UNA", "integrante_id": "PE-RUC-1", "sanciones_en_la_lista": "R-1, desde 2026-01-01"},
+            {"consorcio_id": "PE-RUC-180", "integrante": "DOS", "integrante_id": "PE-RUC-2", "sanciones_en_la_lista": null},
+            {"consorcio_id": "PE-RUC-999", "integrante": "AJENA", "integrante_id": "PE-RUC-3", "sanciones_en_la_lista": null}]);
+        let m = informe_md(&c);
+        assert!(m.contains("Integrante: UNA") && m.contains("Integrante: DOS") && !m.contains("AJENA"), "{m}");
+        assert_eq!(m.matches("Sanciones en la lista").count(), 1);
     }
 
     #[test]

@@ -31,6 +31,33 @@ fn pagina(limite: u32, pagina: u32) -> String {
     pagina_hasta(limite, pagina, MAX_FILAS)
 }
 
+/// SPEC-0032: el nombre se compara en mayúsculas, sin tildes ni signos y sin la forma societaria del final.
+const CRUCE_VISITAS: &str = r#"WITH nombre AS (
+  SELECT proveedor_ruc AS ruc, proveedor AS nombre FROM orden WHERE proveedor_ruc LIKE '20%' AND proveedor IS NOT NULL
+  UNION SELECT replace(proveedor_id, 'PE-RUC-', ''), proveedor FROM oferta WHERE proveedor_id LIKE 'PE-RUC-20%' AND proveedor IS NOT NULL
+  UNION SELECT replace(proveedor_id, 'PE-RUC-', ''), proveedor FROM directa WHERE proveedor_id LIKE 'PE-RUC-20%' AND proveedor IS NOT NULL
+  UNION SELECT replace(proveedor_id, 'PE-RUC-', ''), proveedor FROM adjudicacion WHERE proveedor_id LIKE 'PE-RUC-20%' AND proveedor IS NOT NULL
+), clave AS (
+  SELECT ruc, nombre, regexp_replace(regexp_replace(upper(strip_accents(nombre)), '[^A-Z0-9]', '', 'g'),
+         '(SOCIEDADANONIMACERRADA|SOCIEDADANONIMA|SOCIEDADCOMERCIALDERESPONSABILIDADLIMITADA|SAC|SAA|EIRL|SRL|SCRL|SA)$', '') AS k
+  FROM nombre
+), empresa AS (
+  SELECT k, list(DISTINCT ruc ORDER BY ruc) AS rucs, min(nombre) AS nombre FROM clave
+  WHERE length(k) >= 5 AND k NOT IN ('PARTICULAR', 'NINGUNA', 'NINGUNO', 'INDEPENDIENTE', 'PERSONANATURAL', 'NOREGISTRA', 'OTROS')
+  GROUP BY k
+), v AS (
+  SELECT *, regexp_replace(regexp_replace(upper(strip_accents(institucion)), '[^A-Z0-9]', '', 'g'),
+         '(SOCIEDADANONIMACERRADA|SOCIEDADANONIMA|SOCIEDADCOMERCIALDERESPONSABILIDADLIMITADA|SAC|SAA|EIRL|SRL|SCRL|SA)$', '') AS k
+  FROM visita WHERE institucion IS NOT NULL
+)
+SELECT v.fecha, v.institucion, e.nombre AS empresa, array_to_string(e.rucs, ', ') AS rucs, len(e.rucs) AS rucs_con_ese_nombre,
+       v.funcionario, v.cargo, v.entidad, v.motivo,
+       (SELECT count(*) FROM orden o WHERE list_contains(e.rucs, o.proveedor_ruc)
+          AND o.emision BETWEEN v.fecha - INTERVAL 90 DAY AND v.fecha + INTERVAL 90 DAY) AS ordenes_90_dias,
+       'Solo se parecen los nombres: no prueba que sea la misma empresa (Constitución III.2).' AS aviso
+FROM v JOIN empresa e USING (k)
+ORDER BY v.fecha, v.institucion, rucs"#;
+
 pub fn pagina_hasta(limite: u32, pagina: u32, tope: u32) -> String {
     let l = limite.clamp(1, tope);
     format!("LIMIT {l} OFFSET {}", l * pagina.max(1).saturating_sub(1))
@@ -219,6 +246,11 @@ impl Servicio {
         AlmacenDuck::abrir(&self.rutas)?.cargar_visitas(archivo, entidad)
     }
 
+    /// SPEC-0032: visitas cuya institución se llama como una empresa (RUC 20) que contrata con el Estado. Solo pistas.
+    pub fn visitantes(&self, limite: u32) -> Resultado<Vec<Fila>> {
+        self.db()?.filas(&format!("{CRUCE_VISITAS}\nLIMIT {}", limite.clamp(1, 10_000)), &[])
+    }
+
     pub fn documento(&self, url: &str, archivo: Option<&Path>, refrescar: bool) -> Resultado<Lectura> {
         let http = Cliente::compartido(&self.rutas.ritmo())?;
         Documentos { http: &http, rutas: &self.rutas }.leer(url, archivo, refrescar)
@@ -302,6 +334,36 @@ mod tests {
     /// INV-20 por la vía real del agente (`corrup_sql` → `Servicio::sql` → `abrir_lectura`), con una base inventada.
     /// Cada intento de escribir, leer archivos o el entorno, adjuntar otra base, cargar extensiones o cambiar la
     /// configuración debe fallar; una consulta de solo lectura debe funcionar.
+    /// SPEC-0032, CA-1: cruza por nombre solo empresas, con todos los RUC que lo comparten, y siempre avisa.
+    #[test]
+    fn cruza_visitas_con_empresas_solo_como_pista() {
+        let dir = std::env::temp_dir().join(format!("corrup-visitantes-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let rutas = Rutas { base: dir.clone() };
+        AlmacenDuck::abrir(&rutas).unwrap().ejecutar("
+            INSERT INTO orden VALUES
+             ('2025-03','20100000001','ENT','LIMA','O-1','x','Bienes','Emitida','t',1000,'PEN','20600000001','EMPRESA INVENTADA S.A.C.','2025-02-10'),
+             ('2025-09','20100000001','ENT','LIMA','O-2','x','Bienes','Emitida','t',1000,'PEN','20600000001','EMPRESA INVENTADA S.A.C.','2025-09-10'),
+             ('2025-03','20100000001','ENT','LIMA','O-3','x','Bienes','Emitida','t',1000,'PEN','20600000002','Empresa Inventada SAC','2025-03-20'),
+             ('2025-03','20100000001','ENT','LIMA','O-4','x','Bienes','Emitida','t',1000,'PEN','10400000001','VISITANTE SEIS','2025-03-20');
+            INSERT INTO oferta VALUES (2025,'C1','1','PE-RUC-20600000009','ASOCIACIÓN DE PRUEBA',NULL);
+            INSERT INTO visita VALUES
+             ('v',1,'2025-03-05','09:00','VISITANTE UNO','Empresa Inventada SAC','FUNCIONARIO A','Despacho','MINISTERIO','Reunión'),
+             ('v',2,'2025-03-06','09:00','VISITANTE DOS','PARTICULAR','FUNCIONARIO A','Despacho','MINISTERIO','Reunión'),
+             ('v',3,'2025-03-07','09:00','VISITANTE TRES','Persona natural','FUNCIONARIO A','Despacho','MINISTERIO','Reunión'),
+             ('v',4,'2025-03-08','09:00','VISITANTE CUATRO','Asociacion de Prueba','FUNCIONARIO B','Despacho','MINISTERIO','Consulta'),
+             ('v',5,'2025-03-09','09:00','VISITANTE CINCO',NULL,'FUNCIONARIO B','Despacho','MINISTERIO','Consulta'),
+             ('v',6,'2025-03-10','09:00','VISITANTE SIETE','Visitante Seis','FUNCIONARIO B','Despacho','MINISTERIO','Consulta');").unwrap();
+        let s = Servicio { rutas, reglas_propias: None };
+        let f = s.visitantes(100).unwrap();
+        assert_eq!(f.len(), 2, "solo las dos empresas: {f:?}");
+        assert_eq!((f[0]["rucs"].as_str(), f[0]["rucs_con_ese_nombre"].as_i64(), f[0]["ordenes_90_dias"].as_i64()),
+                   (Some("20600000001, 20600000002"), Some(2), Some(2)), "dos RUC con ese nombre y dos órdenes en 90 días: {f:?}");
+        assert_eq!(f[1]["empresa"], "ASOCIACIÓN DE PRUEBA");
+        assert!(f.iter().all(|x| x["aviso"].as_str().is_some_and(|a| a.contains("no prueba"))), "{f:?}");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn el_sql_del_agente_no_escribe_ni_lee_archivos() {
         let dir = std::env::temp_dir().join(format!("corrup-inv20-{}", std::process::id()));

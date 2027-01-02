@@ -2,6 +2,7 @@
 
 ## [Sin publicar]
 ### Añadido
+- `corrup visitantes` (SPEC-0032): visitas cuya institución se llama como una empresa (RUC 20) que contrata con el Estado, con todos los RUC que comparten ese nombre y cuántas órdenes tuvo en los 90 días alrededor de la visita. Solo son pistas: cada fila avisa de que el nombre no prueba identidad. No cruza personas naturales.
 - `corrup visitas <archivo>` (SPEC-0030): carga en la tabla `visita` el registro de visitas que la persona bajó con su navegador (xlsx, xls, ods o CSV; el registro pide un captcha por consulta y `corrup` no lo elude). Reconoce las columnas por su nombre, con sinónimos, y busca la cabecera bajo un título. Descarta los números de documento, y se niega a cargar un archivo sin fecha, visitante o funcionario. Cargar dos veces el mismo archivo no duplica. Probado con archivos sintéticos; con uno real puede que haga falta otro sinónimo.
 - Integrantes de los consorcios ganadores, de CONOSCE (SPEC-0026): tabla `consorcio`, cargada por `corrup sync`. El expediente y el informe los muestran con sus sanciones y fechas; `corrup proveedor` añade lo ganado en consorcio (`en_consorcio`).
 - Comités de selección, compras directas con su causa legal y vigencia de contratos, de CONOSCE (SPEC-0027). El expediente muestra el comité y la causa; `corrup proveedor` añade `compras_directas`, desde un año antes de los datos del OECE.

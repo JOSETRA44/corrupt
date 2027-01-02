@@ -148,6 +148,12 @@ enum Comando {
         #[arg(long)]
         entidad: Option<String>,
     },
+    /// Visitas cuya institución se llama como una empresa que contrata con el Estado (solo pistas)
+    Visitantes {
+        /// Máximo de filas
+        #[arg(long, default_value_t = 200)]
+        max: u32,
+    },
     /// Descarga un documento y extrae su texto por página
     Documento {
         url: String,
@@ -209,7 +215,7 @@ impl Comando {
             Self::Describe { .. } => "describe", Self::Mcp => "mcp",
             Self::Consola => "consola", Self::Regiones => "regiones", Self::Entidades { .. } => "entidades", Self::Entidad { .. } => "entidad",
             Self::Proveedores { .. } => "proveedores", Self::Caso { .. } => "caso", Self::Revisar { .. } => "revisar", Self::Revisiones => "revisiones",
-            Self::Visitas { .. } => "visitas",
+            Self::Visitas { .. } => "visitas", Self::Visitantes { .. } => "visitantes",
         }
     }
 }
@@ -304,6 +310,7 @@ fn correr(g: Global, comando: Comando) -> Resultado<(Respuesta, Option<Falla>)> 
         Comando::Buscar { texto, pag } => Respuesta::filas(s.buscar(&texto, pag.max, pag.pagina)?),
         Comando::Expediente { ocid } => datos(s.expediente(&ocid)?),
         Comando::Proveedor { ruc } => datos(s.proveedor(&ruc)?),
+        Comando::Visitantes { max } => Respuesta::filas(s.visitantes(max)?),
         Comando::Visitas { archivo, entidad } => datos(json!(s.visitas(&archivo, entidad.as_deref())?)),
         Comando::Documento { url, archivo, buscar } => {
             datos(extracto(&s.documento(&url, archivo.as_deref(), g.refresh)?, None, buscar.as_deref(), 200_000))

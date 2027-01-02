@@ -1,0 +1,27 @@
+id = "evaluador-recurrente"
+version = 1
+titulo = "Gana casi siempre con un evaluador y casi nunca sin él"
+pregunta = "¿Por qué este proveedor gana sobre todo cuando evalúa la misma persona?"
+madurez = "experimental"
+requiere = ["oece", "comites"]
+peso = 3
+norma = "Ley 32069, principios de competencia y de igualdad de trato"
+referencia = "Open Contracting Partnership, Red flags in public procurement (2024)"
+explicaciones_inocentes = [
+  "La persona es especialista y evalúa siempre el mismo tipo de compra, en la que hay pocos proveedores.",
+  "Varios concursos son la misma compra, convocada por partes.",
+]
+como_verificar = [
+  "Comparar solo con concursos del mismo bien o servicio: ¿gana también cuando evalúa otra persona?",
+  "Leer las actas: quiénes quedaron fuera y con qué motivo.",
+]
+limites = [
+  "No se ha medido con una muestra.",
+  "La fuente da el nombre del evaluador sin documento: dos personas con el mismo nombre se confunden.",
+  "Una relación entre quien evalúa y quien gana no se deduce de esto.",
+]
+[parametros]
+concursos = 6
+victorias = 4
+parte = 0.4
+parte_sin = 0.1

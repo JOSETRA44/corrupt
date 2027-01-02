@@ -3,6 +3,7 @@
 ## [Sin publicar]
 ### Añadido
 - Integrantes de los consorcios ganadores, de CONOSCE (SPEC-0026): tabla `consorcio`, cargada por `corrup sync`. El expediente y el informe los muestran con sus sanciones y fechas; `corrup proveedor` añade lo ganado en consorcio (`en_consorcio`).
+- Comités de selección, compras directas con su causa legal y vigencia de contratos, de CONOSCE (SPEC-0027). El expediente muestra el comité y la causa; `corrup proveedor` añade `compras_directas`, desde un año antes de los datos del OECE.
 
 ### Incompatible
 - DT-002: `proceso.ofertas` pasa a `postores_oece`, y `procesos_ofertados` a `procesos_en_lista_oece`. Nunca contaron ofertas. La base se adapta sola; las consultas propias hay que cambiarlas.

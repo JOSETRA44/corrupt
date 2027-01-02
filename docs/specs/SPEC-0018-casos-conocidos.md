@@ -97,3 +97,6 @@ Los otros dos no son visibles: las bases de El Paraíso no son datos abiertos, y
 
 ## Fuera de alcance
 El recorte del presupuesto contra la anemia. No es una compra, sino una decisión de gasto: necesita una fuente de presupuesto (SPEC-0004) y preguntas de otro tipo.
+
+## Un caso propuesto por el usuario (2027-01-01)
+Los helicópteros del Ejército (`ejercito-helicopteros-2023`, el caso 22). Es de diseño, no ciego: sirvió para elegir fuentes. Ninguna regla lo detecta ([SPEC-0027](SPEC-0027-comites-directas-y-tres-pistas.md)).

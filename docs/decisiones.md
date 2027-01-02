@@ -10,6 +10,7 @@ Lo que eligió la persona responsable del proyecto. Un agente no las cambia: si 
 | DEC-0004 | 2026-12-28 | El programa debe resistir sitios con protección antibots. Se puede usar el navegador del usuario. Los captchas los resuelve la persona (Constitución IV). |
 | DEC-0005 | 2026-12-30 | Todo se documenta para que otro agente pueda continuar, sobre todo lo que no se ve en el código. El alcance no se limita a lo ya construido. |
 | DEC-0006 | 2026-12-31 | No se hace la medida emparejada de la v3 de `fraccionamiento`: se queda la v2 y no se reabre la mitad de prueba de SPEC-0002. No se vuelve a proponer. |
+| DEC-0007 | 2027-01-01 | No se le pide al dueño que repita las revisiones: dice que no maneja esa información y que su repaso no aportaría. Se usan casos denunciados y fuentes públicas como contraste. |
 
 ## Pendientes
 Nadie las ha decidido. Lo indicado es lo que se hace mientras tanto.

@@ -85,7 +85,9 @@
   "fuente": "https://diariocorreo.pe/edicion/lambayeque/chiclayo-fraccionamiento-de-contratos-por-mas-de-s130-mil-en-municipio-de-monsefu-noticia/",
   "fuente_leida": true,
   "donde": "entidad_id = 'PE-RUC-20191711328' AND fecha BETWEEN '2025-09-01' AND '2026-04-30' AND regexp_matches(detalle, 'O/C-(12|26|37|4|23|36)-2026|O/S-596-2025')",
-  "inspiro": ["fraccionamiento-anual"],
+  "inspiro": [
+   "fraccionamiento-anual"
+  ],
   "nota": "40 días no caben en un mes ni en la ventana de 30 días. Una de las dos órdenes del mismo día no está en los datos."
  },
  {
@@ -223,5 +225,15 @@
   "fuente": "https://diariocorreo.pe/edicion/huanuco/detectan-perjuicio-de-1-millon-de-soles-en-obra-del-palacio-municipal-de-pillco-marca-noticia/",
   "fuente_leida": true,
   "nota": "La obra no está entre los procesos descargados."
+ },
+ {
+  "id": "ejercito-helicopteros-2023",
+  "uso": "diseno",
+  "visible": "no",
+  "hecho": "Reparación de tres helicópteros contratada sin concurso por US$ 20,3 millones; la Contraloría recomendó no pagar el saldo",
+  "quien_lo_afirma": "Contraloría, según La República. Hay investigación fiscal, sin sentencia",
+  "fuente": "https://larepublica.pe/politica/2026/11/04/contraloria-pide-al-ejercito-no-pagar-la-reparacion-de-3-helicopteros-hnews-186480",
+  "fuente_leida": true,
+  "nota": "Es de 2023, antes de los datos del OECE cargados. El contrato se ve en la tabla directa (convocatoria 958589). Ninguna regla lo mira (SPEC-0027)."
  }
 ]

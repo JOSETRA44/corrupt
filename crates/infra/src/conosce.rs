@@ -31,7 +31,14 @@ impl Conosce<'_> {
             paso("socios".into(), &|| self.lista_socios(a));
         }
         for anio in meses.iter().map(|m| m.anio).collect::<std::collections::BTreeSet<_>>() {
-            for h in [&OFERTAS, &CONSORCIOS] {
+            for h in [&OFERTAS, &CONSORCIOS, &COMITES] {
+                paso(format!("{}-{anio}", h.fuente), &|| self.anual(a, h, anio));
+            }
+        }
+        // Un contrato vivo suele haberse firmado antes del primer mes pedido: se añade el año anterior.
+        let anios: std::collections::BTreeSet<u16> = meses.iter().flat_map(|m| [m.anio - 1, m.anio]).collect();
+        for anio in anios {
+            for h in [&DIRECTAS, &CONTRATOS] {
                 paso(format!("{}-{anio}", h.fuente), &|| self.anual(a, h, anio));
             }
         }
@@ -139,8 +146,23 @@ enum Campo {
     Clave,
     /// Una clave que es un RUC o un código del SEACE; se guarda como los escribe el OECE, con `PE-RUC-`.
     Proveedor,
+    /// Código de entidad del SEACE (`010247`), que el OECE escribe `PE-CONSUCODE-10247`.
+    Entidad,
     Texto,
+    /// Un número; lo que no lo sea queda vacío en vez de tumbar la carga.
+    Numero,
+    /// `2026-01-31…` o `31/01/2026`.
     Dia,
+}
+
+fn dia(x: &str) -> Option<String> {
+    let d = x.get(..10)?;
+    let iso = match d.split('/').collect::<Vec<_>>()[..] {
+        [dd, mm, aaaa] => format!("{aaaa}-{mm}-{dd}"),
+        _ => d.to_owned(),
+    };
+    let n: Vec<u32> = iso.split('-').map(str::parse).collect::<Result<_, _>>().ok()?;
+    matches!(n[..], [a, m, d] if (1900..2200).contains(&a) && (1..=12).contains(&m) && (1..=31).contains(&d)).then_some(iso)
 }
 
 /// Quién ofertó en cada convocatoria e ítem (SPEC-0001).
@@ -158,6 +180,34 @@ const CONSORCIOS: Hoja = Hoja {
     tabla: "consorcio",
     ruta: "consorcios/{anio}/CONSORCIO{anio}_0.xlsx",
     columnas: &[("RUC_CONSORCIO", Campo::Proveedor), ("CONSORCIO", Campo::Texto), ("RUC_MIEMBRO", Campo::Proveedor), ("MIEMBRO", Campo::Texto)],
+};
+
+/// Quién evaluó cada convocatoria (SPEC-0027).
+const COMITES: Hoja = Hoja {
+    fuente: "comites",
+    tabla: "comite",
+    ruta: "miembroscomite/{anio}/MIEMBROCOMITE{anio}_0.xlsx",
+    columnas: &[("CODIGOCONVOCATORIA", Campo::Clave), ("MIEMBROCOMITE", Campo::Clave)],
+};
+
+/// Compras directas con la causa legal invocada (SPEC-0027).
+const DIRECTAS: Hoja = Hoja {
+    fuente: "directas",
+    tabla: "directa",
+    ruta: "adjudicaciones/{anio}/ADJUDICACIONES_CD{anio}_0.xlsx",
+    columnas: &[("CODIGOCONVOCATORIA", Campo::Clave), ("N_ITEM", Campo::Texto), ("CODIGOENTIDAD", Campo::Entidad), ("ENTIDAD", Campo::Texto),
+        ("CAUSAL", Campo::Texto), ("PROCESO", Campo::Texto), ("DESCRIPCION_PROCESO", Campo::Texto), ("RUC PROVEEDOR", Campo::Proveedor),
+        ("PROVEEDOR", Campo::Texto), ("MONTO_ADJUDICADO_ITEM_SOLES", Campo::Numero), ("FECHA_CONVOCATORIA", Campo::Dia), ("FECHA_BUENAPRO", Campo::Dia)],
+};
+
+/// Contratos con su vigencia y si tienen resolución (SPEC-0027).
+const CONTRATOS: Hoja = Hoja {
+    fuente: "contratos",
+    tabla: "contrato_seace",
+    ruta: "contratos/{anio}/CONTRATOS{anio}_0.xlsx",
+    columnas: &[("CODIGOCONVOCATORIA", Campo::Clave), ("N_COD_CONTRATO", Campo::Clave), ("NUM_CONTRATO", Campo::Texto), ("RUC_CONTRATISTA", Campo::Proveedor),
+        ("MONTO_CONTRATADO_TOTAL", Campo::Numero), ("MONEDA", Campo::Texto), ("FECHA_SUSCRIPCION_CONTRATO", Campo::Dia), ("FECHA_VIGENCIA_INICIAL", Campo::Dia),
+        ("FECHA_VIGENCIA_FINAL", Campo::Dia), ("FECHA_VIGENCIA_FIN_ACTUALIZADA", Campo::Dia), ("TIENERESOLUCION", Campo::Texto)],
 };
 
 /// Reemplaza un año de una hoja: o entra completo, o queda lo anterior.
@@ -183,7 +233,9 @@ fn guardar_hoja(a: &AlmacenDuck, h: &Hoja, anio: u16, url: &str, huella: &str, h
                 if v.is_none() && matches!(campo, Campo::Clave | Campo::Proveedor) { malas += 1; continue 'fila; }
                 fila.push(match campo {
                     Campo::Proveedor => v.map(|x| format!("PE-RUC-{x}")),
-                    Campo::Dia => v.and_then(|x| x.get(..10).map(str::to_owned)),
+                    Campo::Entidad => v.map(|x| format!("PE-CONSUCODE-{}", x.trim_start_matches('0'))),
+                    Campo::Numero => v.filter(|x| x.parse::<f64>().is_ok_and(f64::is_finite)),
+                    Campo::Dia => v.as_deref().and_then(dia),
                     Campo::Clave | Campo::Texto => v,
                 });
             }
@@ -533,6 +585,25 @@ mod tests {
         }
         a.ejecutar("INSERT INTO adjudicacion VALUES ('2026-01','o','a','PE-RUC-1808784','CONSORCIO',1,'PEN','2026-02-01')").unwrap();
         assert_eq!(valores(&a, "SELECT c.integrante_id FROM adjudicacion a JOIN consorcio c ON c.consorcio_id = a.proveedor_id ORDER BY 1").len(), 2);
+    }
+
+    /// SPEC-0027: los dos formatos de fecha del portal entran iguales, y un valor ilegible queda vacío sin perder la fila.
+    #[test]
+    fn una_directa_guarda_su_causa_sus_fechas_y_su_entidad() {
+        assert_eq!(dia("07/11/2023").as_deref(), Some("2023-11-07"));
+        assert_eq!(dia("2023-11-07 00:00:00").as_deref(), Some("2023-11-07"));
+        assert_eq!((dia("31/13/2023"), dia("pronto"), dia("sin fecha aún")), (None, None, None));
+        let cab: Vec<&str> = DIRECTAS.columnas.iter().map(|c| c.0).collect();
+        let fila = ["958589", "1", "010247", "E", "SITUACIÓN EMERGENCIA", "D-1", "X", "99000035391", "P", "n/d", "07/11/2023", "pronto"];
+        let mut r = calamine::Range::new((0, 0), (1, 11));
+        for j in 0..12 {
+            r.set_value((0, j as u32), Data::String(cab[j].into()));
+            r.set_value((1, j as u32), Data::String(fila[j].into()));
+        }
+        let a = AlmacenDuck::en_memoria().unwrap();
+        guardar_hoja(&a, &DIRECTAS, 2023, "u", "h", &r).unwrap();
+        let v = valores(&a, "SELECT entidad_id, causa, proveedor_id, monto_pen IS NULL, convocada, buena_pro IS NULL FROM directa").concat();
+        for x in ["PE-CONSUCODE-10247", "EMERGENCIA", "PE-RUC-99000035391", "2023-11-07"] { assert!(v.contains(x), "{v}"); }
     }
 
     /// DT-008: una columna renombrada es un cambio de la fuente: se avisa y la foto anterior queda intacta.

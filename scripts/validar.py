@@ -83,10 +83,10 @@ def ofertas(n):
     cuenta = {"igual": 0, "menos en el reporte": 0, "más en el reporte": 0, "no disponible": 0}
     una_sola = 0
     # Con --solo-local se recorre toda la lista hasta reunir n: casi nada está guardado.
-    casos = sql(f"""SELECT d.ocid, p.ofertas, arg_max(d.url, d.publicado) AS url FROM documento d JOIN proceso p USING (ocid)
+    casos = sql(f"""SELECT d.ocid, p.postores_oece, arg_max(d.url, d.publicado) AS url FROM documento d JOIN proceso p USING (ocid)
         WHERE d.titulo = 'Documentos de Presentación de Propuestas' AND regexp_matches(p.metodo, '{COMPETITIVO}')
-          AND p.ofertas BETWEEN 1 AND 8 AND EXISTS (SELECT 1 FROM adjudicacion a WHERE a.ocid = p.ocid)
-        GROUP BY d.ocid, p.ofertas ORDER BY md5('of1' || d.ocid) LIMIT {100000 if SOLO_LOCAL else n}""")
+          AND p.postores_oece BETWEEN 1 AND 8 AND EXISTS (SELECT 1 FROM adjudicacion a WHERE a.ocid = p.ocid)
+        GROUP BY d.ocid, p.postores_oece ORDER BY md5('of1' || d.ocid) LIMIT {100000 if SOLO_LOCAL else n}""")
     for c in casos:
         doc = leer(c["url"])
         if not doc or not doc.get("paginas"):
@@ -95,10 +95,10 @@ def ofertas(n):
         texto = "\n".join(p["texto"] for p in doc["paginas"])
         # El texto sale pegado («18:20486751151»): el RUC no siempre tiene un espacio delante.
         rucs = set(re.findall(r"(?<!\d)((?:10|15|17|20)\d{9})(?!\d)", texto))
-        k = "igual" if len(rucs) == c["ofertas"] else "menos en el reporte" if len(rucs) < c["ofertas"] else "más en el reporte"
+        k = "igual" if len(rucs) == c["postores_oece"] else "menos en el reporte" if len(rucs) < c["postores_oece"] else "más en el reporte"
         cuenta[k] += 1
-        una_sola += len(rucs) == 1 < c["ofertas"]
-        print(f"{c['ocid']}: OECE {c['ofertas']}, reporte {len(rucs)}")
+        una_sola += len(rucs) == 1 < c["postores_oece"]
+        print(f"{c['ocid']}: OECE {c['postores_oece']}, reporte {len(rucs)}")
         if sum(cuenta.values()) - cuenta["no disponible"] >= n:
             break
     print(cuenta, "| una sola oferta que la regla no ve:", una_sola)

@@ -1,10 +1,18 @@
--- Cada adjudicación a un proveedor que figura en la lista de sanciones, y cada sanción que regía el día de la buena pro.
-WITH ganada AS (
-  SELECT a.ocid, p.entidad_id, p.entidad, a.proveedor_id, min(a.proveedor) AS proveedor, a.fecha,
+-- Cada adjudicación a un proveedor que figura en la lista de sanciones, solo o como integrante de un consorcio, y cada
+-- sanción que regía el día de la buena pro.
+WITH gano AS (
+  SELECT ocid, proveedor_id, proveedor, NULL AS consorcio, monto, moneda, fecha FROM adjudicacion
+  UNION ALL
+  -- SPEC-0026: un consorcio gana con un código, no con un RUC; sus integrantes vienen en otro archivo.
+  SELECT a.ocid, c.integrante_id, c.integrante, concat(a.proveedor, ' (', substr(a.proveedor_id, 8), ')'), a.monto, a.moneda, a.fecha
+  FROM adjudicacion a JOIN (SELECT consorcio_id, integrante_id, min(integrante) AS integrante FROM consorcio GROUP BY ALL) c
+    ON c.consorcio_id = a.proveedor_id AND c.integrante_id <> a.proveedor_id
+), ganada AS (
+  SELECT a.ocid, p.entidad_id, p.entidad, a.proveedor_id, min(a.proveedor) AS proveedor, min(a.consorcio) AS consorcio, a.fecha,
          sum(DISTINCT a.monto) FILTER (a.moneda = 'PEN') AS monto
-  FROM adjudicacion a JOIN proceso p USING (ocid)
+  FROM gano a JOIN proceso p USING (ocid)
   WHERE substr(a.proveedor_id, 8) IN (SELECT ruc FROM sancion)
-  GROUP BY a.ocid, p.entidad_id, p.entidad, a.proveedor_id, a.fecha
+  GROUP BY a.ocid, p.entidad_id, p.entidad, a.proveedor_id, a.consorcio IS NULL, a.fecha
 ), regia AS (
   SELECT DISTINCT g.ocid, g.proveedor_id, g.fecha, s.resolucion, s.inicio, s.fin
   FROM ganada g JOIN sancion s ON s.ruc = substr(g.proveedor_id, 8) AND g.fecha >= s.inicio AND (s.fin IS NULL OR g.fecha <= s.fin)
@@ -19,7 +27,7 @@ WITH ganada AS (
 )
 SELECT g.ocid, g.entidad_id, g.entidad, g.proveedor_id AS sujeto_id, g.proveedor AS sujeto,
        date_diff('day', r.ultima, g.fecha)::DOUBLE AS valor, 0.0 AS referencia,
-       concat('Buena pro el ', g.fecha, '; ese día ',
+       concat('Buena pro el ', g.fecha, CASE WHEN g.consorcio IS NOT NULL THEN concat(' como integrante de ', g.consorcio) END, '; ese día ',
               CASE WHEN r.n = 1 THEN 'regía 1 sanción: ' ELSE concat('regían ', r.n, ' sanciones: ') END, r.sanciones, '.') AS detalle,
        g.monto, g.fecha
 FROM ganada g JOIN resumen r USING (ocid, proveedor_id, fecha)

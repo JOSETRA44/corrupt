@@ -39,7 +39,7 @@ pub fn informe_md(x: &Value) -> String {
     let _ = writeln!(s, "- **Método:** {}", t(p, "metodo"));
     let _ = writeln!(s, "- **Valor referencial (S/):** {}", soles(&p["monto_pen"]));
     let _ = writeln!(s, "- **Publicado:** {}", t(p, "publicado"));
-    let _ = writeln!(s, "- **Inscritos / postores según el OECE:** {} / {}", p["inscritos"], p["ofertas"]);
+    let _ = writeln!(s, "- **Inscritos / postores según el OECE:** {} / {}", p["inscritos"], p["postores_oece"]);
     let _ = writeln!(s, "- **Código OCID:** `{}`\n", t(p, "ocid"));
 
     let _ = writeln!(s, "## Señales\n");
@@ -71,6 +71,10 @@ pub fn informe_md(x: &Value) -> String {
             s, "- {}: {} (`{}`), {} {}", t(a, "fecha"), t(a, "proveedor"), t(a, "proveedor_id"),
             t(a, "moneda"), soles(&a["monto"])
         );
+        // SPEC-0026: quién está detrás de un consorcio ganador.
+        for i in lista(x, "integrantes_de_consorcios").iter().filter(|i| i["consorcio_id"] == a["proveedor_id"]) {
+            let _ = writeln!(s, "  - Integrante: {} (`{}`)", t(i, "integrante"), t(i, "integrante_id"));
+        }
     }
     for c in lista(x, "contratos") {
         let _ = writeln!(
@@ -129,7 +133,7 @@ mod tests {
     fn caso() -> Value {
         json!({
             "proceso": {"titulo": "LP-1", "entidad": "Entidad", "descripcion": "Obra", "ocid": "o-1",
-                        "monto_pen": 1234567.5, "ofertas": 1, "inscritos": 40},
+                        "monto_pen": 1234567.5, "postores_oece": 1, "inscritos": 40},
             "alertas": [{"titulo": "Una sola oferta", "madurez": "experimental", "pregunta": "¿Por qué?",
                          "detalle": "1 oferta", "norma": "n", "explicaciones_inocentes": ["mercado chico"],
                          "como_verificar": ["leer bases"]}]

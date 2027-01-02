@@ -1,9 +1,10 @@
 -- Sin índices ni claves: cada mes se reemplaza completo dentro de una transacción.
 CREATE TABLE IF NOT EXISTS archivo_fuente (nombre VARCHAR, url VARCHAR, sha256 VARCHAR, obtenido TIMESTAMP, filas BIGINT);
+-- postores_oece es numberOfTenderers: NO es el número de ofertas (OBS-0001, DT-002). Las ofertas están en la tabla oferta.
 CREATE TABLE IF NOT EXISTS proceso (
   mes VARCHAR, ocid VARCHAR, titulo VARCHAR, descripcion VARCHAR, metodo VARCHAR, categoria VARCHAR,
   entidad_id VARCHAR, entidad VARCHAR, entidad_ruc VARCHAR, departamento VARCHAR,
-  monto_pen DOUBLE, publicado DATE, ofertas INTEGER, inscritos INTEGER);
+  monto_pen DOUBLE, publicado DATE, postores_oece INTEGER, inscritos INTEGER);
 CREATE TABLE IF NOT EXISTS item (
   mes VARCHAR, ocid VARCHAR, descripcion VARCHAR, cubso VARCHAR, unspsc VARCHAR,
   cantidad DOUBLE, unidad VARCHAR, monto DOUBLE, moneda VARCHAR, estado VARCHAR);
@@ -11,6 +12,8 @@ CREATE TABLE IF NOT EXISTS item (
 CREATE TABLE IF NOT EXISTS postor (mes VARCHAR, ocid VARCHAR, proveedor_id VARCHAR, proveedor VARCHAR);
 -- Quién ofertó, por convocatoria e ítem (SPEC-0001). Un consorcio viene con su código del SEACE, no con un RUC.
 CREATE TABLE IF NOT EXISTS oferta (anio INTEGER, convocatoria VARCHAR, item VARCHAR, proveedor_id VARCHAR, proveedor VARCHAR, presentada DATE);
+-- SPEC-0026: integrantes de cada consorcio, del archivo «Consorcios adjudicados». Trae a los ganadores, no a todos los que ofertaron.
+CREATE TABLE IF NOT EXISTS consorcio (anio INTEGER, consorcio_id VARCHAR, consorcio VARCHAR, integrante_id VARCHAR, integrante VARCHAR);
 CREATE TABLE IF NOT EXISTS adjudicacion (
   mes VARCHAR, ocid VARCHAR, adjudicacion_id VARCHAR, proveedor_id VARCHAR, proveedor VARCHAR,
   monto DOUBLE, moneda VARCHAR, fecha DATE);

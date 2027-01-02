@@ -671,6 +671,7 @@ fn toda_regla_declara_las_fuentes_que_lee() {
         "orden" => Some("ordenes"),
         "socio" => Some("socio"),
         "oferta" => Some("ofertas"),
+        "consorcio" => Some("consorcios"),
         "sancion" => Some("sancion"),
         _ => None,
     };

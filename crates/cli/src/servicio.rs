@@ -76,7 +76,8 @@ impl Servicio {
         Ok(json!({
             "datos": a.filas("SELECT count(*) AS procesos, min(publicado) AS desde, max(publicado) AS hasta,
                 count(DISTINCT entidad_id) AS entidades, (SELECT count(*) FROM orden) AS ordenes,
-                (SELECT count(*) FROM sancion) AS sanciones, (SELECT count(*) FROM socio) AS socios FROM proceso", &[])?.first(),
+                (SELECT count(*) FROM sancion) AS sanciones, (SELECT count(*) FROM socio) AS socios,
+                (SELECT count(DISTINCT consorcio_id) FROM consorcio) AS consorcios FROM proceso", &[])?.first(),
             "fuentes": a.filas("SELECT nombre, filas, obtenido, sha256, url FROM archivo_fuente ORDER BY nombre", &[])?,
             "avisos_de_fuentes": a.filas("SELECT nombre, cuando, aviso FROM aviso_fuente ORDER BY cuando DESC LIMIT 20", &[])?,
             "alertas": a.filas("SELECT regla, count(*) AS alertas, max(evaluada) AS evaluada FROM alerta GROUP BY regla ORDER BY 2 DESC", &[])?,
@@ -117,7 +118,7 @@ impl Servicio {
         if texto.trim().chars().count() < 3 {
             return Err(Falla::new(Codigo::Usage, "la búsqueda necesita al menos 3 letras", "Escribe parte del nombre, objeto o código."));
         }
-        self.db()?.filas(&format!("SELECT p.ocid, p.titulo, left(p.descripcion, 160) AS objeto, p.entidad, p.metodo, p.monto_pen, p.publicado, p.ofertas,
+        self.db()?.filas(&format!("SELECT p.ocid, p.titulo, left(p.descripcion, 160) AS objeto, p.entidad, p.metodo, p.monto_pen, p.publicado, p.postores_oece,
                 (SELECT string_agg(DISTINCT proveedor, ' | ') FROM adjudicacion a WHERE a.ocid = p.ocid) AS ganadores
               FROM proceso p
               WHERE strip_accents(concat_ws(' ', p.titulo, p.descripcion, p.entidad)) ILIKE '%' || strip_accents($1) || '%'
@@ -149,6 +150,9 @@ impl Servicio {
             "proceso": p,
             "alertas": alertas,
             "adjudicaciones": de("SELECT * EXCLUDE (mes, ocid) FROM adjudicacion WHERE ocid = $1 ORDER BY monto DESC LIMIT 50")?,
+            // Vacío no dice que no haya consorcio: el archivo no trae a todos (SPEC-0026).
+            "integrantes_de_consorcios": de("SELECT DISTINCT c.consorcio_id, c.integrante_id, c.integrante FROM consorcio c
+                WHERE c.consorcio_id IN (SELECT proveedor_id FROM adjudicacion WHERE ocid = $1) ORDER BY 1, 2 LIMIT 100")?,
             "postores": de("SELECT DISTINCT proveedor_id, proveedor FROM postor WHERE ocid = $1 ORDER BY 2 LIMIT 100")?,
             "contratos": de("SELECT * EXCLUDE (mes, ocid) FROM contrato WHERE ocid = $1 ORDER BY firmado LIMIT 50")?,
             "items": de("SELECT * EXCLUDE (mes, ocid) FROM item WHERE ocid = $1 ORDER BY monto DESC LIMIT 20")?,
@@ -169,10 +173,16 @@ impl Servicio {
             "ruc": r,
             "resumen": de("SELECT any_value(a.proveedor) AS proveedor, count(DISTINCT a.ocid) AS procesos_ganados, sum(a.monto) FILTER (a.moneda = 'PEN') AS monto_pen,
                 count(DISTINCT p.entidad_id) AS entidades, min(a.fecha) AS primera, max(a.fecha) AS ultima,
-                (SELECT count(DISTINCT ocid) FROM postor WHERE proveedor_id = 'PE-RUC-' || $1) AS procesos_ofertados
+                (SELECT count(DISTINCT ocid) FROM postor WHERE proveedor_id = 'PE-RUC-' || $1) AS procesos_en_lista_oece
                 FROM adjudicacion a JOIN proceso p USING (ocid) WHERE a.proveedor_id = 'PE-RUC-' || $1")?.first(),
             "entidades": de("SELECT p.entidad, count(DISTINCT p.ocid) AS procesos, sum(a.monto) FILTER (a.moneda = 'PEN') AS monto_pen
                 FROM adjudicacion a JOIN proceso p USING (ocid) WHERE a.proveedor_id = 'PE-RUC-' || $1 GROUP BY 1 ORDER BY 3 DESC NULLS LAST LIMIT 15")?,
+            // SPEC-0026: lo que ganó dentro de un consorcio no está en «resumen». El monto es del consorcio entero, no su parte.
+            "en_consorcio": de("SELECT a.ocid, a.proveedor_id AS consorcio_id, any_value(a.proveedor) AS consorcio, any_value(p.entidad) AS entidad,
+                max(a.fecha) AS fecha, sum(a.monto) FILTER (a.moneda = 'PEN') AS monto_pen_del_consorcio
+                FROM adjudicacion a JOIN proceso p USING (ocid)
+                WHERE a.proveedor_id IN (SELECT consorcio_id FROM consorcio WHERE integrante_id = 'PE-RUC-' || $1)
+                GROUP BY 1, 2 ORDER BY 6 DESC NULLS LAST, 1 LIMIT 25")?,
             "ordenes": de("SELECT entidad, tipo, count(*) AS ordenes, sum(monto) AS monto FROM orden WHERE proveedor_ruc = $1 GROUP BY 1, 2 ORDER BY 4 DESC LIMIT 15")?,
             "sanciones_vigentes": de("SELECT inicio, fin, resolucion, motivo FROM sancion WHERE ruc = $1 ORDER BY inicio DESC")?,
             "personas": if socios_cargados { json!(de("SELECT DISTINCT nombre, rol, desde FROM socio WHERE ruc = $1 ORDER BY desde LIMIT 40")?) } else { ausente.clone() },

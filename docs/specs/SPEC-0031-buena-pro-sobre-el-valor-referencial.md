@@ -1,6 +1,6 @@
 # SPEC-0031: buena pro por encima del valor referencial en obras
 
-Estado: **protocolo fijado; falta contar y sellar** · 2027-01-02 · Idea del rumbo abierto («buena pro por encima de la cuantía»)
+Estado: **medida; no nace (volumen)** · 2027-01-02 · Idea del rumbo abierto («buena pro por encima de la cuantía»)
 
 ## Problema
 El TUO de la Ley 30225, art. 28.2, manda que en la **ejecución y la consultoría de obras** la entidad rechace las ofertas que excedan el valor referencial **en más del 10 %**. Las que lo excedan en menos del 10 % se rechazan si no se consigue más presupuesto. Así que una buena pro de obra por encima del 110 % del valor referencial es una oferta que la ley manda rechazar. Cabe preguntar por qué se aceptó. Puede haber respuesta: un dato mal registrado o un valor referencial actualizado. Lo dirá el acta.
@@ -48,10 +48,25 @@ Si no nace, el negativo se documenta aquí y la candidata queda en `docs/candida
 - se confirma con el binario real de Linux, alerta por alerta.
 
 ## Criterios de aceptación
-- [ ] CA-1. Conteo de la candidata, antes de sellar.
-- [ ] CA-2. El sello se sube a main antes de revisar.
-- [ ] CA-3. La muestra se revisa a ciegas, con su IC95.
-- [ ] CA-4. Veredicto según la regla de arriba.
+- [x] CA-1. Conteo de la candidata, antes de sellar.
+- [x] CA-2. El sello se sube a main antes de revisar.
+- [x] CA-3. La muestra se revisa a ciegas, con su IC95.
+- [x] CA-4. Veredicto según la regla de arriba.
 
 ## Evidencia
-Se completa al cerrar.
+**Protocolo antes de contar.** El commit `c1948f6` subió esta spec y la candidata. El `3dec853` subió el instrumento (`scripts/referencial.py`) y el `eaf4e0f`, el [sello](../muestras/buena-pro-sobre-referencial-spec0031-referencial-1.sello.json), antes de revisar. El sello guarda las huellas de los nueve archivos de CONOSCE (`ADJUDICACIONES`, `CONTRATOS` y `POSTOR` de 2024 a 2026). Resultado: [`…spec0031-referencial-1.resultado.json`](../muestras/buena-pro-sobre-referencial-spec0031-referencial-1.resultado.json).
+
+**CA-1, conteo.** La candidata da **2 alertas**, de una sola entidad.
+- El universo son **14 421 ítems** de obra o consultoría de obra, de procedimientos con valor referencial convocados del 2024-01-08 al 2025-04-21. Todos traen valor referencial y monto adjudicado, así que el instrumento no pierde filas.
+- Lo adjudicado se reparte así: mediana 0,95 del valor referencial, percentil 99 en 1,00 y percentil 99,9 en 1,0999997. El máximo es 1,17.
+- **Las entidades adjudican hasta el tope y casi nunca lo cruzan.** 60 ítems pasan del valor referencial, 35 del 105 % y solo 2 del 110 %.
+
+**CA-3, revisión ciega.** Revisó un agente las 2 (todas) con el criterio de arriba: **2 de 2 en pie (IC95 16–100 %)**. Son las convocatorias 1084469 y 1084610, obras convocadas en 2024 y adjudicadas un 17 % y un 16 % sobre el valor referencial. La primera tuvo 5 postores; la segunda, uno. No hay contrato registrado que lo contradiga. Son preguntas para el acta de buena pro, no conclusiones.
+
+**CA-4, veredicto según la regla fijada: no nace.** (a) 2 alertas < 100. La regla fijada pedía volumen, y aquí la ley se cumple casi siempre. La candidata queda en `docs/candidatas/`.
+
+**Lo que esto dice.**
+- Con los datos de CONOSCE, el tope del 10 % del art. 28.2 se respeta en 14 419 de 14 421 ítems de obra.
+- En **bienes y servicios**, 4 757 ítems pasan del 110 %. Pero allí la ley no fija ese tope: una oferta por encima del valor referencial se acepta si se consigue el presupuesto (art. 28.1). Sería otra pregunta, con otra norma y otra medida: ¿consta la certificación presupuestal? Queda en el rumbo abierto.
+
+**Lo que esta medida no dice.** Revisó un agente, no una persona. Lo convocado bajo la Ley 32069 no se miró: su reglamento no está citado aquí.

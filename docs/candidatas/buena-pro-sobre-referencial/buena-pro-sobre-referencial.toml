@@ -16,7 +16,7 @@ como_verificar = [
   "Comparar con el monto del contrato firmado.",
 ]
 limites = [
-  "No se ha medido con una muestra.",
+  "No nace (SPEC-0031): 2 alertas en 14 421 ítems de obra de 2024-01 a 2025-04; las entidades casi nunca cruzan el tope.",
   "Solo lo convocado hasta el 21-04-2025: la Ley 32069 deja este límite a su reglamento, que aquí no está citado.",
 ]
 [parametros]

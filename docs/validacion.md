@@ -91,6 +91,9 @@ Semilla `spec0021-sin-objeto-1`: 25 celdas que la lista unida quita (10 de `frac
 ## Lo que ve la familia de lo que `fraccionamiento` no ve, 2027-01-01
 Sobre las 40 celdas de control ya revisadas de la fase 2 de SPEC-0002, sin revisar nada de nuevo ([resultado](muestras/familia-spec0022.resultado.json)). De las 14 con la pregunta en pie, alguna alerta de las otras cuatro reglas incluye al menos una orden de **5 (IC95 13–65 %)**: 4 las cubre `fraccionamiento-repartido` y 1 `fraccionamiento-corte-de-mes`. Con eso, la familia ve **~70 % (59–83 %)** de las celdas con pregunta, frente al ~53 % de `fraccionamiento` sola. Pero en 3 de las 5 la alerta incluye una sola orden de la celda. Con al menos 2 órdenes serían 2 de 14 y ~59 % ([SPEC-0022](specs/SPEC-0022-lo-que-ve-la-familia.md)).
 
+## Muestra sellada, 2027-01-02: `buena-pro-sobre-referencial` (negativo, por volumen)
+Obras adjudicadas sobre el 110 % del valor referencial, que el TUO de la Ley 30225 (art. 28.2) manda rechazar. Los datos son de CONOSCE `ADJUDICACIONES`, convocadas hasta el 21-04-2025 ([sello](muestras/buena-pro-sobre-referencial-spec0031-referencial-1.sello.json), [resultado](muestras/buena-pro-sobre-referencial-spec0031-referencial-1.resultado.json)). De 14 421 ítems de obra, solo 2 cruzan el tope. Los 2, revisados a ciegas, tienen la pregunta en pie (IC95 16–100 %), pero 2 < 100 alertas: no nace ([SPEC-0031](specs/SPEC-0031-buena-pro-sobre-el-valor-referencial.md)).
+
 ## Casos conocidos, 2027-01-01
 Hasta aquí se medía si lo señalado se sostiene. [SPEC-0018](specs/SPEC-0018-casos-conocidos.md) mide lo contrario: qué ven las reglas de lo que la Contraloría o la prensa ya documentaron. De 11 casos ciegos, 5 eran visibles en los datos, y las diez reglas de entonces detectaban **1 de 5**. Son muy pocos para estimar una sensibilidad. Se repite con `scripts/casos.py`.
 

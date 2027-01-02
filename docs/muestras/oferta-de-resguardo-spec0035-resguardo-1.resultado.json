@@ -1,0 +1,400 @@
+{
+ "sello": {
+  "spec": "SPEC-0035",
+  "regla": "oferta-de-resguardo",
+  "version": 1,
+  "semilla": "spec0035-resguardo-1",
+  "n": 50,
+  "casos": 50,
+  "alertas_totales": 132,
+  "excluidas": 0,
+  "poblacion_sin_vistas": 132,
+  "regla_sha256": "ae0131bd9268a31309383d9112c0e49694b336e9eb0c4dc6d48ea0ce6490b27a",
+  "turnos_py_sha256": "085173546420a67cbd103b81dd3b04135a20411344d1ed1d8c88711ffdfecc53",
+  "archivos_sha256": {
+   "ADJ2024.xlsx": "6ceb475986b07f2dbd9ac5b52532ee10bbf2e18dc5f2731c24b068ce82c9c756",
+   "ADJ2025.xlsx": "d8e40c86aeda38894dcce9fdbe5f52689d15089d4b9e15ae75359a4e1bfba7a7",
+   "ADJ2026.xlsx": "887e22ad8c6d6beb64a751a2d12f60b60fd3e91d1d49d9689c1067106c62b789",
+   "CON2024.xlsx": "7798ab499feba0e69467199d78d9a4c54d0b7501f9e738459ba6eb51270050e6",
+   "CON2025.xlsx": "c13008fdfdcc108bdb4aa96868664074b5b22b6cc7651caa3bafa06e976db285",
+   "CON2026.xlsx": "428f909fe8fd10331c199e86bb3104b590438db549800481b1f2e48d83198c08",
+   "POS2024.xlsx": "e28baac908be0b7675e1bebfe372456ecd0a2634a3b644f6f42604e41e42775f",
+   "POS2025.xlsx": "dad556ab5b81c72709e9fb1fca36db084a252f982f90661c03add7f80ee3707f",
+   "POS2026.xlsx": "a755da910e3057710acb873307ef0838840bbf17fc760d6776dce15a5997ab1e"
+  },
+  "sha256_hoja": "437d22b9a9680dd270f3c9f38033c146dfcc0050845e2c9295923bc048996658",
+  "sha256_llave": "7e43f4bb4e74ba6b33ee4a90cafcddb76f8d4565794dd400451f274ae949eb2f",
+  "sellado": "2027-01-02T07:38:50+00:00"
+ },
+ "n": 50,
+ "cajas": {
+  "dato incorrecto": 1,
+  "sin pregunta": 0,
+  "explicación inocente": 0,
+  "pregunta en pie": 49
+ },
+ "pregunta_en_pie": [
+  49,
+  50,
+  0.894,
+  0.999
+ ],
+ "veredicto": "nace como experimental",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": true,
+  "ic95_bajo": 0.894
+ },
+ "casos": [
+  {
+   "caso": "T001",
+   "clave": "3c3665caa9",
+   "concursos": 7,
+   "caja": 4,
+   "nota": "Oferta en siete subastas de diésel y gasolina que gana siempre la otra, sin ganar ninguna."
+  },
+  {
+   "caso": "T002",
+   "clave": "fb11449b55",
+   "concursos": 8,
+   "caja": 4,
+   "nota": "Oferta en ocho ítems de internet escolar del mismo concurso y la otra los gana todos."
+  },
+  {
+   "caso": "T003",
+   "clave": "3482e60e25",
+   "concursos": 9,
+   "caja": 4,
+   "nota": "Oferta en nueve ítems de alquiler de maquinaria pesada y la otra gana los nueve."
+  },
+  {
+   "caso": "T004",
+   "clave": "d795b4c7b5",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por los mismos insumos (detergente, resina) en varias comparaciones y la otra gana todas."
+  },
+  {
+   "caso": "T005",
+   "clave": "8b334811ca",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta en seis subastas de diésel a lo largo del año y la otra gana las seis."
+  },
+  {
+   "caso": "T006",
+   "clave": "a48651b838",
+   "concursos": 8,
+   "caja": 4,
+   "nota": "Oferta por diésel y gasohol en tres años seguidos y la otra gana siempre."
+  },
+  {
+   "caso": "T007",
+   "clave": "d7765915be",
+   "concursos": 7,
+   "caja": 4,
+   "nota": "Oferta en siete subastas de combustible y la otra gana seis, ella ninguna."
+  },
+  {
+   "caso": "T008",
+   "clave": "23a7284a43",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta en seis subastas de diésel durante tres años y la otra gana cinco, ella ninguna."
+  },
+  {
+   "caso": "T009",
+   "clave": "c9d5b2dbaa",
+   "concursos": 14,
+   "caja": 4,
+   "nota": "Oferta una y otra vez por cemento y acero que gana la otra, sin ganar nunca."
+  },
+  {
+   "caso": "T010",
+   "clave": "2def966ae6",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Oferta en cinco mantenimientos de colegios casi seguidos y la otra los gana todos."
+  },
+  {
+   "caso": "T011",
+   "clave": "d578c3e3dc",
+   "concursos": 10,
+   "caja": 4,
+   "nota": "Oferta por diésel y gasohol en diez subastas de tres años y la otra gana siempre."
+  },
+  {
+   "caso": "T012",
+   "clave": "5bd94f6a1e",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por gas licuado en seis subastas de dos años y la otra gana cinco, ella ninguna."
+  },
+  {
+   "caso": "T013",
+   "clave": "1d293b4769",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por combustible en seis subastas de tres años y la otra gana todas."
+  },
+  {
+   "caso": "T014",
+   "clave": "9189e2bc97",
+   "concursos": 18,
+   "caja": 4,
+   "nota": "Oferta en dieciocho ítems idénticos de vigilancia y la otra gana los dieciocho."
+  },
+  {
+   "caso": "T015",
+   "clave": "7a5d9d2c5e",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por diésel en seis subastas de tres años y la otra gana cinco, ella ninguna."
+  },
+  {
+   "caso": "T016",
+   "clave": "b294eeb56e",
+   "concursos": 7,
+   "caja": 4,
+   "nota": "Oferta por combustible en siete subastas y la otra gana seis, ella ninguna."
+  },
+  {
+   "caso": "T017",
+   "clave": "4b6f8a4cbb",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por diésel y gasolina en tres años seguidos y la otra gana todo."
+  },
+  {
+   "caso": "T018",
+   "clave": "3d85b8a9bd",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por combustible en seis subastas de tres años y la otra gana todas."
+  },
+  {
+   "caso": "T019",
+   "clave": "9f74514425",
+   "concursos": 9,
+   "caja": 4,
+   "nota": "Oferta en nueve subastas de diésel en una semana y la otra gana ocho, ella ninguna."
+  },
+  {
+   "caso": "T020",
+   "clave": "c870e48358",
+   "concursos": 19,
+   "caja": 4,
+   "nota": "Oferta en diecinueve subastas de diésel con dos postores y la otra gana todas."
+  },
+  {
+   "caso": "T021",
+   "clave": "050b823b43",
+   "concursos": 0,
+   "caja": 1,
+   "nota": "La hoja no muestra ningún concurso aunque el resumen dice diez: los datos se contradicen."
+  },
+  {
+   "caso": "T022",
+   "clave": "e2cf0a5050",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta en seis compras de mantenimiento y repuestos de maquinaria y la otra gana todas."
+  },
+  {
+   "caso": "T023",
+   "clave": "171064ff5d",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta en seis ítems de limpieza hospitalaria del mismo concurso y la otra gana los seis."
+  },
+  {
+   "caso": "T024",
+   "clave": "1ce43cabf1",
+   "concursos": 14,
+   "caja": 4,
+   "nota": "Oferta en catorce ítems de limpieza hospitalaria y la otra gana trece, ella ninguno."
+  },
+  {
+   "caso": "T025",
+   "clave": "a57a0f101f",
+   "concursos": 10,
+   "caja": 4,
+   "nota": "Oferta por diésel y gasohol en diez subastas de tres años y la otra gana todas."
+  },
+  {
+   "caso": "T026",
+   "clave": "7f5f6504e2",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por diésel y gasohol en tres años seguidos y la otra gana todo."
+  },
+  {
+   "caso": "T027",
+   "clave": "a5c420f7a6",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta en seis servicios de reparación de transformadores y la otra gana todos."
+  },
+  {
+   "caso": "T028",
+   "clave": "20e1ada65b",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por diésel y gasolina en seis subastas de tres años y la otra gana todas."
+  },
+  {
+   "caso": "T029",
+   "clave": "73f69174da",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por material médico en seis comparaciones y la otra gana cinco, ella ninguna."
+  },
+  {
+   "caso": "T030",
+   "clave": "44d66007ae",
+   "concursos": 8,
+   "caja": 4,
+   "nota": "Oferta por tubérculos, verduras y frutas tres años seguidos y la otra gana casi todo."
+  },
+  {
+   "caso": "T031",
+   "clave": "2e7ec889ba",
+   "concursos": 8,
+   "caja": 4,
+   "nota": "Oferta en ocho subastas de combustible y la otra gana las ocho."
+  },
+  {
+   "caso": "T032",
+   "clave": "3215696b2c",
+   "concursos": 7,
+   "caja": 4,
+   "nota": "Oferta por diésel y gasohol en siete subastas de tres años y la otra gana todas."
+  },
+  {
+   "caso": "T033",
+   "clave": "56e06c67af",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Oferta por mandiles y kits quirúrgicos en dos años y la otra gana todo."
+  },
+  {
+   "caso": "T034",
+   "clave": "f873b50abf",
+   "concursos": 8,
+   "caja": 4,
+   "nota": "Oferta en ocho ítems de alquiler de maquinaria y la otra gana siete, ella ninguno."
+  },
+  {
+   "caso": "T035",
+   "clave": "2f7826b854",
+   "concursos": 8,
+   "caja": 4,
+   "nota": "Oferta por diésel y gasohol en ocho subastas de tres años y la otra gana todas."
+  },
+  {
+   "caso": "T036",
+   "clave": "f4844d0f6d",
+   "concursos": 9,
+   "caja": 4,
+   "nota": "Oferta en nueve compras de objetos diversos y la otra gana las nueve."
+  },
+  {
+   "caso": "T037",
+   "clave": "a7acb5f288",
+   "concursos": 8,
+   "caja": 4,
+   "nota": "Oferta por semillas y fertilizantes en ocho compras y la otra gana todas."
+  },
+  {
+   "caso": "T038",
+   "clave": "c06f678fc7",
+   "concursos": 7,
+   "caja": 4,
+   "nota": "Oferta por diésel en siete subastas y la otra gana seis, ella ninguna."
+  },
+  {
+   "caso": "T039",
+   "clave": "3c1e3a7bf1",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por productos cárnicos en seis compras seguidas y la otra gana todas."
+  },
+  {
+   "caso": "T040",
+   "clave": "0399977012",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por los mismos tres insumos de agua en dos años y la otra gana todo."
+  },
+  {
+   "caso": "T041",
+   "clave": "83b04dc53a",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por diésel y gasohol en seis subastas y la otra gana todas."
+  },
+  {
+   "caso": "T042",
+   "clave": "2ece107176",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por motoguadañas y semillas en seis compras y la otra gana cinco, ella ninguna."
+  },
+  {
+   "caso": "T043",
+   "clave": "fd4e6dd7b5",
+   "concursos": 7,
+   "caja": 4,
+   "nota": "Oferta en siete mantenimientos de caminos vecinales y la otra gana todos."
+  },
+  {
+   "caso": "T044",
+   "clave": "12c5f1e3e5",
+   "concursos": 11,
+   "caja": 4,
+   "nota": "Oferta una y otra vez por cemento y concreto y la otra gana once, ella ninguno."
+  },
+  {
+   "caso": "T045",
+   "clave": "3253a3ee82",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por diésel en seis subastas y la otra gana cinco, ella ninguna."
+  },
+  {
+   "caso": "T046",
+   "clave": "49d8c3a291",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta en seis compras de artículos de seguridad y limpieza y la otra gana cinco, ella ninguna."
+  },
+  {
+   "caso": "T047",
+   "clave": "add20d71bf",
+   "concursos": 9,
+   "caja": 4,
+   "nota": "Oferta en nueve compras de ascensores en la misma semana y la otra gana ocho, ella ninguna."
+  },
+  {
+   "caso": "T048",
+   "clave": "6d0c3efdd6",
+   "concursos": 28,
+   "caja": 4,
+   "nota": "Oferta en veintiocho subastas de víveres y carnes y la otra gana veinticuatro, ella ninguna."
+  },
+  {
+   "caso": "T049",
+   "clave": "5bd81a161e",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta en seis ítems de material de osteosíntesis y la otra gana los seis."
+  },
+  {
+   "caso": "T050",
+   "clave": "356a9f4555",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Oferta por diésel y gasohol en tres años y la otra gana cinco de seis, ella ninguna."
+  }
+ ]
+}

@@ -61,7 +61,7 @@ jobs:
           (cd corrup-linux && sha256sum corrup libduckdb.so libpdfium.so > SHA256SUMS)
           export CORRUP_HOME="$RUNNER_TEMP/corrup-home" CORRUP_MEMORIA=300MB CORRUP_HILOS=1
           corrup-linux/corrup reglas -f json > "$RUNNER_TEMP/reglas.json"
-          python3 -c "import json,sys; n = len(json.load(open(sys.argv[1]))['rows']); print('reglas:', n); assert n == 15" "$RUNNER_TEMP/reglas.json"
+          python3 -c "import json,sys; n = len(json.load(open(sys.argv[1]))['rows']); print('reglas:', n); assert n == 16" "$RUNNER_TEMP/reglas.json"
           # Sin datos, `estado` dice «todavía no hay datos cargados» y sale con 3 (NotFound): es lo esperado.
           set +e; corrup-linux/corrup estado -f json > /dev/null 2>&1; codigo=$?; set -e
           test "$codigo" -eq 3

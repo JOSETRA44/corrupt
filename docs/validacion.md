@@ -100,6 +100,9 @@ Dos empresas que ofertan juntas en 5 o más concursos de una entidad, se turnan 
 ## Muestra sellada, 2027-01-02: `ganadores-se-turnan` v2 (nace)
 La v1, con dos condiciones fijadas más: la misma clase de ítem y una mediana de 4 postores o menos. Son 137 alertas, y la muestra deja fuera las 50 de la v1 ([sello](muestras/ganadores-se-turnan-spec0034-turnos-v2-1.sello.json), [resultado](muestras/ganadores-se-turnan-spec0034-turnos-v2-1.resultado.json)). Pregunta en pie en **49 de 50 (IC95 89–100 %)**. El binario real de Linux da las mismas 137 alertas que `medir.py`, una por una ([SPEC-0034](specs/SPEC-0034-ganadores-se-turnan-v2.md)).
 
+## Muestra sellada, 2027-01-02: `oferta-de-resguardo` (nace)
+Una empresa oferta en 6 o más concursos de una entidad y nunca gana. En el 80 % o más ganó la misma empresa, con pocos postores. Son 132 alertas ([sello](muestras/oferta-de-resguardo-spec0035-resguardo-1.sello.json), [resultado](muestras/oferta-de-resguardo-spec0035-resguardo-1.resultado.json)). Pregunta en pie en **49 de 50 (IC95 89–100 %)** ([SPEC-0035](specs/SPEC-0035-oferta-de-resguardo.md)).
+
 ## Casos conocidos, 2027-01-01
 Hasta aquí se medía si lo señalado se sostiene. [SPEC-0018](specs/SPEC-0018-casos-conocidos.md) mide lo contrario: qué ven las reglas de lo que la Contraloría o la prensa ya documentaron. De 11 casos ciegos, 5 eran visibles en los datos, y las diez reglas de entonces detectaban **1 de 5**. Son muy pocos para estimar una sensibilidad. Se repite con `scripts/casos.py`.
 

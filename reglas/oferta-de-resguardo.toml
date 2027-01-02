@@ -1,0 +1,28 @@
+id = "oferta-de-resguardo"
+version = 1
+titulo = "Una empresa que siempre pierde frente a la misma"
+pregunta = "¿Por qué esta empresa sigue ofertando donde siempre gana la misma, y nunca gana?"
+madurez = "experimental"
+requiere = ["buenapro", "ofertas"]
+peso = 3
+norma = "Ley 32069, principio de competencia; Decreto Legislativo 1034, art. 11.2.d (concertación de ofertas en licitaciones)"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículo 2, principio de competencia"
+referencia = "OCDE, Lineamientos para combatir la colusión entre oferentes en las licitaciones públicas (2009): «ofertas de resguardo»"
+explicaciones_inocentes = [
+  "Es una empresa que compite de verdad y pierde porque su precio es más alto.",
+  "La ganadora es el proveedor dominante del rubro en la zona.",
+]
+como_verificar = [
+  "Comparar los precios: ¿la perdedora ofrece siempre un poco más que la ganadora?",
+  "Ver si las dos comparten socios, domicilio o representante, o si la perdedora subcontrata a la ganadora.",
+]
+limites = [
+  "Medida con 50 alertas al azar que revisó un agente: pregunta en pie en 49 (IC95 89–100 %, SPEC-0035). Falta que una persona la repita.",
+  "Quién ofertó sale del listado de postores de CONOSCE, al que le falta una parte: en 2 de las 132 alertas, el ganador no figura entre los postores de la mitad o más de sus concursos.",
+  "CONOSCE no publica el precio de las ofertas: no se ve si la perdedora ofreció para perder.",
+]
+[parametros]
+procedimientos = "^(Licitación Pública|Concurso Público|Adjudicación Simplificada|Subasta Inversa|Comparación de Precios)"
+ofertas = 6
+parte = 0.8
+postores = 4

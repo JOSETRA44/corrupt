@@ -116,6 +116,7 @@ No usa claves ni contraseñas.
 | `fraccionamiento-repartido` | ¿Se repartió una compra entre varios proveedores para que ninguna orden superara el tope? | 3 |
 | `fraccionamiento-repartido-corte-de-mes` | ¿Se repartió una compra entre varios proveedores y entre dos meses para no convocar un concurso? | 3 |
 | `unico-repetido` | ¿Por qué nadie más se presenta cuando esta entidad compra lo mismo? | 4 |
+| `oferta-de-resguardo` | ¿Por qué esta empresa sigue ofertando donde siempre gana la misma, y nunca gana? | 3 |
 | `ganadores-se-turnan` | ¿Compiten de verdad estas dos empresas, o se reparten los concursos de esta entidad? | 3 |
 | `fraccionamiento-corte-de-mes` | ¿Se dividió una compra entre el final de un mes y el comienzo del siguiente para no convocar un concurso? | 4 |
 | `fraccionamiento-anual` | ¿Por qué una necesidad que se repitió durante el año no se convocó en un solo procedimiento de selección? | 3 |

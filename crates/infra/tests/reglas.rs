@@ -30,7 +30,7 @@ const LP: &str = "Licitación Pública";
 #[test]
 fn todas_las_reglas_corren_sobre_datos_vacios() {
     let reglas = cargar_reglas(None).unwrap();
-    assert_eq!(reglas.len(), 15);
+    assert_eq!(reglas.len(), 16);
     let mut a = AlmacenDuck::en_memoria().unwrap();
     for r in &reglas {
         assert_eq!(a.evaluar(r).unwrap(), 0, "{}", r.id);
@@ -140,6 +140,29 @@ fn ganadores_se_turnan() {
     // Juntas solo cuatro veces.
     for gana in ["J", "K", "J", "K"] { concurso("E5", "LADRILLO", gana, &["J", "K"]); }
     assert_eq!(evaluar("ganadores-se-turnan", &d), son(&["PE-RUC-A+PE-RUC-B"]));
+}
+
+/// SPEC-0035: una empresa que oferta una y otra vez junto a la misma ganadora, con poca competencia, y nunca gana.
+#[test]
+fn oferta_de_resguardo() {
+    let (mut d, mut n) = (String::new(), 0);
+    let mut concurso = |entidad: &str, gana: &str, postores: &[&str]| {
+        n += 1;
+        d += &format!("INSERT INTO buena_pro VALUES (2025,'{n}','1','PE-RUC-{entidad}','E{entidad}','Bien','{LP}','DIESEL','Contratado',100,90,\
+            'PE-RUC-{gana}','P{gana}','2025-01-01','2025-02-01');");
+        for p in postores { d += &format!("INSERT INTO oferta VALUES (2025,'{n}','1','PE-RUC-{p}','P{p}',NULL);"); }
+    };
+    // Alerta: R oferta en seis concursos, siempre gana G y R nunca.
+    for _ in 0..6 { concurso("E1", "G", &["G", "R"]); }
+    // Cinco veces no bastan.
+    for _ in 0..5 { concurso("E2", "H", &["H", "S"]); }
+    // Pierde seis veces, pero frente a ganadores distintos.
+    for g in ["I", "J", "K", "I", "J", "K"] { concurso("E3", g, &[g, "T"]); }
+    // Pierde seis veces frente a la misma, pero con mucha competencia.
+    for _ in 0..6 { concurso("E4", "L", &["L", "U", "V", "W", "X", "Y"]); }
+    // Ganó una vez: no es la que nunca gana.
+    for g in ["M", "M", "M", "M", "M", "N"] { concurso("E5", g, &["M", "N"]); }
+    assert_eq!(evaluar("oferta-de-resguardo", &d), son(&["PE-RUC-R+PE-RUC-G"]));
 }
 
 #[test]
@@ -633,6 +656,14 @@ fn con_empates(regla: &str) -> Vec<String> {
                     'PE-RUC-{g}','{nombre}','2025-01-01','2025-02-0{}');", i + 1, m = [23323.549, 19463.965, 23612.411, 100.0, 90.0][i]),
                  format!("INSERT INTO oferta VALUES (2025,'t{i}','1','PE-RUC-20A','PA',NULL);"),
                  format!("INSERT INTO oferta VALUES (2025,'t{i}','1','PE-RUC-20B','PB',NULL);")]
+        }).collect(),
+        // La que siempre pierde, frente a una ganadora que escribe su nombre de dos formas.
+        "oferta-de-resguardo" => (0..6).flat_map(|i| {
+            let nombre = if i % 2 == 0 { "PG" } else { "PG SAC" };
+            vec![format!("INSERT INTO buena_pro VALUES (2025,'r{i}','1','PE-RUC-20E','E','Bien','{LP}','DIESEL','Contratado',100,{m},\
+                    'PE-RUC-20G','{nombre}','2025-01-01','2025-02-0{}');", i + 1, m = [23323.549, 19463.965, 23612.411, 100.0, 90.0, 80.0][i]),
+                 format!("INSERT INTO oferta VALUES (2025,'r{i}','1','PE-RUC-20G','PG',NULL);"),
+                 format!("INSERT INTO oferta VALUES (2025,'r{i}','1','PE-RUC-20R','PR',NULL);")]
         }).collect(),
         otra => panic!("{otra}: añade sus datos con empates a con_empates"),
     }

@@ -1,6 +1,6 @@
 # SPEC-0035: una empresa que siempre pierde frente a la misma
 
-Estado: **protocolo fijado; falta contar y sellar** · 2027-01-02 · De la familia de «ofertas perdedoras» del rumbo abierto, con los datos que hay
+Estado: **medida; nace como experimental** (49 de 50) · 2027-01-02 · De la familia de «ofertas perdedoras» del rumbo abierto, con los datos que hay
 
 ## Problema
 La OCDE describe la **oferta de resguardo**: una empresa presenta ofertas para perder, y así da una apariencia de competencia a la que debe ganar. Sin precios no se ve si la perdedora ofreció para perder (ver [SPEC-0033](SPEC-0033-ganadores-que-se-turnan.md)). Pero sí se ve un patrón: una empresa oferta una y otra vez en la misma entidad, casi siempre junto al mismo ganador, y **nunca** gana ahí. CONOSCE `POSTOR` y `ADJUDICACIONES` lo muestran sin el OECE.
@@ -28,10 +28,26 @@ Los umbrales se fijan aquí, antes de contar.
 La de SPEC-0006: **nace como experimental** solo si hay (a) al menos **100 alertas** y (b) pregunta en pie en al menos el **80 %** de la muestra, con el extremo inferior del IC95 en al menos el **60 %**. Si nace, entra en `reglas/` con sus pruebas y se confirma con el binario real, alerta por alerta. Si no nace, el negativo se documenta aquí.
 
 ## Criterios de aceptación
-- [ ] CA-1. Conteo de la candidata, antes de sellar.
-- [ ] CA-2. El sello se sube a main antes de revisar.
-- [ ] CA-3. La muestra se revisa a ciegas, con su IC95.
+- [x] CA-1. Conteo de la candidata, antes de sellar.
+- [x] CA-2. El sello se sube a main antes de revisar.
+- [x] CA-3. La muestra se revisa a ciegas, con su IC95.
 - [ ] CA-4. Veredicto, y si nace, regla en el producto confirmada con el binario real.
 
 ## Evidencia
-Se completa al cerrar.
+**Protocolo antes de contar.** El commit `77e3d0a` subió esta spec y la candidata. El `292bd6d` subió el [sello](../muestras/oferta-de-resguardo-spec0035-resguardo-1.sello.json) antes de revisar. Resultado sin nombres: [`…spec0035-resguardo-1.resultado.json`](../muestras/oferta-de-resguardo-spec0035-resguardo-1.resultado.json).
+
+**CA-1, conteo.** **132 alertas** en 103 entidades.
+
+**CA-3, revisión ciega.** Revisó un agente las 50. Solo vio la hoja y el criterio, y la hoja no decía cuál de las dos señala la regla.
+
+| | n | Pregunta en pie | IC95 exacto |
+|---|---|---|---|
+| **Todas** | 50 | **49 (98 %)** | **89–100 %** |
+
+Cajas: 1 dato incorrecto, 0 sin pregunta, 0 explicación inocente, 49 en pie.
+- **El «dato incorrecto»** fue un caso con la tabla vacía. En sus 8 concursos, la ganadora no figura en el listado de postores de CONOSCE, y la hoja solo mostraba los concursos en que figuraban las dos. Es un hueco de la fuente, no de la regla: pasa en 2 de las 132 alertas, y queda en los límites de la ficha.
+- **Los 49 en pie** son casi todos subastas de combustible. También hay limpieza y vigilancia en ítems idénticos, alquiler de maquinaria, cemento, material médico y víveres.
+
+**CA-4, veredicto según la regla fijada: nace como experimental.** (a) 132 ≥ 100; (b) 49 de 50, con el extremo inferior del IC95 en 89 % ≥ 60 %.
+
+**Lo que esta medida no dice.** Revisó un agente, no una persona. Perder siempre frente a la misma puede ser competencia honesta de quien tiene precios más altos: la regla pregunta, no concluye.

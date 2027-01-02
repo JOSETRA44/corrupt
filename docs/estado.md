@@ -1,6 +1,6 @@
 # Estado y rumbo
 
-Actualizado el 2027-01-01. Si cambias algo de aquí, cambia también la fecha.
+Actualizado el 2027-01-02. Si cambias algo de aquí, cambia también la fecha.
 
 ## Qué funciona
 
@@ -85,7 +85,8 @@ SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-1
 25. [SPEC-0018](specs/SPEC-0018-casos-conocidos.md#cinco-casos-nuevos-2027-01-01): cinco casos denunciados nuevos. De los tres visibles, **ninguno se detecta**.
 26. [SPEC-0025](specs/SPEC-0025-socios-comunes-y-tandas.md): `socios-comunes` v3, medida al fin: **49 de 50 parejas** en pie, 47 con los dudosos en contra. Se exploró una regla para Té Verde (tandas de personas) y **se descartó**: señala la contratación corriente de personal. Siguiente: los integrantes de consorcios ([OBS-0002](observaciones/OBS-0002-consorcios-invisibles.md)), invisibles para esta regla y presentes en el 91 % de las obras adjudicadas. Falta que una persona repita 20 casos.
 27. [SPEC-0026](specs/SPEC-0026-consorcios.md): conectados los integrantes de consorcios (cerca del 90 % de los ganadores). `proveedor-sancionado` v3 halló 20 victorias de consorcios con un integrante sancionado, pero **no pasó** (10 de 20: en las demás la oferta fue anterior a la sanción). Sigue la v2 y la v4 queda candidata, a la espera de meses nuevos. DT-002 pagada.
-28. [SPEC-0027](specs/SPEC-0027-comites-directas-y-tres-pistas.md): conectados comités, compras directas con su causa y vigencia de contratos. El caso de los helicópteros del Ejército se ve entero en la fuente oficial. Dos reglas que parecían buenas se descartaron. Siguiente: medir `evaluador-recurrente` (46 parejas) comparando dentro del mismo tipo de bien, y leer el registro de visitas desde un archivo que baje el usuario.
+28. [SPEC-0027](specs/SPEC-0027-comites-directas-y-tres-pistas.md): conectados comités, compras directas con su causa y vigencia de contratos. El caso de los helicópteros del Ejército se ve entero en la fuente oficial. Dos reglas que parecían buenas se descartaron. Siguiente: medir `evaluador-recurrente` (46 parejas) comparando dentro del mismo tipo de bien. Su criterio ya está fijado, sin ejecutar, en la rama `evaluadores` (SPEC-0028: familia UNSPSC y barajadas al azar). Necesita el OECE (`proceso`, `adjudicacion`, `item`), así que solo corre en un equipo que lo tenga; el `ADJUDICACIONES` de CONOSCE no trae UNSPSC. El registro de visitas ya se lee (SPEC-0030).
+29. [SPEC-0030](specs/SPEC-0030-registro-de-visitas.md): `corrup visitas <archivo>` carga el registro de visitas que la persona baja con su navegador (el registro pide captcha). Reconoce las columnas por su nombre y no guarda números de documento. Probado con archivos sintéticos y con el binario real. Falta un archivo real para confirmar los nombres de columna. El cruce con empresas (CA-V2 de SPEC-0027) sería solo una pista, con su propia spec.
 
 ## Rumbo abierto
 Ideas sin spec. No son compromisos ni un límite; cuando una se retome, se escribe su spec.

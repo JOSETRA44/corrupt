@@ -625,6 +625,15 @@ fn con_empates(regla: &str) -> Vec<String> {
         "fraccionamiento-repartido-corte-de-mes" => [("20U", "P", 23323.549, "2026-03-28"), ("20V", "Q", 19463.965, "2026-03-30"), ("20U", "P SAC", 23612.411, "2026-04-02")]
             .iter().enumerate().map(|(i, (ruc, nombre, m, f))| format!(
                 "INSERT INTO orden VALUES ('{}','20505208626','E','LIMA','x{i}','ADQUISICIÓN DE TÓNER PARA IMPRESORA','BIENES','Emitida','{menor}',{m},'Nuevos Soles','{ruc}','{nombre}','{f}');", &f[..7])).collect(),
+        // Dos empresas que se turnan, con el nombre del ganador y de la entidad escritos de dos formas.
+        "ganadores-se-turnan" => ["20A", "20B", "20A", "20B", "20A"].iter().enumerate().flat_map(|(i, g)| {
+            let nombre = if i % 2 == 0 { format!("P{g}") } else { format!("P{g} SAC") };
+            let entidad = if i < 2 { "E" } else { "E SAC" };
+            vec![format!("INSERT INTO buena_pro VALUES (2025,'t{i}','1','PE-RUC-20E','{entidad}','Bien','{LP}','DIESEL B5','Contratado',100,{m},\
+                    'PE-RUC-{g}','{nombre}','2025-01-01','2025-02-0{}');", i + 1, m = [23323.549, 19463.965, 23612.411, 100.0, 90.0][i]),
+                 format!("INSERT INTO oferta VALUES (2025,'t{i}','1','PE-RUC-20A','PA',NULL);"),
+                 format!("INSERT INTO oferta VALUES (2025,'t{i}','1','PE-RUC-20B','PB',NULL);")]
+        }).collect(),
         otra => panic!("{otra}: añade sus datos con empates a con_empates"),
     }
 }

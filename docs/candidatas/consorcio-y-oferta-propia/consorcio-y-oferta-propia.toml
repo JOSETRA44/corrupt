@@ -1,0 +1,22 @@
+id = "consorcio-y-oferta-propia"
+version = 1
+titulo = "Ofertó sola y también dentro del consorcio que ganó"
+pregunta = "¿Por qué esta empresa presentó su propia oferta en el mismo ítem que ganó el consorcio del que forma parte?"
+madurez = "experimental"
+requiere = ["buenapro", "ofertas", "consorcios"]
+peso = 4
+norma = "Ley 32069, principio de competencia: dos ofertas de la misma empresa en un ítem no compiten entre sí"
+norma_anterior = "TUO de la Ley 30225 (DS 082-2019-EF), vigente hasta el 21-04-2025: artículo 2, principio de competencia"
+referencia = "OCDE, Lineamientos para combatir la colusión entre oferentes en las licitaciones públicas (2009)"
+explicaciones_inocentes = [
+  "El listado de postores registró la oferta del consorcio con el RUC de su integrante principal: es una sola oferta.",
+  "El ítem se convocó de nuevo y la empresa ofertó sola en una convocatoria y en consorcio en otra.",
+]
+como_verificar = [
+  "Leer el acta: ¿hay dos ofertas, una de la empresa y otra del consorcio?",
+  "Ver si el comité admitió ambas ofertas y por qué.",
+]
+limites = [
+  "No se ha medido con una muestra.",
+  "El reglamento puede prohibirlo expresamente; aquí no se verificó el texto.",
+]

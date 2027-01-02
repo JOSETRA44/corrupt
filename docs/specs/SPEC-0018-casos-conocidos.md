@@ -93,7 +93,7 @@ Salen de informes de control citados por la prensa. Dónde debía aparecer cada 
 
 Los otros dos no son visibles: las bases de El Paraíso no son datos abiertos, y la obra de Pillco Marca no está entre los procesos descargados.
 
-**Lo que enseña:** Té Verde tiene una forma precisa que hoy nadie mira, varias personas contratadas el mismo día y por el mismo monto para el mismo trabajo. Pasa a ser caso de diseño de esa regla. Repartir entre muchos proveedores durante el año es más difícil: 20 imprentas pueden ser 20 necesidades.
+**Lo que enseña:** Té Verde tiene una forma precisa que hoy nadie mira, varias personas contratadas el mismo día y por el mismo monto para el mismo trabajo. Se exploró después y no da una regla: es la forma normal de contratar personal en casi todo el Estado ([SPEC-0025](SPEC-0025-socios-comunes-y-tandas.md)). Repartir entre muchos proveedores durante el año es más difícil: 20 imprentas pueden ser 20 necesidades.
 
 ## Fuera de alcance
 El recorte del presupuesto contra la anemia. No es una compra, sino una decisión de gasto: necesita una fuente de presupuesto (SPEC-0004) y preguntas de otro tipo.

@@ -114,6 +114,9 @@ Entre paréntesis, con los casos dudosos en contra, que es lo que decide ([SPEC-
 - `postor-unico` v4: **49 de 50 (42)**, IC95 89–100 %. Entra y reemplaza a la v2.
 - `fraccionamiento-anual` v4: **45 de 50 (38)**, IC95 78–97 %. No entra; sigue la v2.
 
+## Muestra sellada, 2027-01-01: `socios-comunes` v3
+Por pareja de empresas, no por alerta: **49 de 50 (47)**, IC95 89–100 %. Se queda ([SPEC-0025](specs/SPEC-0025-socios-comunes-y-tandas.md)).
+
 ## Conteo con el binario real de las versiones de SPEC-0021, 2027-01-01
 Con el binario de Linux del CI de la adopción (ejecución `53197017499`, commit `33bfe1d`, SHA-256 `092f3dc4…`), sobre las mismas 10 893 300 órdenes. `corrup analizar` tardó 455 s con `CORRUP_MEMORIA=500MB`, un hilo y `CORRUP_TEMPORAL=8GB`. `scripts/comparar_binario.py` comparó alerta por alerta las tres reglas que cambiaron:
 

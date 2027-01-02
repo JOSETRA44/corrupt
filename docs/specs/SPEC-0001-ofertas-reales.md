@@ -1,6 +1,6 @@
 # SPEC-0001: contar las ofertas reales
 
-Estado: **en curso: las dos reglas ya usan ofertas reales; falta medir `socios-comunes` v3** · 2026-12-30, revisada el 2027-01-01 · Origen: [OBS-0001](../observaciones/OBS-0001-ofertas-del-oece-infladas.md)
+Estado: **en curso: las dos reglas ya usan ofertas reales; solo falta el CA-6** · 2026-12-30, revisada el 2027-01-01 · Origen: [OBS-0001](../observaciones/OBS-0001-ofertas-del-oece-infladas.md)
 
 ## Problema
 El número de postores del OECE no es el de ofertas. `postor-unico` pierde casos y `socios-comunes` no puede afirmar que dos empresas compitieron.
@@ -35,7 +35,7 @@ Ninguno lo contradice. Con datos hay 21, no los 30 que pedía el CA-2: el IC95 d
 - [x] Fuente conectada, tabla `oferta`, con URL, fecha y huella. Un archivo malo no borra el bueno.
 - [x] `socios-comunes` v3 exige que las dos hayan ofertado al mismo ítem (CA-4). Sin ofertantes cargados dice «no disponible» (CA-3).
 - [x] `postor-unico` con ofertas reales: la v4 pasó su muestra ([SPEC-0024](SPEC-0024-comparar-por-texto-y-pagar-tarde.md)); la v3 no ([SPEC-0023](SPEC-0023-unico-ofertante.md)). De la misma fuente nació `unico-repetido`.
-- [ ] Muestra sellada de `socios-comunes` v3.
+- [x] Muestra sellada de `socios-comunes` v3: 49 de 50 parejas ([SPEC-0025](SPEC-0025-socios-comunes-y-tandas.md)).
 - [ ] CA-6: nombre de las columnas engañosas.
 
 ## Fuera de alcance

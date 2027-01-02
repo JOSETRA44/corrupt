@@ -19,7 +19,8 @@ como_verificar = [
 ]
 limites = [
   "Quién ofertó sale del «Listado de ofertantes» de CONOSCE. Se contrastó con 22 reportes del SEACE: ninguno lo contradijo, pero a uno le faltaban sus filas. Falta cerca del 8 % de los procesos adjudicados, y más en los recientes.",
-  "La precisión de la regla no se ha medido con una muestra.",
+  "Revisión de 50 parejas al azar: la pregunta se sostiene en 49, y en 47 si las dudosas cuentan en contra (SPEC-0025). Que se sostenga no prueba un acuerdo entre ellas.",
+  "En 26 de las 1 203 alertas de 2024 a 2026 ganan las dos empresas: en procesos con muchos ganadores puede que no compitieran entre sí.",
   "Solo alerta si una de las dos ganó o si hubo pocas ofertas. Los demás vínculos se ven en el perfil del proveedor.",
   "Usa la conformación vigente a la fecha de corte del OECE, no la histórica.",
   "La coincidencia es por documento de identidad, no por nombre. No detecta a los integrantes de un consorcio.",

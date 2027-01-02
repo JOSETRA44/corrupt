@@ -1,0 +1,400 @@
+{
+ "sello": {
+  "spec": "SPEC-0033",
+  "regla": "ganadores-se-turnan",
+  "version": 2,
+  "semilla": "spec0034-turnos-v2-1",
+  "n": 50,
+  "casos": 50,
+  "alertas_totales": 137,
+  "excluidas": 50,
+  "poblacion_sin_vistas": 112,
+  "regla_sha256": "000f9469b9c6e4bd8580a25567d5ac2823bf20c42f8c0169b04faa3209547a79",
+  "turnos_py_sha256": "75aa6d2718625759d534aa6cfd3832f8b3f1e254b316278b02763d3dbc7faed3",
+  "archivos_sha256": {
+   "ADJ2024.xlsx": "6ceb475986b07f2dbd9ac5b52532ee10bbf2e18dc5f2731c24b068ce82c9c756",
+   "ADJ2025.xlsx": "d8e40c86aeda38894dcce9fdbe5f52689d15089d4b9e15ae75359a4e1bfba7a7",
+   "ADJ2026.xlsx": "887e22ad8c6d6beb64a751a2d12f60b60fd3e91d1d49d9689c1067106c62b789",
+   "CON2024.xlsx": "7798ab499feba0e69467199d78d9a4c54d0b7501f9e738459ba6eb51270050e6",
+   "CON2025.xlsx": "c13008fdfdcc108bdb4aa96868664074b5b22b6cc7651caa3bafa06e976db285",
+   "CON2026.xlsx": "428f909fe8fd10331c199e86bb3104b590438db549800481b1f2e48d83198c08",
+   "POS2024.xlsx": "e28baac908be0b7675e1bebfe372456ecd0a2634a3b644f6f42604e41e42775f",
+   "POS2025.xlsx": "dad556ab5b81c72709e9fb1fca36db084a252f982f90661c03add7f80ee3707f",
+   "POS2026.xlsx": "a755da910e3057710acb873307ef0838840bbf17fc760d6776dce15a5997ab1e"
+  },
+  "sha256_hoja": "570d4c86534085bfe434c5bf5745e2a900396957f78ba48a97f82ce378dfb7da",
+  "sha256_llave": "ba0aca8c6054081cc95831f6305bad89bbac93f77f72a32b52432f3ec00fe898",
+  "sellado": "2027-01-02T07:11:19+00:00"
+ },
+ "n": 50,
+ "cajas": {
+  "dato incorrecto": 0,
+  "sin pregunta": 1,
+  "explicación inocente": 0,
+  "pregunta en pie": 49
+ },
+ "pregunta_en_pie": [
+  49,
+  50,
+  0.894,
+  0.999
+ ],
+ "veredicto": "nace como experimental",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": true,
+  "ic95_bajo": 0.894
+ },
+ "casos": [
+  {
+   "caso": "T001",
+   "clave": "c2c82c93be",
+   "concursos": 11,
+   "caja": 4,
+   "nota": "Materiales de obra de la misma clase (el sellador se repite) y las victorias se alternan sin que gane otra."
+  },
+  {
+   "caso": "T002",
+   "clave": "222039bf3b",
+   "concursos": 10,
+   "caja": 4,
+   "nota": "Medicinas e insumos médicos que ganan una y otra de forma alterna; otra gana solo una vez."
+  },
+  {
+   "caso": "T003",
+   "clave": "8d1e73861f",
+   "concursos": 10,
+   "caja": 4,
+   "nota": "Diésel y gasohol en subastas del mismo día que se reparten entre las dos y cambian de lado cada año."
+  },
+  {
+   "caso": "T004",
+   "clave": "f3e4030c27",
+   "concursos": 14,
+   "caja": 4,
+   "nota": "Lubricantes y repuestos de maquinaria; B gana casi todo y A los repuestos restantes, siempre al valor referencial."
+  },
+  {
+   "caso": "T005",
+   "clave": "d608ec63a0",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Diésel para tramos viales: cada una repite el mismo tramo, sin que gane otra."
+  },
+  {
+   "caso": "T006",
+   "clave": "543c10f63d",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Servicios de voladura para las mismas trochas que se turnan entre las dos."
+  },
+  {
+   "caso": "T007",
+   "clave": "c45c2a3043",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Paquetes de alimentos con descripciones vagas que se alternan entre las dos."
+  },
+  {
+   "caso": "T008",
+   "clave": "f90f242406",
+   "concursos": 21,
+   "caja": 4,
+   "nota": "Uniformes navales repartidos por línea (cada una retiene ciertas prendas) y alternancia en otras; otra gana solo casacas."
+  },
+  {
+   "caso": "T009",
+   "clave": "2cb1ecda1d",
+   "concursos": 12,
+   "caja": 4,
+   "nota": "El mismo servicio médico ocupacional, partido por región el mismo día entre las dos."
+  },
+  {
+   "caso": "T010",
+   "clave": "20c366ac8a",
+   "concursos": 7,
+   "caja": 4,
+   "nota": "Suministro de alimentos de la misma clase que se alternan entre las dos."
+  },
+  {
+   "caso": "T011",
+   "clave": "abfe89a9ff",
+   "concursos": 8,
+   "caja": 4,
+   "nota": "Raciones de alimentos que gana casi siempre B y A una; A además gana textiles."
+  },
+  {
+   "caso": "T012",
+   "clave": "b735f16960",
+   "concursos": 10,
+   "caja": 4,
+   "nota": "Semillas forrajeras de la misma clase que se alternan entre las dos."
+  },
+  {
+   "caso": "T013",
+   "clave": "4ebbc2b65c",
+   "concursos": 18,
+   "caja": 4,
+   "nota": "Diésel y gasohol con solo dos postores, alternados entre las dos durante tres años."
+  },
+  {
+   "caso": "T014",
+   "clave": "b8b42bf9b5",
+   "concursos": 12,
+   "caja": 4,
+   "nota": "Ladrillos y materiales de obra que gana casi siempre B; A gana dos y otra una."
+  },
+  {
+   "caso": "T015",
+   "clave": "cb5a5a887a",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Seguros vehiculares y de vida que se alternan entre las dos."
+  },
+  {
+   "caso": "T016",
+   "clave": "861d70c091",
+   "concursos": 10,
+   "caja": 4,
+   "nota": "Combustible alternado entre las dos; otra gana una vez."
+  },
+  {
+   "caso": "T017",
+   "clave": "7aa4b4fbfb",
+   "concursos": 11,
+   "caja": 4,
+   "nota": "Víveres y alimento animal de la misma entidad, casi todo para B con A en dos ocasiones."
+  },
+  {
+   "caso": "T018",
+   "clave": "34d047e1f3",
+   "concursos": 22,
+   "caja": 4,
+   "nota": "Bienes muy variados para obras educativas, con A ganando casi todo y alternancia en aparatos sanitarios; siempre los mismos tres postores."
+  },
+  {
+   "caso": "T019",
+   "clave": "1c2f0856f9",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Carne y pollo: A gana todo hasta 2025 y B todo en 2026, con solo dos postores."
+  },
+  {
+   "caso": "T020",
+   "clave": "b35df34a0e",
+   "concursos": 11,
+   "caja": 4,
+   "nota": "Ladrillos de la misma clase alternados entre las dos aunque a veces haya más postores."
+  },
+  {
+   "caso": "T021",
+   "clave": "b5cf099d49",
+   "concursos": 8,
+   "caja": 4,
+   "nota": "Material médico en concursos del mismo día repartidos entre las dos."
+  },
+  {
+   "caso": "T022",
+   "clave": "a6ef3a47e1",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Los mismos dos biológicos oncológicos: A gana los primeros y B los siguientes."
+  },
+  {
+   "caso": "T023",
+   "clave": "4f2bb8fb54",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Leche para personal que se alternan entre las dos."
+  },
+  {
+   "caso": "T024",
+   "clave": "ba44a654d0",
+   "concursos": 8,
+   "caja": 4,
+   "nota": "Mantenimiento e infraestructura del mismo cuartel alternados entre las dos, casi siempre con dos postores."
+  },
+  {
+   "caso": "T025",
+   "clave": "b39fa83c63",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "El mismo servicio de certificación de competencias, con perfiles que cambian de ganadora entre años."
+  },
+  {
+   "caso": "T026",
+   "clave": "f76dc5b75e",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Paquetes de alimentos repartidos el mismo día entre las dos, con carnes y verduras que cambian de lado entre años."
+  },
+  {
+   "caso": "T027",
+   "clave": "a10eef68b0",
+   "concursos": 8,
+   "caja": 4,
+   "nota": "Concreto premezclado alternado entre las dos."
+  },
+  {
+   "caso": "T028",
+   "clave": "f7f9f8b56b",
+   "concursos": 10,
+   "caja": 2,
+   "nota": "Especialización: A gana siempre frutas y B siempre verduras."
+  },
+  {
+   "caso": "T029",
+   "clave": "e3bf6b0545",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Vales de consumo: A gana todo en 2024 y B todo en 2025, con solo dos postores."
+  },
+  {
+   "caso": "T030",
+   "clave": "f8f5719dc2",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Concreto y materiales de obra del mismo día repartidos entre las dos."
+  },
+  {
+   "caso": "T031",
+   "clave": "a4037de6ca",
+   "concursos": 16,
+   "caja": 4,
+   "nota": "El mismo servicio de destrucción de bienes, casi siempre para B y a veces para A, sin que gane otra."
+  },
+  {
+   "caso": "T032",
+   "clave": "6e91ebbb68",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Diésel alternado entre las dos, incluso el mismo día."
+  },
+  {
+   "caso": "T033",
+   "clave": "81525785b2",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Diésel y gasolina alternados entre las dos."
+  },
+  {
+   "caso": "T034",
+   "clave": "00098e17df",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Material e insumos médicos alternados entre las dos."
+  },
+  {
+   "caso": "T035",
+   "clave": "3f5d9cda32",
+   "concursos": 15,
+   "caja": 4,
+   "nota": "Diésel que gana casi siempre B y a veces A, sin que gane otra."
+  },
+  {
+   "caso": "T036",
+   "clave": "5266727c29",
+   "concursos": 12,
+   "caja": 4,
+   "nota": "Materiales de obra variados que gana casi siempre B y A dos veces."
+  },
+  {
+   "caso": "T037",
+   "clave": "1f571d599e",
+   "concursos": 7,
+   "caja": 4,
+   "nota": "Diésel alternado entre las dos, con dos adjudicaciones muy por encima del valor referencial."
+  },
+  {
+   "caso": "T038",
+   "clave": "303b752a95",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "El mismo servicio de hemodiálisis en cinco paquetes casi simultáneos repartidos entre las dos."
+  },
+  {
+   "caso": "T039",
+   "clave": "68e7616046",
+   "concursos": 5,
+   "caja": 4,
+   "nota": "Víveres para el mismo personal alternados entre las dos."
+  },
+  {
+   "caso": "T040",
+   "clave": "871a6962b8",
+   "concursos": 10,
+   "caja": 4,
+   "nota": "Diésel para obras alternado entre las dos; otra gana una vez."
+  },
+  {
+   "caso": "T041",
+   "clave": "d0975d27f3",
+   "concursos": 7,
+   "caja": 4,
+   "nota": "Diésel alternado entre las dos aunque haya más postores."
+  },
+  {
+   "caso": "T042",
+   "clave": "ae3212ec81",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Bienes para vías con descripciones vagas, alternados entre las dos y siempre al valor referencial."
+  },
+  {
+   "caso": "T043",
+   "clave": "678c7e56fa",
+   "concursos": 7,
+   "caja": 4,
+   "nota": "Alimentos para programas sociales: B gana en 2024 y A todo en 2025."
+  },
+  {
+   "caso": "T044",
+   "clave": "0c451174a2",
+   "concursos": 6,
+   "caja": 4,
+   "nota": "Maquinaria pesada del mismo proyecto repartida entre las dos, incluido un tractor para cada una."
+  },
+  {
+   "caso": "T045",
+   "clave": "ee456f0c1a",
+   "concursos": 13,
+   "caja": 4,
+   "nota": "Combustible por rondas: todos los lotes de cada ronda van a la misma empresa y la ronda siguiente a la otra."
+  },
+  {
+   "caso": "T046",
+   "clave": "a4ec189c69",
+   "concursos": 15,
+   "caja": 4,
+   "nota": "Combustible para obras en pocas semanas alternado entre las dos."
+  },
+  {
+   "caso": "T047",
+   "clave": "fa8eb5657b",
+   "concursos": 10,
+   "caja": 4,
+   "nota": "Diez tractores agrícolas el mismo día repartidos cinco y cinco, casi siempre con dos postores."
+  },
+  {
+   "caso": "T048",
+   "clave": "12ac864a58",
+   "concursos": 9,
+   "caja": 4,
+   "nota": "Carnes, pescados y menestras; A gana los pescados y el cerdo cambia de ganadora entre años."
+  },
+  {
+   "caso": "T049",
+   "clave": "dd316128a8",
+   "concursos": 12,
+   "caja": 4,
+   "nota": "Materiales, indumentaria y bolsas de limpieza pública que se alternan entre las dos."
+  },
+  {
+   "caso": "T050",
+   "clave": "4b10c9c921",
+   "concursos": 7,
+   "caja": 4,
+   "nota": "Diésel alternado entre las dos."
+  }
+ ]
+}

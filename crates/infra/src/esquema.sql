@@ -17,6 +17,10 @@ CREATE TABLE IF NOT EXISTS consorcio (anio INTEGER, consorcio_id VARCHAR, consor
 -- SPEC-0027: quién evaluó cada convocatoria. Son funcionarios en su cargo, pero sin documento de identidad: dos personas
 -- con el mismo nombre se confunden, y un vínculo nunca se da por cierto por el nombre (Constitución III.2).
 CREATE TABLE IF NOT EXISTS comite (anio INTEGER, convocatoria VARCHAR, integrante VARCHAR);
+-- SPEC-0034: buena pro por ítem de CONOSCE (ADJUDICACIONES), con el valor referencial. entidad_id lleva el RUC de la entidad.
+CREATE TABLE IF NOT EXISTS buena_pro (anio INTEGER, convocatoria VARCHAR, item VARCHAR, entidad_id VARCHAR, entidad VARCHAR, objeto VARCHAR,
+  tipo VARCHAR, descripcion_item VARCHAR, estado VARCHAR, referencial DOUBLE, adjudicado DOUBLE, proveedor_id VARCHAR, proveedor VARCHAR,
+  convocada DATE, fecha DATE);
 -- SPEC-0030: el registro de visitas, de un archivo que bajó la persona. Sin números de documento.
 CREATE TABLE IF NOT EXISTS visita (archivo VARCHAR, fila INTEGER, fecha DATE, hora VARCHAR, visitante VARCHAR, institucion VARCHAR,
   funcionario VARCHAR, cargo VARCHAR, entidad VARCHAR, motivo VARCHAR);

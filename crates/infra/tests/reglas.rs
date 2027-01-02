@@ -30,7 +30,7 @@ const LP: &str = "Licitación Pública";
 #[test]
 fn todas_las_reglas_corren_sobre_datos_vacios() {
     let reglas = cargar_reglas(None).unwrap();
-    assert_eq!(reglas.len(), 14);
+    assert_eq!(reglas.len(), 15);
     let mut a = AlmacenDuck::en_memoria().unwrap();
     for r in &reglas {
         assert_eq!(a.evaluar(r).unwrap(), 0, "{}", r.id);
@@ -117,6 +117,31 @@ fn rubro(ocid: &str, unspsc: &str) -> String {
 }
 
 /// SPEC-0023: la misma empresa gana sola, una y otra vez, el mismo rubro de la misma entidad.
+/// SPEC-0033 y SPEC-0034: dos empresas que ofertan juntas y se turnan la buena pro de lo mismo, con poca competencia.
+#[test]
+fn ganadores_se_turnan() {
+    let (mut d, mut n) = (String::new(), 0);
+    let mut concurso = |entidad: &str, desc: &str, gana: &str, postores: &[&str]| {
+        n += 1;
+        d += &format!("INSERT INTO buena_pro VALUES (2025,'{n}','1','PE-RUC-{entidad}','E{entidad}','Bien','{LP}','{desc}','Contratado',100,90,\
+            'PE-RUC-{gana}','P{gana}','2025-01-01','2025-02-01');");
+        for p in postores { d += &format!("INSERT INTO oferta VALUES (2025,'{n}','1','PE-RUC-{p}','P{p}',NULL);"); }
+    };
+    // Alerta: A y B ofertan juntas en cinco concursos de diésel, con un tercero, y se turnan.
+    for gana in ["A", "B", "A", "B", "A"] { concurso("E1", "DIESEL B5 S50", gana, &["A", "B", "Z"]); }
+    // Se especializan: C gana siempre gasolina y D siempre diésel.
+    for (gana, desc) in [("C", "GASOLINA 90"), ("D", "DIESEL B5"), ("C", "GASOLINA 90"), ("D", "DIESEL B5"), ("C", "GASOLINA 84")] {
+        concurso("E2", desc, gana, &["C", "D"]);
+    }
+    // Se turnan, pero compiten muchas: mediana de seis postores.
+    for gana in ["F", "G", "F", "G", "F"] { concurso("E3", "ADQUISICIÓN DE CEMENTO PORTLAND", gana, &["F", "G", "U", "V", "W", "X"]); }
+    // Se turnan, pero otra gana a menudo: dos de seis.
+    for gana in ["H", "I", "H", "I", "Y", "Y"] { concurso("E4", "ARENA GRUESA", gana, &["H", "I", "Y"]); }
+    // Juntas solo cuatro veces.
+    for gana in ["J", "K", "J", "K"] { concurso("E5", "LADRILLO", gana, &["J", "K"]); }
+    assert_eq!(evaluar("ganadores-se-turnan", &d), son(&["PE-RUC-A+PE-RUC-B"]));
+}
+
 #[test]
 fn unico_repetido() {
     let (mut d, mut n) = (String::new(), 0);
@@ -673,6 +698,7 @@ fn toda_regla_declara_las_fuentes_que_lee() {
         "oferta" => Some("ofertas"),
         "consorcio" => Some("consorcios"),
         "comite" => Some("comites"),
+        "buena_pro" => Some("buenapro"),
         "directa" => Some("directas"),
         "contrato_seace" => Some("contratos"),
         "sancion" => Some("sancion"),

@@ -2,6 +2,8 @@
 
 ## [Sin publicar]
 ### Añadido
+- Regla `ganadores-se-turnan` (v2, experimental, SPEC-0034): dos empresas que ofertan juntas en 5 o más concursos de una entidad, por la misma clase de ítem y con una mediana de 4 postores o menos. Cada una gana al menos 2, y una de las dos gana el 90 % o más. Son 137 alertas, y la pregunta queda en pie en 49 de 50 (IC95 89–100 %). La v1, sin esas dos condiciones, dio 33 de 50 (SPEC-0033) y no nació.
+- `corrup sync` carga la buena pro por ítem de CONOSCE (`ADJUDICACIONES`, tabla `buena_pro`, fuente `buenapro`), con el valor referencial y el monto adjudicado. Sirve sin el OECE.
 - `corrup visitantes` (SPEC-0032): visitas cuya institución se llama como una empresa (RUC 20) que contrata con el Estado, con todos los RUC que comparten ese nombre y cuántas órdenes tuvo en los 90 días alrededor de la visita. Solo son pistas: cada fila avisa de que el nombre no prueba identidad. No cruza personas naturales.
 - `corrup visitas <archivo>` (SPEC-0030): carga en la tabla `visita` el registro de visitas que la persona bajó con su navegador (xlsx, xls, ods o CSV; el registro pide un captcha por consulta y `corrup` no lo elude). Reconoce las columnas por su nombre, con sinónimos, y busca la cabecera bajo un título. Descarta los números de documento, y se niega a cargar un archivo sin fecha, visitante o funcionario. Cargar dos veces el mismo archivo no duplica. Probado con archivos sintéticos; con uno real puede que haga falta otro sinónimo.
 - Integrantes de los consorcios ganadores, de CONOSCE (SPEC-0026): tabla `consorcio`, cargada por `corrup sync`. El expediente y el informe los muestran con sus sanciones y fechas; `corrup proveedor` añade lo ganado en consorcio (`en_consorcio`).

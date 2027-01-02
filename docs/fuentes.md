@@ -38,6 +38,8 @@
 
 - Desde DT-008, si una lista cambia (falta una columna que se usa, fechas que ya no se leen, menos de la mitad de filas, o un 404 donde antes cargaba), `sync` la marca `fuente_cambio` y conserva la foto anterior. Las columnas nuevas se cargan y quedan en `aviso_fuente`. Si el cambio es legítimo, hay que adaptar `Lista` en `crates/infra/src/conosce.rs`.
 
+- **Buena pro por ítem** (`adjudicaciones/{año}/ADJUDICACIONES{año}_0.xlsx`, tabla `buena_pro`, fuente `buenapro`). Trae la entidad, el tipo de procedimiento, la descripción del ítem, el valor referencial y lo adjudicado en soles, el RUC ganador y las fechas. Se carga como las ofertas. No necesita el OECE (SPEC-0031, SPEC-0034).
+
 ## SEACE
 - Los enlaces salen de la tabla `documento`: 1,23 millones en `prod1.seace.gob.pe` y 0,33 millones en `prod4.seace.gob.pe:9000` (contratos y anexos).
 - Títulos útiles, con cuántos ZIP o PDF hay de cada uno:

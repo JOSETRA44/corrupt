@@ -87,8 +87,8 @@ comprobar(analizadas.get("fraccionamiento-corte-de-mes") == 1, "el binario da 1 
 comprobar(analizadas.get("fraccionamiento-persona") == 2, "el binario da 2 de fraccionamiento-persona (el sonido, dos meses)")
 comprobar(analizadas.get("fraccionamiento-repartido-corte-de-mes") == 1, "el binario da 1 de fraccionamiento-repartido-corte-de-mes (el fierro, dos proveedores entre mayo y junio)")
 comprobar(analizadas.get("fraccionamiento-anual") == 1, "el binario da 1 de fraccionamiento-anual (la arena, entre mayo y junio)")
-comprobar(len(analizadas) == 14 and all(str(v).startswith("no disponible") for k, v in analizadas.items()
-                                        if k not in comparar_binario.POR_DEFECTO), "las otras ocho reglas dicen que falta el OECE")
+comprobar(len(analizadas) == 15 and all(str(v).startswith("no disponible") for k, v in analizadas.items()
+                                        if k not in comparar_binario.POR_DEFECTO), "las otras nueve reglas dicen que falta su fuente (el OECE o la buena pro de CONOSCE)")
 informe = comparar_binario.comparar(base, comparar_binario.POR_DEFECTO)
 for regla, r in informe.items():
     comprobar(r["iguales"] and r["binario"] == analizadas[regla] and r["version_binario"] == [r["version"]],

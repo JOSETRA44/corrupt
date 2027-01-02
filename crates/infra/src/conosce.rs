@@ -31,7 +31,7 @@ impl Conosce<'_> {
             paso("socios".into(), &|| self.lista_socios(a));
         }
         for anio in meses.iter().map(|m| m.anio).collect::<std::collections::BTreeSet<_>>() {
-            for h in [&OFERTAS, &CONSORCIOS, &COMITES] {
+            for h in [&OFERTAS, &CONSORCIOS, &COMITES, &BUENAPRO] {
                 paso(format!("{}-{anio}", h.fuente), &|| self.anual(a, h, anio));
             }
         }
@@ -172,6 +172,17 @@ const OFERTAS: Hoja = Hoja {
     ruta: "postor/{anio}/POSTOR{anio}_0.xlsx",
     columnas: &[("CODIGO_CONVOCATORIA", Campo::Clave), ("N_ITEM", Campo::Clave), ("RUC_CODIGO_POSTOR", Campo::Proveedor),
         ("POSTOR", Campo::Texto), ("FECHA_PRESENTACION_PROPUESTA", Campo::Dia)],
+};
+
+/// Buena pro por ítem, con valor referencial y monto adjudicado (SPEC-0033 y SPEC-0034). Sirve sin el OECE.
+const BUENAPRO: Hoja = Hoja {
+    fuente: "buenapro",
+    tabla: "buena_pro",
+    ruta: "adjudicaciones/{anio}/ADJUDICACIONES{anio}_0.xlsx",
+    columnas: &[("CODIGOCONVOCATORIA", Campo::Clave), ("N_ITEM", Campo::Texto), ("ENTIDAD_RUC", Campo::Proveedor), ("ENTIDAD", Campo::Texto),
+        ("OBJETOCONTRACTUAL", Campo::Texto), ("TIPOPROCESOSELECCION", Campo::Texto), ("DESCRIPCION_ITEM", Campo::Texto), ("ESTADO_ITEM", Campo::Texto),
+        ("MONTO_REFERENCIAL_ITEM_SOLES", Campo::Numero), ("MONTO_ADJUDICADO_ITEM_SOLES", Campo::Numero), ("RUC PROVEEDOR", Campo::Proveedor),
+        ("PROVEEDOR", Campo::Texto), ("FECHA_CONVOCATORIA", Campo::Dia), ("FECHA_BUENAPRO", Campo::Dia)],
 };
 
 /// Integrantes de los consorcios que ganaron (SPEC-0026).

@@ -1,0 +1,11 @@
+{
+ "regla": "fraccionamiento-anual-v4",
+ "huella_regla": "cc39c372ed5be4414cf2882d1b9af01e21a220b49932be4f78717dadc7c75585",
+ "semilla": "spec0024-anual-1",
+ "filtro": "entidad_id <> 'PE-RUC-20191711328'",
+ "marco": 50,
+ "excluidas": 7267,
+ "casos": 50,
+ "huella_lista": "6838e5a37f01ab18915fe39e4f5ec19d4949499f870b2b8ee2d71491c52161a5",
+ "ocid": []
+}

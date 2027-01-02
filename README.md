@@ -150,7 +150,7 @@ corrup expediente no-existe -f json     # sobre de error, código 3
 
 ## Límites que debes conocer
 
-- El OECE suele contar más postores que ofertas hubo: en 20 de 21 procesos revisados. Por eso `postor-unico` pierde casos. `socios-comunes` y `unico-repetido` ya usan quién ofertó de verdad, según CONOSCE ([detalle](docs/observaciones/OBS-0001-ofertas-del-oece-infladas.md)).
+- El OECE suele contar más postores que ofertas hubo: en 20 de 21 procesos revisados. Por eso `postor-unico`, `socios-comunes` y `unico-repetido` usan quién ofertó de verdad, según CONOSCE ([detalle](docs/observaciones/OBS-0001-ofertas-del-oece-infladas.md)).
 - El OECE no publica las ofertas económicas ni las adendas como datos; solo están en los PDF.
 - Lee PDF, DOCX y Word 97-2003 (`.doc`), sueltos y dentro de ZIP. De un RAR, o de un `.doc` de Word 6 o 95 o cifrado, solo guarda la copia y lo declara.
 - Las páginas escaneadas se leen con el OCR en español de Windows, sin enviar nada a la red. Puede equivocarse en nombres y cifras: compruébalos en la copia. En Linux se leen con Tesseract, si está instalado con español (`tesseract-ocr-spa`); en macOS no se ha probado.

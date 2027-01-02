@@ -1,0 +1,20 @@
+{
+ "spec": "SPEC-0007",
+ "semilla": "spec0007-repeticion-g-1",
+ "n_por_regla": 20,
+ "casos": 20,
+ "origen": {
+  "oferta-de-resguardo": {
+   "muestra": "oferta-de-resguardo-spec0035-resguardo-1",
+   "sello_sha256": "0dd8b83e7f08dc655351d6715bfb1fc0750b78889245df93294d2b68610d4a3f"
+  }
+ },
+ "partes": [
+  "G"
+ ],
+ "minimo_acuerdo": 0.85,
+ "repetir_py_sha256": "63518ca440ca9a46f8a2feaa932fce5d451c3712da9e7933e1fbe2f43e255867",
+ "sha256_hoja": "24d344c9a36f445c26d1baecd204182eb63bda3ce90e1467b769bd00c5071803",
+ "sha256_llave": "29d4578f8202d413d3b2d981509cd731d3fae947c7e9787a2c8c9ff4f83df529",
+ "sellado": "2027-01-02T08:37:14+00:00"
+}

@@ -2,7 +2,7 @@
 
 Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos de `medir.py`):
 
-  repetir.py preparar <semilla> [n] [--partes=A,B|C|D|E]
+  repetir.py preparar <semilla> [n] [--partes=A,B|C|D|E|F|G|H]
                                       n casos (20 por defecto) de cada muestra revisada de REGLAS, en una hoja nueva,
                                       barajados y sin las cajas ni las notas del agente
   repetir.py abrir <carpeta>          junta la revisión de la persona con la llave: acuerdo, kappa y precisión
@@ -33,6 +33,14 @@ REGLAS = [
     # SPEC-0017: la regla del cruce (varios proveedores y cambio de mes), también por tres casos. Aparte (--partes=E).
     ("fraccionamiento-repartido-corte-de-mes", "fraccionamiento-repartido-corte-de-mes-spec0017-rcorte-1", lambda c: c.get("rama") == "candidata",
      "E", "docs/specs/SPEC-0017-repartida-corte-de-mes.md, Protocolo (cajas y criterio: reglas 1 a 8 de SPEC-0005 y la 9 de SPEC-0013)"),
+    # SPEC-0034 a SPEC-0036: las tres reglas de competencia entre oferentes, con solo CONOSCE. Una parte cada una (F, G, H).
+    ("ganadores-se-turnan v2", "ganadores-se-turnan-spec0034-turnos-v2-1", lambda c: True,
+     "F", "docs/specs/SPEC-0034-ganadores-se-turnan-v2.md, Protocolo (cajas de SPEC-0033; el número de postores no es explicación)"),
+    ("oferta-de-resguardo", "oferta-de-resguardo-spec0035-resguardo-1", lambda c: True,
+     "G", "docs/specs/SPEC-0035-oferta-de-resguardo.md, Protocolo (cajas y criterio)"),
+    ("consorcio-y-oferta-propia", "consorcio-y-oferta-propia-spec0036-consorcio-1", lambda c: True,
+     "H", "docs/specs/SPEC-0036-consorcio-y-oferta-propia.md, Protocolo (cajas y criterio). Si puedes, abre el acta del ítem en el "
+          "SEACE con tu navegador y anota en la nota «acta: dos ofertas», «acta: una» o «acta: no vista»"),
 ]
 PARTES_POR_DEFECTO = ("A", "B")
 CAJAS = {1: "dato incorrecto", 2: "regla mal aplicada o sin pregunta", 3: "explicación inocente visible", 4: "pregunta en pie"}

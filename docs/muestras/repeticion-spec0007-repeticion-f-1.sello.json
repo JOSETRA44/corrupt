@@ -1,0 +1,20 @@
+{
+ "spec": "SPEC-0007",
+ "semilla": "spec0007-repeticion-f-1",
+ "n_por_regla": 20,
+ "casos": 20,
+ "origen": {
+  "ganadores-se-turnan v2": {
+   "muestra": "ganadores-se-turnan-spec0034-turnos-v2-1",
+   "sello_sha256": "ffea5cef335422dbc0567e392af68e8491fe528c34a39189b4b17b2de86c25cb"
+  }
+ },
+ "partes": [
+  "F"
+ ],
+ "minimo_acuerdo": 0.85,
+ "repetir_py_sha256": "63518ca440ca9a46f8a2feaa932fce5d451c3712da9e7933e1fbe2f43e255867",
+ "sha256_hoja": "71fd283fc390bcb5f341e8ae1286af7dbb8cfeaadbc207d4904572ae5c69bc15",
+ "sha256_llave": "408465486cb990e1a41d61f41d9b6100fe5f9435b5f9760c58ffbc86197642a2",
+ "sellado": "2027-01-02T08:37:14+00:00"
+}

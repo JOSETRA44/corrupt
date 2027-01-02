@@ -57,8 +57,23 @@ Con el script nuevo, las hojas 1 y C se regeneraron y dieron las huellas de sus 
 
 Con el script nuevo, las hojas 1, C y D dan las huellas de sus sellos.
 
-## Cómo ejecutarla (unos 40 minutos, más unos 20 por cada parte C, D y E)
-1. En el equipo donde están las muestras (`CORRUP_MEDIR`; aquí, `~/corrup-datos/medir`), abrir `muestras/repeticion-spec0007-repeticion-1/hoja.md` y, después, `muestras/repeticion-spec0007-repeticion-c-1/hoja.md` `muestras/repeticion-spec0007-repeticion-d-1/hoja.md` y `muestras/repeticion-spec0007-repeticion-e-1/hoja.md`. Lleva nombres de entidades: no se publica.
+## Partes F, G y H: las tres reglas de competencia entre oferentes (añadidas el 2027-01-02)
+[SPEC-0034](SPEC-0034-ganadores-se-turnan-v2.md), [SPEC-0035](SPEC-0035-oferta-de-resguardo.md) y [SPEC-0036](SPEC-0036-consorcio-y-oferta-propia.md) hicieron nacer tres reglas que leen solo CONOSCE. Dieron 49, 49 y 50 de 50. Son las cifras más altas del proyecto, y todas las revisó un agente. Son tres hojas más, que no cambian las anteriores:
+
+| Parte | Regla | Semilla | Casos de la muestra | Sello |
+|---|---|---|---|---|
+| F | `ganadores-se-turnan` v2 | **`spec0007-repeticion-f-1`** | 20 de los 50 de SPEC-0034 | [sello](../muestras/repeticion-spec0007-repeticion-f-1.sello.json) (hoja `71fd283f…`) |
+| G | `oferta-de-resguardo` | **`spec0007-repeticion-g-1`** | 20 de los 50 de SPEC-0035 | [sello](../muestras/repeticion-spec0007-repeticion-g-1.sello.json) (hoja `24d344c9…`) |
+| H | `consorcio-y-oferta-propia` | **`spec0007-repeticion-h-1`** | 20 de los 50 de SPEC-0036 | [sello](../muestras/repeticion-spec0007-repeticion-h-1.sello.json) (hoja `53f5a1fd…`) |
+
+- **Casos revisados por el agente.** Son los mismos que vio el agente, y no casos nuevos: la repetición mide si una persona llega a lo mismo **en los mismos casos**. La persona no ve la caja ni la nota del agente, ni la respuesta esperada. Se prepararon con `repetir.py preparar <semilla> 20 --partes=F` (G o H).
+- **Regla de decisión, fijada antes de que nadie repita.** La de la parte A: la cifra del agente se da por **repetida** si la persona coincide en «pregunta en pie o no» en al menos **17 de 20**. Si no, queda **en duda**, y [validación](../validacion.md) lo dice junto a la cifra.
+- **Parte H, además.** La revisión del agente solo comprobó que el dato se sostiene: que la empresa y su consorcio figuran los dos como postores. Una persona puede hacer lo que el agente no pudo, que es abrir el acta del ítem en el SEACE con su navegador. La hoja pide anotar en la nota «acta: dos ofertas», «acta: una» o «acta: no vista». Regla fijada aquí: si **alguna** acta vista muestra una sola oferta de la empresa, la cifra de SPEC-0036 queda en duda aunque haya 17 de 20 de acuerdo. Las actas no son obligatorias: la parte H vale sin ellas, con la regla de 17 de 20.
+- **Tiempo.** Unos 20 minutos por parte. La H toma unos 40 si se abren las actas.
+- Con el script nuevo, las hojas 1, C, D y E siguen dando las huellas de sus sellos (`11c5cbea…`, `803caf78…`, `31511e88…` y `3f871573…`).
+
+## Cómo ejecutarla (unos 40 minutos, más unos 20 por cada parte C a H)
+1. En el equipo donde están las muestras (`CORRUP_MEDIR`; aquí, `~/corrup-datos/medir`), abrir `muestras/repeticion-spec0007-repeticion-1/hoja.md` y, después, `muestras/repeticion-spec0007-repeticion-c-1/hoja.md` `muestras/repeticion-spec0007-repeticion-d-1/hoja.md`, `muestras/repeticion-spec0007-repeticion-e-1/hoja.md` y las de las partes F, G y H (`repeticion-spec0007-repeticion-f-1`, `-g-1` y `-h-1`). Llevan nombres de entidades: no se publican.
 2. Llenar `revision.csv` en esa misma carpeta (ya trae los 40 casos y las columnas).
 3. Ejecutar `python -I -X utf8 scripts/repetir.py abrir <carpeta>`. Comprueba la llave contra el sello y escribe `resultado.json`, sin nombres, para publicar.
 
@@ -67,7 +82,7 @@ En otro equipo, la hoja se regenera igual con `repetir.py preparar spec0007-repe
 ## Criterios de aceptación
 - [x] CA-1. `repetir.py preparar` genera la hoja sin la decisión del agente, con el texto original de cada caso, y la sella.
 - [x] CA-2. `scripts/pruebas/probar_repetir.py`, sin red y en CI, comprueba CA-1, que la revisión incompleta no se abre, y que el acuerdo, el kappa, el umbral de 17 de 20 y la lista de desacuerdos son correctos.
-- [ ] CA-3. Una persona revisa los 40 casos, y el resultado se publica con el veredicto por regla. **Depende de una persona; el agente no puede hacerlo.**
+- [ ] CA-3. Una persona revisa los 40 casos (y los 20 de cada parte de la C a la H), y el resultado se publica con el veredicto por regla. **Depende de una persona; el agente no puede hacerlo.**
 
 ## Fuera de alcance
 - Que el agente rellene la hoja: sería medirse a sí mismo.

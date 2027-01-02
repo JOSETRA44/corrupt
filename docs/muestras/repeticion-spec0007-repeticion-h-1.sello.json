@@ -1,0 +1,20 @@
+{
+ "spec": "SPEC-0007",
+ "semilla": "spec0007-repeticion-h-1",
+ "n_por_regla": 20,
+ "casos": 20,
+ "origen": {
+  "consorcio-y-oferta-propia": {
+   "muestra": "consorcio-y-oferta-propia-spec0036-consorcio-1",
+   "sello_sha256": "09055dd1c2988528425c0c5d6bee4823f682e1c6eae44618a721c823ef937cc3"
+  }
+ },
+ "partes": [
+  "H"
+ ],
+ "minimo_acuerdo": 0.85,
+ "repetir_py_sha256": "63518ca440ca9a46f8a2feaa932fce5d451c3712da9e7933e1fbe2f43e255867",
+ "sha256_hoja": "53f5a1fda86431be577a1eacfe75ba4285194ad50f6961c32c7cd54aa4df27a4",
+ "sha256_llave": "13bb698c431c94b59e59b64be3c3644334c628f1b72eedd7695ea37cdffec90d",
+ "sellado": "2027-01-02T08:37:14+00:00"
+}

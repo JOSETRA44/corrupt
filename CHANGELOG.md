@@ -2,6 +2,7 @@
 
 ## [Sin publicar]
 ### Añadido
+- Regla `consorcio-y-oferta-propia` (v1, experimental, SPEC-0036): en el mismo ítem gana un consorcio y una de sus integrantes presentó además su propia oferta. Son 298 alertas, y la pregunta queda en pie en 50 de 50 (IC95 93–100 %). Lee `buena_pro`, `oferta` y `consorcio`.
 - Regla `oferta-de-resguardo` (v1, experimental, SPEC-0035): una empresa que oferta en 6 o más concursos de una entidad y no gana ninguno. En el 80 % o más ganó la misma empresa, con una mediana de 4 postores o menos. Son 132 alertas, y la pregunta queda en pie en 49 de 50 (IC95 89–100 %).
 - Regla `ganadores-se-turnan` (v2, experimental, SPEC-0034): dos empresas que ofertan juntas en 5 o más concursos de una entidad, por la misma clase de ítem y con una mediana de 4 postores o menos. Cada una gana al menos 2, y una de las dos gana el 90 % o más. Son 137 alertas, y la pregunta queda en pie en 49 de 50 (IC95 89–100 %). La v1, sin esas dos condiciones, dio 33 de 50 (SPEC-0033) y no nació.
 - `corrup sync` carga la buena pro por ítem de CONOSCE (`ADJUDICACIONES`, tabla `buena_pro`, fuente `buenapro`), con el valor referencial y el monto adjudicado. Sirve sin el OECE.

@@ -8,7 +8,7 @@ Actualizado el 2027-01-02. Si cambias algo de aquí, cambia también la fecha.
 |---|---|---|
 | 1. Bases | hecha | Constitución, capas, pruebas, CI |
 | 2. Datos | hecha | OECE mensual; sanciones, socios, ofertas, consorcios, comités, compras directas, contratos y órdenes de CONOSCE |
-| 3. Reglas | **experimentales** | Dieciséis reglas; solo las seis de fraccionamiento, `ganadores-se-turnan`, `oferta-de-resguardo`, `unico-repetido`, `postor-unico` y `socios-comunes` tienen 30 o más casos revisados ([fase 1](specs/SPEC-0002-validar-reglas.md#fase-1)) |
+| 3. Reglas | **experimentales** | Diecisiete reglas; solo las seis de fraccionamiento, `ganadores-se-turnan`, `oferta-de-resguardo`, `consorcio-y-oferta-propia`, `unico-repetido`, `postor-unico` y `socios-comunes` tienen 30 o más casos revisados ([fase 1](specs/SPEC-0002-validar-reglas.md#fase-1)) |
 | 4. Documentos | a medias | Lee PDF, ZIP y escaneados. Aún no extrae ofertas, adendas ni firmantes como datos |
 | 5. Agente | hecha | Quince herramientas MCP de solo lectura, y una consola navegable (`corrup` sin comando) con las mismas consultas ([SPEC-0019](specs/SPEC-0019-consola-y-territorio.md)) |
 | 6. Solicitudes de información | a medias | Redacta el borrador; no envía ni sigue el plazo |
@@ -30,6 +30,7 @@ Base local medida el 2026-12-30 (enero de 2024 a noviembre de 2026): 230 839 pro
 | `unico-repetido` | 230 (v1) | Nueva: la misma empresa gana como única ofertante, 3 veces o más, el mismo rubro de la misma entidad. Pregunta en pie en 45 de 50 (IC95 78–97 %), 41 con los dudosos en contra (SPEC-0023) |
 | `ganadores-se-turnan` | 137 (v2) | Nueva: dos empresas que ofertan juntas, en la misma entidad, por la misma clase de ítem y con poca competencia, y se turnan la buena pro. Usa solo CONOSCE (postores y adjudicaciones), sin el OECE. Pregunta en pie en 49 de 50 (IC95 89–100 %, SPEC-0034); la v1 dio 33 de 50 (SPEC-0033). No ve los precios ofertados |
 | `oferta-de-resguardo` | 132 (v1) | Nueva: una empresa oferta 6 o más veces en una entidad, casi siempre frente a la misma ganadora y con poca competencia, y nunca gana. Solo CONOSCE. Pregunta en pie en 49 de 50 (IC95 89–100 %, SPEC-0035). No ve los precios ofertados |
+| `consorcio-y-oferta-propia` | 298 (v1) | Nueva: en un ítem gana un consorcio y una de sus integrantes presentó además su propia oferta. Solo CONOSCE. Pregunta en pie en 50 de 50 (IC95 93–100 %, SPEC-0036). La revisión solo comprueba que el dato se sostiene; que sean dos ofertas reales descansa en el contraste de SPEC-0001 |
 | `plazo-corto` | 3 734 | Sin validar; marca por diseño a los más rápidos de cada grupo |
 | `proveedor-nuevo` | 2 119 (v2) | Sin validar (v2 desde DT-015: el texto aclara que la lista de socios es la vigente). Usa un sustituto de la fecha de creación |
 | `concentracion` | 19 | Sin validar |
@@ -94,6 +95,7 @@ SPEC-0001 no se puede cerrar desde un equipo al que el OECE rechace (403, 2026-1
 32. [SPEC-0033](specs/SPEC-0033-ganadores-que-se-turnan.md): **negativo.** `ganadores-se-turnan` v1, con CONOSCE: 252 alertas, pregunta en pie en 33 de 50 (IC95 51–79 %). Se cuelan la especialización (cada una gana su producto) y la competencia amplia. Sigue una v2 con esas dos condiciones, medida con otra muestra.
 33. [SPEC-0034](specs/SPEC-0034-ganadores-se-turnan-v2.md): nació `ganadores-se-turnan` (v2, experimental): 137 alertas y 49 de 50 en pie (IC95 89–100 %). Exige la misma clase de ítem y una mediana de 4 postores o menos. `corrup sync` carga ahora la buena pro por ítem de CONOSCE (tabla `buena_pro`). El binario real da las mismas 137 alertas que `medir.py`. Falta que una persona repita la revisión.
 34. [SPEC-0035](specs/SPEC-0035-oferta-de-resguardo.md): nació `oferta-de-resguardo` (v1, experimental): 132 alertas y 49 de 50 en pie (IC95 89–100 %). Es la «oferta de resguardo» de la OCDE, vista sin precios. El binario real da las mismas 132 alertas que `medir.py`. Falta que una persona repita la revisión.
+35. [SPEC-0036](specs/SPEC-0036-consorcio-y-oferta-propia.md): nació `consorcio-y-oferta-propia` (v1, experimental): 298 alertas, 50 de 50 en pie (IC95 93–100 %). La norma del reglamento que podría prohibirlo no se pudo leer aquí: la ficha cita solo el principio de competencia.
 
 ## Rumbo abierto
 Ideas sin spec. No son compromisos ni un límite; cuando una se retome, se escribe su spec.

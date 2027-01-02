@@ -1,6 +1,6 @@
 # SPEC-0036: una empresa que oferta sola en el ítem que gana su propio consorcio
 
-Estado: **protocolo fijado; falta contar y sellar** · 2027-01-02 · De la familia de las ofertas que no compiten (SPEC-0033 a SPEC-0035)
+Estado: **medida; nace como experimental** (50 de 50) · 2027-01-02 · De la familia de las ofertas que no compiten (SPEC-0033 a SPEC-0035)
 
 ## Problema
 Si una empresa presenta su propia oferta en un ítem y a la vez es integrante del consorcio que lo gana, hubo dos ofertas de la misma empresa. Esas dos ofertas no compitieron entre sí. CONOSCE permite verlo sin el OECE:
@@ -39,10 +39,22 @@ Sin umbrales que ajustar.
 La de SPEC-0006: **nace como experimental** solo si hay (a) al menos **100 alertas** y (b) pregunta en pie en al menos el **80 %** de la muestra, con el extremo inferior del IC95 en al menos el **60 %**. Si nace, entra en `reglas/` con sus pruebas y se confirma con el binario real, alerta por alerta. Si no nace, el negativo se documenta aquí.
 
 ## Criterios de aceptación
-- [ ] CA-1. Conteo de la candidata, antes de sellar.
-- [ ] CA-2. El sello se sube a main antes de revisar.
-- [ ] CA-3. La muestra se revisa a ciegas, con su IC95.
+- [x] CA-1. Conteo de la candidata, antes de sellar.
+- [x] CA-2. El sello se sube a main antes de revisar.
+- [x] CA-3. La muestra se revisa a ciegas, con su IC95.
 - [ ] CA-4. Veredicto, y si nace, regla en el producto confirmada con el binario real.
 
 ## Evidencia
-Se completa al cerrar.
+**Protocolo antes de contar.** El commit `9d554f6` subió esta spec, la candidata y el instrumento (`scripts/consorcio_doble.py`). El `6917209` subió el [sello](../muestras/consorcio-y-oferta-propia-spec0036-consorcio-1.sello.json) antes de revisar. Resultado sin nombres: [`…spec0036-consorcio-1.resultado.json`](../muestras/consorcio-y-oferta-propia-spec0036-consorcio-1.resultado.json).
+
+**CA-1, conteo.** **298 alertas**, en 292 convocatorias de 226 entidades.
+
+**CA-3, revisión ciega.** Revisó un agente las 50: **50 en pie (IC95 93–100 %)**. En todas, el consorcio C y su integrante M figuran los dos como postores del ítem, y ganó C. No hubo un solo caso del artefacto temido, en que solo figurara M.
+
+**CA-4, veredicto según la regla fijada: nace como experimental.** (a) 298 ≥ 100; (b) 50 de 50, con el extremo inferior del IC95 en 93 % ≥ 60 %.
+
+**Lo que esta medida no dice. Es lo más importante de esta spec.**
+- **La revisión solo comprueba la coherencia del dato.** Con el criterio fijado, si C y M figuran los dos como postores, el caso es caja 4. El propio revisor lo advirtió.
+- **Que sean dos ofertas de verdad descansa en SPEC-0001.** Allí el listado de postores de CONOSCE coincidió con los reportes de presentación de propuestas del SEACE en 21 de 21 procesos (IC95 del «no contradice» ≥ 84 %). En esos reportes, la oferta de un consorcio va con el código del consorcio, no con el RUC de una integrante.
+- **No se verificó aquí caso por caso.** El acta de cada proceso lo dirá.
+- **El reglamento podría prohibirlo de forma expresa,** pero su texto no se pudo leer desde este equipo, así que no se cita.

@@ -30,7 +30,7 @@ const LP: &str = "Licitación Pública";
 #[test]
 fn todas_las_reglas_corren_sobre_datos_vacios() {
     let reglas = cargar_reglas(None).unwrap();
-    assert_eq!(reglas.len(), 16);
+    assert_eq!(reglas.len(), 17);
     let mut a = AlmacenDuck::en_memoria().unwrap();
     for r in &reglas {
         assert_eq!(a.evaluar(r).unwrap(), 0, "{}", r.id);
@@ -163,6 +163,25 @@ fn oferta_de_resguardo() {
     // Ganó una vez: no es la que nunca gana.
     for g in ["M", "M", "M", "M", "M", "N"] { concurso("E5", g, &["M", "N"]); }
     assert_eq!(evaluar("oferta-de-resguardo", &d), son(&["PE-RUC-R+PE-RUC-G"]));
+}
+
+/// SPEC-0036: en el mismo ítem gana un consorcio y una de sus integrantes presentó además su propia oferta.
+#[test]
+fn consorcio_y_oferta_propia() {
+    let mut d = String::new();
+    let mut item = |conv: &str, gana: &str, postores: &[&str]| {
+        d += &format!("INSERT INTO buena_pro VALUES (2025,'{conv}','1','PE-RUC-20E','E','Obra','{LP}','OBRA','Contratado',100,90,\
+            'PE-RUC-{gana}','P{gana}','2025-01-01','2025-02-01');");
+        for p in postores { d += &format!("INSERT INTO oferta VALUES (2025,'{conv}','1','PE-RUC-{p}','P{p}',NULL);"); }
+    };
+    // Alerta: gana el consorcio 1000001 y su integrante 20A ofertó sola en el mismo ítem.
+    item("c1", "1000001", &["1000001", "20A", "20Z"]);
+    // La otra integrante no ofertó sola; y en otra convocatoria 20A oferta sola sin que gane su consorcio.
+    item("c2", "20Z", &["20Z", "20A"]);
+    // Gana una empresa sola: no hay consorcio.
+    item("c3", "20A", &["20A", "20B"]);
+    d += "INSERT INTO consorcio VALUES (2025,'PE-RUC-1000001','CONSORCIO UNO','PE-RUC-20A','PA'), (2025,'PE-RUC-1000001','CONSORCIO UNO','PE-RUC-20B','PB');";
+    assert_eq!(evaluar("consorcio-y-oferta-propia", &d), son(&["PE-RUC-20A"]));
 }
 
 #[test]
@@ -664,6 +683,14 @@ fn con_empates(regla: &str) -> Vec<String> {
                     'PE-RUC-20G','{nombre}','2025-01-01','2025-02-0{}');", i + 1, m = [23323.549, 19463.965, 23612.411, 100.0, 90.0, 80.0][i]),
                  format!("INSERT INTO oferta VALUES (2025,'r{i}','1','PE-RUC-20G','PG',NULL);"),
                  format!("INSERT INTO oferta VALUES (2025,'r{i}','1','PE-RUC-20R','PR',NULL);")]
+        }).collect(),
+        // El consorcio gana dos ítems con el nombre escrito de dos formas; su integrante ofertó sola en los dos.
+        "consorcio-y-oferta-propia" => (0..2).flat_map(|i| {
+            let nombre = if i == 0 { "CONSORCIO UNO" } else { "CONSORCIO UNO SAC" };
+            vec![format!("INSERT INTO buena_pro VALUES (2025,'k1','{}','PE-RUC-20E','E','Obra','{LP}','OBRA','Contratado',100,{m},\
+                    'PE-RUC-1000001','{nombre}','2025-01-01','2025-02-0{}');", i + 1, i + 1, m = [23323.549, 19463.965][i]),
+                 format!("INSERT INTO oferta VALUES (2025,'k1','{}','PE-RUC-20A','PA',NULL);", i + 1),
+                 format!("INSERT INTO consorcio VALUES (2025,'PE-RUC-1000001','{nombre}','PE-RUC-20A','{}');", if i == 0 { "PA" } else { "PA SAC" })]
         }).collect(),
         otra => panic!("{otra}: añade sus datos con empates a con_empates"),
     }

@@ -1,0 +1,449 @@
+{
+ "sello": {
+  "spec": "SPEC-0036",
+  "regla": "consorcio-y-oferta-propia",
+  "version": 1,
+  "semilla": "spec0036-consorcio-1",
+  "n": 50,
+  "casos": 50,
+  "alertas_totales": 298,
+  "regla_sha256": "a2c4a86d939b683947105e37c38a3237d608e2b59d9d25ad907d8057ff1a3543",
+  "consorcio_doble_py_sha256": "d320ff275fec1ee09c5026351b39d91722b7f01d62802618a92169d21c7457c1",
+  "archivos_sha256": {
+   "ADJ2024.xlsx": "6ceb475986b07f2dbd9ac5b52532ee10bbf2e18dc5f2731c24b068ce82c9c756",
+   "ADJ2025.xlsx": "d8e40c86aeda38894dcce9fdbe5f52689d15089d4b9e15ae75359a4e1bfba7a7",
+   "ADJ2026.xlsx": "887e22ad8c6d6beb64a751a2d12f60b60fd3e91d1d49d9689c1067106c62b789",
+   "CON2024.xlsx": "7798ab499feba0e69467199d78d9a4c54d0b7501f9e738459ba6eb51270050e6",
+   "CON2025.xlsx": "c13008fdfdcc108bdb4aa96868664074b5b22b6cc7651caa3bafa06e976db285",
+   "CON2026.xlsx": "428f909fe8fd10331c199e86bb3104b590438db549800481b1f2e48d83198c08",
+   "POS2024.xlsx": "e28baac908be0b7675e1bebfe372456ecd0a2634a3b644f6f42604e41e42775f",
+   "POS2025.xlsx": "dad556ab5b81c72709e9fb1fca36db084a252f982f90661c03add7f80ee3707f",
+   "POS2026.xlsx": "a755da910e3057710acb873307ef0838840bbf17fc760d6776dce15a5997ab1e"
+  },
+  "consorcio_parquet_sha256": "ad6e5d031bc3e21fa42782d77eefeb3ebb575d061e31da48b86034a5b6dd063b",
+  "sha256_hoja": "e88f6f0c0d598516127b6e862cf33d95cab95f2a132c760ebc15a8f1de3cee81",
+  "sha256_llave": "1121b9a6d635df080815ea9ce4b477581c27e44a3e9a3ce8ea98dc18772187f2",
+  "sellado": "2027-01-02T08:14:53+00:00"
+ },
+ "n": 50,
+ "cajas": {
+  "dato incorrecto": 0,
+  "sin pregunta": 0,
+  "explicación inocente": 0,
+  "pregunta en pie": 50
+ },
+ "pregunta_en_pie": [
+  50,
+  50,
+  0.929,
+  1.0
+ ],
+ "veredicto": "nace como experimental",
+ "criterios": {
+  "a_volumen": true,
+  "b_precision": true,
+  "ic95_bajo": 0.929
+ },
+ "casos": [
+  {
+   "caso": "K001",
+   "clave": "d2f8fce1c5",
+   "ocid": "1120772",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 5 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K002",
+   "clave": "dcdb49f289",
+   "ocid": "1085872",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 14 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K003",
+   "clave": "36f213d94a",
+   "ocid": "1074925",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 4 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K004",
+   "clave": "3a8b04979d",
+   "ocid": "1075576",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 6 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K005",
+   "clave": "1322554fbb",
+   "ocid": "1037885",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 9 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K006",
+   "clave": "1fa0b67bbf",
+   "ocid": "1041691",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 7 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K007",
+   "clave": "26a3cb861d",
+   "ocid": "1072530",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 3 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K008",
+   "clave": "e06d4cb5f3",
+   "ocid": "1103780",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 13 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K009",
+   "clave": "1d7a05a443",
+   "ocid": "1102623",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 4 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K010",
+   "clave": "aadc875104",
+   "ocid": "997036",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 3 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K011",
+   "clave": "5e0e61d07a",
+   "ocid": "1128912",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 5 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K012",
+   "clave": "f48688d2b0",
+   "ocid": "1121170",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 4 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K013",
+   "clave": "b61d3acf07",
+   "ocid": "1091355",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 6 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K014",
+   "clave": "71de59465e",
+   "ocid": "1052369",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 15 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K015",
+   "clave": "882931a4fc",
+   "ocid": "1135583",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 21 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K016",
+   "clave": "34f7f1f28a",
+   "ocid": "1041268",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 25 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K017",
+   "clave": "0d533eb44d",
+   "ocid": "1054188",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 11 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K018",
+   "clave": "a0ee9e773e",
+   "ocid": "1136235",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 17 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K019",
+   "clave": "845bf7512a",
+   "ocid": "1041189",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 18 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K020",
+   "clave": "857cf84a2d",
+   "ocid": "1128702",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 13 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K021",
+   "clave": "7ed6fe3977",
+   "ocid": "1125813",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 6 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K022",
+   "clave": "adedb3a306",
+   "ocid": "1100787",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 32 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K023",
+   "clave": "dccc5d9fa6",
+   "ocid": "1067969",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 3 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K024",
+   "clave": "da5fcb3c3d",
+   "ocid": "1115587",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 10 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K025",
+   "clave": "92ef7590ce",
+   "ocid": "1042302",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 41 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K026",
+   "clave": "144bb8c21f",
+   "ocid": "1119657",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 6 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K027",
+   "clave": "40f15e23e8",
+   "ocid": "1088622",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 4 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K028",
+   "clave": "fbb0dd00cd",
+   "ocid": "1078931",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 8 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K029",
+   "clave": "9f84897fbd",
+   "ocid": "1120941",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 17 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K030",
+   "clave": "d00709b571",
+   "ocid": "1120155",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 7 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K031",
+   "clave": "f93c7b9b3c",
+   "ocid": "1116557",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 12 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K032",
+   "clave": "de277187a2",
+   "ocid": "1172591",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 3 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K033",
+   "clave": "88a2af8fec",
+   "ocid": "1042647",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 11 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K034",
+   "clave": "ceabcf664c",
+   "ocid": "1126881",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 14 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K035",
+   "clave": "9462f45011",
+   "ocid": "1087473",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 9 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K036",
+   "clave": "3da1c7ed9c",
+   "ocid": "1078209",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 6 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K037",
+   "clave": "e80120e0a0",
+   "ocid": "1048876",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 3 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K038",
+   "clave": "4ce53da6c2",
+   "ocid": "1118154",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 5 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K039",
+   "clave": "4dcf04548e",
+   "ocid": "1076262",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 17 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K040",
+   "clave": "01a0d8b987",
+   "ocid": "1072750",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 12 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K041",
+   "clave": "fefd61d674",
+   "ocid": "1040186",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 14 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K042",
+   "clave": "afb6310fdd",
+   "ocid": "1089757",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M son los únicos dos postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K043",
+   "clave": "f33e5671d3",
+   "ocid": "1038129",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 8 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K044",
+   "clave": "05bc623db1",
+   "ocid": "1085910",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 58 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K045",
+   "clave": "ff9d569bb6",
+   "ocid": "1221282",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 6 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K046",
+   "clave": "e37dfae331",
+   "ocid": "1117560",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 6 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K047",
+   "clave": "104130264d",
+   "ocid": "1096076",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 12 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K048",
+   "clave": "17652379b0",
+   "ocid": "1143720",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 7 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K049",
+   "clave": "0b513923ed",
+   "ocid": "1077066",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 4 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  },
+  {
+   "caso": "K050",
+   "clave": "edcba631b0",
+   "ocid": "1115371",
+   "item": "1",
+   "caja": 4,
+   "nota": "C y M figuran ambos entre los 15 postores del ítem y ganó C; la hoja no muestra razón legítima."
+  }
+ ]
+}

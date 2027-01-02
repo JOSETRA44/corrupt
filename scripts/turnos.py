@@ -3,7 +3,8 @@
 Uso (con `python -I -X utf8`, `CORRUP_MEDIR` apuntando a los datos; antes, `referencial.py cargar <carpeta>`):
 
   turnos.py alertas [carpeta]                cuenta las alertas de la candidata
-  turnos.py sellar <semilla> <n> [carpeta]   n alertas al azar en una hoja ciega (empresas como A y B)
+  turnos.py sellar <semilla> <n> [carpeta] [--excluir=llave.json,...]
+                                             n alertas al azar en una hoja ciega (empresas como A y B), sin las ya vistas
   turnos.py abrir <carpeta de la muestra>    junta la revisión con la llave y aplica la regla de SPEC-0033
 
 La hoja lleva el nombre de la entidad y las descripciones, y no sale del equipo: se publican el sello y el resultado.
@@ -50,21 +51,27 @@ def concursos(c, entidad_id, a, b):
         GROUP BY j.convocatoria, j.item ORDER BY min(g.fecha), j.convocatoria, j.item""", [a, b, entidad_id]).fetchall()
 
 
-def sellar(semilla, n, carpeta=CANDIDATA):
+def sellar(semilla, n, carpeta=CANDIDATA, excluir=()):
     destino = DATOS / "muestras" / f"{IDENT}-{semilla}"
     if destino.exists():
         sys.exit(f"{destino} ya existe: una muestra sellada no se rehace.")
     c = referencial.conectar()
     ficha = tabla_alertas(c, carpeta)
     total, = c.execute("SELECT count(*) FROM alerta").fetchone()
-    elegidas = c.execute("SELECT clave, entidad_id, entidad, sujeto_id, detalle FROM alerta ORDER BY md5(? || '|' || clave) LIMIT ?",
-                         [semilla, n]).fetchall()
+    vistas = sorted({d["clave"] for r in excluir for d in json.loads(Path(r).read_text(encoding="utf-8"))["casos"].values()})
+    c.execute("CREATE OR REPLACE TEMP TABLE vista (clave VARCHAR)")
+    if vistas:
+        c.executemany("INSERT INTO vista VALUES (?)", [[k] for k in vistas])
+    poblacion, = c.execute("SELECT count(*) FROM alerta WHERE clave NOT IN (SELECT clave FROM vista)").fetchone()
+    elegidas = c.execute("""SELECT clave, entidad_id, entidad, sujeto_id, detalle FROM alerta WHERE clave NOT IN (SELECT clave FROM vista)
+                            ORDER BY md5(? || '|' || clave) LIMIT ?""", [semilla, n]).fetchall()
     orden = sorted(elegidas, key=lambda f: hashlib.md5(f"{semilla}|hoja|{f[0]}".encode()).hexdigest())
     hoja = [f"# Hoja ciega: SPEC-0033, semilla «{semilla}»", "",
             "Cada caso son dos empresas (A y B) y los concursos de una entidad en que ofertaron las dos.",
             "Anota en `revision.csv` (caso,caja,nota) una caja por caso:", ""]
     hoja += [f"{k}. **{v}**" for k, v in CAJAS.items()]
-    hoja += ["", "Criterio en docs/specs/SPEC-0033-ganadores-que-se-turnan.md. Sin nombres en la nota.", ""]
+    criterio = "SPEC-0034-ganadores-se-turnan-v2.md" if excluir else "SPEC-0033-ganadores-que-se-turnan.md"
+    hoja += ["", f"Criterio en docs/specs/{criterio}. Sin nombres en la nota.", ""]
     llave = {}
     for i, (clave, entidad_id, entidad, sujeto_id, detalle) in enumerate(orden):
         caso = f"T{i + 1:03}"
@@ -88,7 +95,7 @@ def sellar(semilla, n, carpeta=CANDIDATA):
         w.writerows([k, "", ""] for k in llave)
     huellas = DATOS / "referencial" / "huellas.json"
     sello = {"spec": "SPEC-0033", "regla": IDENT, "version": ficha["version"], "semilla": semilla, "n": n, "casos": len(llave),
-             "alertas_totales": total, "regla_sha256": medir.huella_regla(IDENT, carpeta),
+             "alertas_totales": total, "excluidas": len(vistas), "poblacion_sin_vistas": poblacion, "regla_sha256": medir.huella_regla(IDENT, carpeta),
              "turnos_py_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
              "archivos_sha256": json.loads(huellas.read_text(encoding="utf-8")) if huellas.exists() else {},
              "sha256_hoja": hashlib.sha256((destino / "hoja.md").read_bytes()).hexdigest(),
@@ -105,8 +112,10 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["alertas"] and len(a) <= 2:
         alertas(a[1] if len(a) == 2 else CANDIDATA)
-    elif a[:1] == ["sellar"] and len(a) in (3, 4):
-        sellar(a[1], int(a[2]), a[3] if len(a) == 4 else CANDIDATA)
+    elif a[:1] == ["sellar"] and 3 <= len(a) <= 5:
+        op = dict(x[2:].split("=", 1) for x in a[3:] if x.startswith("--"))
+        resto = [x for x in a[3:] if not x.startswith("--")]
+        sellar(a[1], int(a[2]), resto[0] if resto else CANDIDATA, [x for x in op.get("excluir", "").split(",") if x])
     elif a[:1] == ["abrir"] and len(a) == 2:
         abrir(a[1])
     else:

@@ -339,6 +339,7 @@ mod tests {
     fn cruza_visitas_con_empresas_solo_como_pista() {
         let dir = std::env::temp_dir().join(format!("corrup-visitantes-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
         let rutas = Rutas { base: dir.clone() };
         AlmacenDuck::abrir(&rutas).unwrap().ejecutar("
             INSERT INTO orden VALUES

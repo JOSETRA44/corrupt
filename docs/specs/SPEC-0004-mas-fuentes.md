@@ -13,7 +13,7 @@ Acceso probado con otros archivos del mismo sitio. El diccionario (`reportes/Dic
 | `Diccionario.xlsx` | Leerlo primero: explica las columnas |
 | Postores | Quizá resuelva SPEC-0001 sin descargar documentos |
 | Consorcios | Conectado: integrantes con RUC ([SPEC-0026](SPEC-0026-consorcios.md)) |
-| Miembros de comité | Quién evalúa, y si se repite con el mismo ganador |
+| Miembros de comité (conectado, [SPEC-0027](SPEC-0027-comites-directas-y-tres-pistas.md)) | Quién evalúa, y si se repite con el mismo ganador |
 | Penalidades, multas, inhabilitaciones | Historial de cumplimiento |
 
 - [ ] CA-A1. Antes de crear tablas, un documento dice qué trae cada archivo, desde qué fecha y qué lo contradice.

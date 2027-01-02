@@ -8,6 +8,8 @@ use std::path::{Path, PathBuf};
 
 pub const AVISO: &str = "Una alerta es una pregunta que merece revisión, no una prueba de irregularidad.";
 const MAX_FILAS: u32 = 200;
+/// Las convocatorias del SEACE de un proceso ($1 = OCID).
+const CONVOCATORIAS: &str = "SELECT split_part(adjudicacion_id, '-', 1) FROM adjudicacion WHERE ocid = $1 UNION SELECT regexp_extract($1, '^ocds-dgv273-seacev3-([0-9]+)$', 1)";
 
 pub struct Servicio {
     pub rutas: Rutas,
@@ -155,6 +157,9 @@ impl Servicio {
                 (SELECT string_agg(concat(coalesce(s.resolucion, 'sin número'), ', desde ', s.inicio, coalesce(' hasta ' || s.fin, ', sin fecha de fin')), '; ' ORDER BY s.inicio, s.resolucion)
                  FROM sancion s WHERE s.ruc = substr(c.integrante_id, 8)) AS sanciones_en_la_lista FROM consorcio c
                 WHERE c.consorcio_id IN (SELECT proveedor_id FROM adjudicacion WHERE ocid = $1) ORDER BY 1, 2 LIMIT 100")?,
+            // SPEC-0027: la convocatoria va al principio del código de cada adjudicación y, en los OCID recientes, al final del OCID.
+            "comite": de(&format!("SELECT DISTINCT integrante FROM comite WHERE convocatoria IN ({CONVOCATORIAS}) ORDER BY 1 LIMIT 40"))?,
+            "compra_directa": de(&format!("SELECT DISTINCT causa, proceso, convocada, buena_pro FROM directa WHERE convocatoria IN ({CONVOCATORIAS}) LIMIT 5"))?,
             "postores": de("SELECT DISTINCT proveedor_id, proveedor FROM postor WHERE ocid = $1 ORDER BY 2 LIMIT 100")?,
             "contratos": de("SELECT * EXCLUDE (mes, ocid) FROM contrato WHERE ocid = $1 ORDER BY firmado LIMIT 50")?,
             "items": de("SELECT * EXCLUDE (mes, ocid) FROM item WHERE ocid = $1 ORDER BY monto DESC LIMIT 20")?,
@@ -179,6 +184,16 @@ impl Servicio {
                 FROM adjudicacion a JOIN proceso p USING (ocid) WHERE a.proveedor_id = 'PE-RUC-' || $1")?.first(),
             "entidades": de("SELECT p.entidad, count(DISTINCT p.ocid) AS procesos, sum(a.monto) FILTER (a.moneda = 'PEN') AS monto_pen
                 FROM adjudicacion a JOIN proceso p USING (ocid) WHERE a.proveedor_id = 'PE-RUC-' || $1 GROUP BY 1 ORDER BY 3 DESC NULLS LAST LIMIT 15")?,
+            // SPEC-0027: compras sin concurso, también del año anterior a los datos del OECE. fin_registrado no mide el atraso.
+            "compras_directas": de("SELECT d.convocatoria, any_value(d.entidad) AS entidad, any_value(d.causa) AS causa, any_value(d.descripcion) AS objeto,
+                sum(d.monto_pen) AS monto_pen, min(d.convocada) AS convocada, min(d.buena_pro) AS buena_pro, min(c.firmado) AS firmado,
+                min(c.fin_previsto) AS fin_previsto, max(c.fin_registrado) AS fin_registrado, max(c.con_resolucion) AS con_resolucion
+                FROM directa d LEFT JOIN (
+                    SELECT convocatoria, proveedor_id, min(firmado) AS firmado, min(fin_previsto) AS fin_previsto, max(fin_registrado) AS fin_registrado,
+                        max(con_resolucion) AS con_resolucion FROM contrato_seace GROUP BY ALL
+                ) c ON c.convocatoria = d.convocatoria AND c.proveedor_id = d.proveedor_id
+                WHERE d.proveedor_id = 'PE-RUC-' || $1 OR d.proveedor_id IN (SELECT consorcio_id FROM consorcio WHERE integrante_id = 'PE-RUC-' || $1)
+                GROUP BY 1 ORDER BY 5 DESC NULLS LAST, 1 LIMIT 25")?,
             // SPEC-0026: lo que ganó dentro de un consorcio no está en «resumen». El monto es del consorcio entero, no su parte.
             "en_consorcio": de("SELECT a.ocid, a.proveedor_id AS consorcio_id, any_value(a.proveedor) AS consorcio, any_value(p.entidad) AS entidad,
                 max(a.fecha) AS fecha, sum(a.monto) FILTER (a.moneda = 'PEN') AS monto_pen_del_consorcio
@@ -383,6 +398,32 @@ mod tests {
     }
 
     /// DT-020: el expediente cita la ley que regía cuando se convocó el proceso, no siempre la vigente.
+    /// SPEC-0027: dos ítems del mismo precio suman los dos, y dos contratos no duplican el monto. El expediente halla su comité.
+    #[test]
+    fn las_compras_directas_suman_cada_item_una_vez() {
+        let dir = std::env::temp_dir().join(format!("corrup-directas-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let rutas = Rutas { base: dir.clone() };
+        AlmacenDuck::abrir(&rutas).unwrap().ejecutar("
+            INSERT INTO proceso VALUES ('2026-01','ocds-dgv273-seacev3-77','T','D','Contratación Directa','goods','E1','Entidad',NULL,NULL,1,'2026-01-01',3,3);
+            INSERT INTO directa VALUES
+                (2026,'77','1','E1','Entidad','EMERGENCIA','D-1','Objeto','PE-RUC-20507634479','P',100,'2026-01-01','2026-01-02'),
+                (2026,'77','2','E1','Entidad','EMERGENCIA','D-1','Objeto','PE-RUC-20507634479','P',100,'2026-01-01','2026-01-02');
+            INSERT INTO contrato_seace VALUES
+                (2026,'77','c1','1','PE-RUC-20507634479',100,'Soles','2026-01-03','2026-01-03','2026-02-01','2026-03-01',NULL),
+                (2026,'77','c2','2','PE-RUC-20507634479',100,'Soles','2026-01-04','2026-01-04','2026-02-01','2026-04-01','SI');
+            INSERT INTO comite VALUES (2026,'77','PERSONA UNO'), (2026,'78','PERSONA DOS');").unwrap();
+        let s = Servicio { rutas, reglas_propias: None };
+        let p = s.proveedor("20507634479").unwrap();
+        let d = p["compras_directas"].as_array().unwrap();
+        assert_eq!((d.len(), d[0]["monto_pen"].as_f64(), d[0]["con_resolucion"].as_str()), (1, Some(200.0), Some("SI")), "{d:?}");
+        let e = s.expediente("ocds-dgv273-seacev3-77").unwrap();
+        assert_eq!(e["comite"], json!([{"integrante": "PERSONA UNO"}]));
+        assert_eq!(e["compra_directa"][0]["causa"], "EMERGENCIA");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn el_expediente_cita_la_ley_de_la_convocatoria() {
         let dir = std::env::temp_dir().join(format!("corrup-dt020-{}", std::process::id()));

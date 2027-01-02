@@ -14,6 +14,15 @@ CREATE TABLE IF NOT EXISTS postor (mes VARCHAR, ocid VARCHAR, proveedor_id VARCH
 CREATE TABLE IF NOT EXISTS oferta (anio INTEGER, convocatoria VARCHAR, item VARCHAR, proveedor_id VARCHAR, proveedor VARCHAR, presentada DATE);
 -- SPEC-0026: integrantes de cada consorcio, del archivo «Consorcios adjudicados». Trae a los ganadores, no a todos los que ofertaron.
 CREATE TABLE IF NOT EXISTS consorcio (anio INTEGER, consorcio_id VARCHAR, consorcio VARCHAR, integrante_id VARCHAR, integrante VARCHAR);
+-- SPEC-0027: quién evaluó cada convocatoria. Son funcionarios en su cargo, pero sin documento de identidad: dos personas
+-- con el mismo nombre se confunden, y un vínculo nunca se da por cierto por el nombre (Constitución III.2).
+CREATE TABLE IF NOT EXISTS comite (anio INTEGER, convocatoria VARCHAR, integrante VARCHAR);
+-- SPEC-0027: compras sin concurso, con la causa legal que se invocó (el OECE no la trae). Empieza un año antes que el resto.
+CREATE TABLE IF NOT EXISTS directa (anio INTEGER, convocatoria VARCHAR, item VARCHAR, entidad_id VARCHAR, entidad VARCHAR, causa VARCHAR,
+  proceso VARCHAR, descripcion VARCHAR, proveedor_id VARCHAR, proveedor VARCHAR, monto_pen DOUBLE, convocada DATE, buena_pro DATE);
+-- fin_registrado NO mide el atraso: varias entidades lo mueven solo para registrar la liquidación (SPEC-0027).
+CREATE TABLE IF NOT EXISTS contrato_seace (anio INTEGER, convocatoria VARCHAR, contrato_id VARCHAR, numero VARCHAR, proveedor_id VARCHAR,
+  monto DOUBLE, moneda VARCHAR, firmado DATE, inicio DATE, fin_previsto DATE, fin_registrado DATE, con_resolucion VARCHAR);
 CREATE TABLE IF NOT EXISTS adjudicacion (
   mes VARCHAR, ocid VARCHAR, adjudicacion_id VARCHAR, proveedor_id VARCHAR, proveedor VARCHAR,
   monto DOUBLE, moneda VARCHAR, fecha DATE);
